@@ -17,11 +17,12 @@
  *   4 — added Rondez (Cleric) + Kekha (Barbarian)
  *   5 — added Kekha's features (Rage toggle, Reckless Attack, Savage Attacker)
  *   6 — added Rondez's Cure Wounds (heal spell)
+ *   7 — Reckless Attack made a toggleable advantage feature
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
 
-export const IMPORT_VERSION = 6
+export const IMPORT_VERSION = 7
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,
@@ -209,7 +210,12 @@ export const KEKHA: PartyMember = {
       toggleable: true,
       whileActive: { resistances: ['bludgeoning', 'piercing', 'slashing'], meleeBonusDamage: 2 },
     },
-    { name: 'Reckless Attack', reminder: 'You may attack with Advantage — but attacks against you have Advantage until your next turn.' },
+    {
+      name: 'Reckless Attack',
+      reminder: 'While on: Advantage on your STR melee attacks — but attacks against you have Advantage until your next turn.',
+      toggleable: true,
+      whileActive: { advantageOnAttacks: true, advantageAgainst: true },
+    },
     { name: 'Savage Attacker (feat)', reminder: 'Once per turn, reroll your weapon damage dice and use either total.' },
   ],
 }

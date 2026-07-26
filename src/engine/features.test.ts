@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { applyActiveFeatures, activeMeleeBonusDamage } from './features'
+import {
+  applyActiveFeatures,
+  activeMeleeBonusDamage,
+  attackerFeatureAdvSources,
+  targetFeatureAdvSources,
+} from './features'
 import type { Combatant, Feature } from '../domain/types'
 
 const rage: Feature = {
@@ -51,6 +56,40 @@ describe('applyActiveFeatures', () => {
     const passive: Feature = { name: 'Savage Attacker', reminder: 'Reroll damage once per turn.' }
     const c = applyActiveFeatures(kekha({ features: [passive] }), new Set(['Savage Attacker']))
     expect(c.damageResistances).toEqual([])
+  })
+})
+
+const reckless: Feature = {
+  name: 'Reckless Attack',
+  reminder: 'Advantage on your melee attacks; attacks against you have Advantage until your next turn.',
+  toggleable: true,
+  whileActive: { advantageOnAttacks: true, advantageAgainst: true },
+}
+
+describe('feature advantage sources', () => {
+  it('an attacker using Reckless Attack has advantage on their attacks', () => {
+    const c = kekha({ features: [reckless], conditions: ['Reckless Attack'] })
+    const src = attackerFeatureAdvSources(c)
+    expect(src).toHaveLength(1)
+    expect(src[0]).toMatchObject({ dir: 'adv' })
+    expect(src[0].reason).toMatch(/reckless/i)
+  })
+
+  it('a target using Reckless Attack grants advantage to attacks against them', () => {
+    const c = kekha({ features: [reckless], conditions: ['Reckless Attack'] })
+    expect(targetFeatureAdvSources(c)).toHaveLength(1)
+  })
+
+  it('no sources when the feature is not active', () => {
+    const c = kekha({ features: [reckless], conditions: [] })
+    expect(attackerFeatureAdvSources(c)).toEqual([])
+    expect(targetFeatureAdvSources(c)).toEqual([])
+  })
+
+  it('Rage (no advantage effects) produces no advantage sources', () => {
+    const c = kekha({ conditions: ['Rage'] })
+    expect(attackerFeatureAdvSources(c)).toEqual([])
+    expect(targetFeatureAdvSources(c)).toEqual([])
   })
 })
 

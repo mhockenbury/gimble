@@ -4,6 +4,7 @@ import { netAdvantage } from './netAdvantage'
 import { actorAttackSources, targetAttackSources } from './sources'
 import { composeDamage } from './damage'
 import { buildCoachLines } from './coach'
+import { attackerFeatureAdvSources, targetFeatureAdvSources } from './features'
 
 /**
  * The top-level attack adjudicator. Given actor + attack + target (+ optional
@@ -91,6 +92,10 @@ export function adjudicateAttack(
   const sources: AdvSource[] = [
     ...actorSrc.sources,
     ...targetAttackSources(target.conditions, { isMelee: isMeleeUse, within5ft: inRange ?? true }),
+    // Active toggleable features (e.g. Reckless Attack): advantage on the attacker's
+    // own attacks and advantage to attacks made against a feature-user.
+    ...attackerFeatureAdvSources(actor),
+    ...targetFeatureAdvSources(target),
   ]
 
   // 2b-ii. Ranged-in-melee (2024 RAW): a ranged attack with a hostile creature

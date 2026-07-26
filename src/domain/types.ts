@@ -103,6 +103,10 @@ export interface Feature {
     resistances?: string[]
     /** flat bonus damage to note on the creature's melee attacks (e.g. Rage +2). */
     meleeBonusDamage?: number
+    /** grants ADVANTAGE on this creature's own attacks (e.g. Reckless Attack). */
+    advantageOnAttacks?: boolean
+    /** grants ADVANTAGE to attacks made AGAINST this creature (e.g. Reckless Attack). */
+    advantageAgainst?: boolean
   }
 }
 

@@ -7,7 +7,7 @@
  * gimble applies only the MODELED effects (resistances, a noted damage bonus); it
  * never re-derives the character. Everything else is a coach reminder.
  */
-import type { Combatant, Feature } from '../domain/types'
+import type { AdvSource, Combatant, Feature } from '../domain/types'
 
 /** The live condition tag that marks a toggleable feature as active. */
 export function featureTag(featureName: string): string {
@@ -31,6 +31,26 @@ export function applyActiveFeatures(combatant: Combatant, activeTags: Set<string
     ...combatant,
     damageResistances: dedupeLower([...combatant.damageResistances, ...extraResistances]),
   }
+}
+
+/** Advantage sources from the ATTACKER's active features (e.g. Reckless Attack). */
+export function attackerFeatureAdvSources(attacker: Combatant): AdvSource[] {
+  return activeToggleFeatures(attacker)
+    .filter((f) => f.whileActive?.advantageOnAttacks)
+    .map((f) => ({ dir: 'adv' as const, reason: `you are using ${f.name}` }))
+}
+
+/** Advantage sources from the TARGET's active features (attacks against them). */
+export function targetFeatureAdvSources(target: Combatant): AdvSource[] {
+  return activeToggleFeatures(target)
+    .filter((f) => f.whileActive?.advantageAgainst)
+    .map((f) => ({ dir: 'adv' as const, reason: `target is using ${f.name}` }))
+}
+
+/** Active toggleable features on a combatant (feature tag present in conditions). */
+function activeToggleFeatures(c: Combatant): Feature[] {
+  const active = new Set(c.conditions)
+  return (c.features ?? []).filter((f) => f.toggleable && active.has(featureTag(f.name)))
 }
 
 /** The melee bonus damage from active features (e.g. Rage +2), for coach reminders. */

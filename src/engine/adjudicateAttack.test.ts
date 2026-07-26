@@ -196,3 +196,31 @@ describe('adjudicateAttack — prose fallback', () => {
     expect(r.warnings.join(' ')).toMatch(/description|structured/i)
   })
 })
+
+describe('adjudicateAttack — toggleable features (Reckless Attack)', () => {
+  const reckless = {
+    name: 'Reckless Attack',
+    reminder: '...',
+    toggleable: true,
+    whileActive: { advantageOnAttacks: true, advantageAgainst: true },
+  }
+
+  it("an attacker using Reckless Attack has advantage on their own attack", () => {
+    const actor = mk({ features: [reckless], conditions: ['Reckless Attack'] })
+    const r = adjudicateAttack(actor, mkAttack(), mk())
+    expect(r.advState).toBe('advantage')
+    expect(r.advSources.some((s) => /reckless/i.test(s.reason))).toBe(true)
+  })
+
+  it('attacking a target who used Reckless Attack gives advantage', () => {
+    const target = mk({ features: [reckless], conditions: ['Reckless Attack'] })
+    const r = adjudicateAttack(mk(), mkAttack(), target)
+    expect(r.advState).toBe('advantage')
+    expect(r.advSources.some((s) => /target is using reckless/i.test(s.reason))).toBe(true)
+  })
+
+  it('no effect when Reckless Attack is off', () => {
+    const actor = mk({ features: [reckless], conditions: [] })
+    expect(adjudicateAttack(actor, mkAttack(), mk()).advState).toBe('normal')
+  })
+})
