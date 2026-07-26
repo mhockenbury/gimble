@@ -147,6 +147,17 @@ netAdvantage(sources):
 The coach layer still enumerates every source even when they cancel — showing the
 cancellation *is* the teaching moment (see §5).
 
+### Correctness refinement (found via TDD during Phase 1 build, 2026-07-25)
+
+Composites interact with the geometry fork. **Unconscious** grants Prone *and* its
+own unconditional advantage-against. By RAW, attacks against an Unconscious creature
+always have advantage — so the granted Prone's ranged-override disadvantage must NOT
+cancel it when shooting from range. Rule implemented in `src/engine/sources.ts`:
+**if any active condition grants flat (geometry-independent) advantage-against,
+suppress a granted condition's ranged-override disadvantage.** A lone Prone target
+(no flat-adv condition) is unaffected and is still harder to hit at range. This bug
+was invisible in the paper spec and caught only by a gameplay-scenario unit test.
+
 ### Source builders (from conditions_2024.json)
 
 ```

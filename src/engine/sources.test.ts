@@ -1,0 +1,73 @@
+import { describe, it, expect } from 'vitest'
+import { actorAttackSources, targetAttackSources } from './sources'
+import { netAdvantage } from './netAdvantage'
+
+describe('actorAttackSources — conditions on the attacker', () => {
+  it('poisoned attacker => disadvantage on its attacks', () => {
+    const s = actorAttackSources(['poisoned'])
+    expect(s).toHaveLength(1)
+    expect(s[0].dir).toBe('dis')
+    expect(s[0].reason).toMatch(/poisoned/i)
+  })
+
+  it('invisible attacker => advantage on its attacks', () => {
+    const s = actorAttackSources(['invisible'])
+    expect(s[0]).toMatchObject({ dir: 'adv' })
+  })
+
+  it('no relevant conditions => no sources', () => {
+    expect(actorAttackSources(['charmed', 'deafened'])).toEqual([])
+  })
+
+  it('ignores free-form tags', () => {
+    expect(actorAttackSources(['hidden'])).toEqual([])
+  })
+})
+
+describe('targetAttackSources — conditions on the defender', () => {
+  it('restrained target => advantage to attacker', () => {
+    const s = targetAttackSources(['restrained'], { isMelee: true, within5ft: true })
+    expect(s[0]).toMatchObject({ dir: 'adv' })
+    expect(s[0].reason).toMatch(/restrained/i)
+  })
+
+  it('invisible target => disadvantage to attacker', () => {
+    const s = targetAttackSources(['invisible'], { isMelee: true, within5ft: true })
+    expect(s[0]).toMatchObject({ dir: 'dis' })
+  })
+
+  describe('prone — the range fork', () => {
+    it('melee within 5ft => advantage', () => {
+      const s = targetAttackSources(['prone'], { isMelee: true, within5ft: true })
+      expect(s[0].dir).toBe('adv')
+      expect(s[0].reason).toMatch(/within 5/i)
+    })
+
+    it('ranged / not adjacent => disadvantage', () => {
+      const s = targetAttackSources(['prone'], { isMelee: true, within5ft: false })
+      expect(s[0].dir).toBe('dis')
+      expect(s[0].reason).toMatch(/range/i)
+    })
+  })
+
+  describe('unconscious — flat advantage must not be cancelled by its own granted Prone', () => {
+    it('melee within 5ft => advantage', () => {
+      const s = targetAttackSources(['unconscious'], { isMelee: true, within5ft: true })
+      expect(s.every((x) => x.dir === 'adv')).toBe(true)
+      expect(netAdvantage(s)).toBe('advantage')
+    })
+
+    it('at RANGE => still advantage (Unconscious is unconditional; Prone fork is suppressed)', () => {
+      // RAW: attacks against an Unconscious creature have advantage, period.
+      // The granted Prone must not introduce a contradicting ranged disadvantage.
+      const s = targetAttackSources(['unconscious'], { isMelee: false, within5ft: false })
+      expect(netAdvantage(s)).toBe('advantage')
+    })
+  })
+
+  it('lone Prone at range still gives disadvantage (no flat-adv condition present)', () => {
+    // Guards against over-suppressing: a merely-prone target at range IS harder to hit.
+    const s = targetAttackSources(['prone'], { isMelee: false, within5ft: false })
+    expect(netAdvantage(s)).toBe('disadvantage')
+  })
+})
