@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import type { ActiveCombat } from '../../domain/combat'
-import type { Ability } from '../../domain/types'
 import {
   buildCombat,
   expandRoster,
@@ -14,10 +13,6 @@ import { creatureExists } from '../../domain/creatures'
 import { rollInitiative, resolveInitiativeOrder } from '../../domain/initiative'
 import { useParty } from '../useParty'
 import { CreatureInput } from './CreatureInput'
-
-const noSaves = (): Record<Ability, number> => ({ str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 })
-
-let pcSeq = 0
 
 interface Props {
   onStart: (combat: ActiveCombat) => void
@@ -64,22 +59,6 @@ export function PrepScreen({ onStart, resumable, onResume, onDiscardResume }: Pr
   const removeEnemy = (creatureName: string) =>
     setEnemies((prev) => prev.filter((e) => e.creatureName !== creatureName))
 
-  const addPC = () => {
-    pcSeq += 1
-    setParty((prev) => [
-      ...prev,
-      {
-        id: `pc-${pcSeq}`,
-        name: `Character ${prev.length + 1}`,
-        ac: 15,
-        saves: noSaves(),
-        passivePerception: 12,
-        initiativeBonus: 0,
-        attacks: [],
-        coaching: true,
-      },
-    ])
-  }
   const updatePC = (id: string, patch: Partial<PartyMember>) =>
     setParty((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)))
   const removePC = (id: string) => setParty((prev) => prev.filter((p) => p.id !== id))
@@ -147,32 +126,10 @@ export function PrepScreen({ onStart, resumable, onResume, onDiscardResume }: Pr
             <ul className="entry-list">
               {party.map((p) => (
                 <li key={p.id} className="pc-entry">
-                  <input
-                    className="pc-name"
-                    value={p.name}
-                    onChange={(e) => updatePC(p.id, { name: e.target.value })}
-                    aria-label="Character name"
-                  />
-                  <label className="pc-field">
-                    AC
-                    <input
-                      className="num"
-                      inputMode="numeric"
-                      value={p.ac}
-                      onChange={(e) => updatePC(p.id, { ac: Number(e.target.value) || 0 })}
-                      aria-label={`${p.name} AC`}
-                    />
-                  </label>
-                  <label className="pc-field">
-                    Init +
-                    <input
-                      className="num"
-                      inputMode="numeric"
-                      value={p.initiativeBonus}
-                      onChange={(e) => updatePC(p.id, { initiativeBonus: Number(e.target.value) || 0 })}
-                      aria-label={`${p.name} initiative bonus`}
-                    />
-                  </label>
+                  <span className="pc-in-name">{p.name}</span>
+                  <span className="pc-in-stats num">
+                    AC {p.ac} · Init +{p.initiativeBonus}
+                  </span>
                   <label className="pc-toggle">
                     <input
                       type="checkbox"
@@ -186,7 +143,7 @@ export function PrepScreen({ onStart, resumable, onResume, onDiscardResume }: Pr
                   </button>
                 </li>
               ))}
-              {party.length === 0 && <li className="entry-empty">No characters yet.</li>}
+              {party.length === 0 && <li className="entry-empty">Add characters from your saved roster below.</li>}
             </ul>
 
             {savedPCs.length > 0 && (
@@ -211,10 +168,6 @@ export function PrepScreen({ onStart, resumable, onResume, onDiscardResume }: Pr
                 </div>
               </div>
             )}
-
-            <button type="button" className="btn ghost add-pc" onClick={addPC}>
-              + Add blank character
-            </button>
           </section>
         </div>
       </div>

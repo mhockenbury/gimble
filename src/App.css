@@ -1218,3 +1218,17 @@
   gap: 8px;
   margin-left: auto;
 }
+
+/* ---- party PC row (read-only, from saved roster) ---- */
+.pc-in-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pc-in-stats {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
