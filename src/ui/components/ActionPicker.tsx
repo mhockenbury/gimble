@@ -128,13 +128,15 @@ export function ActionPicker({
 }
 
 function spellSubtitle(s: Spell): string {
+  // area (for AoE) or range, so the DM knows the shape/reach when choosing targets.
+  const shape = s.area ? ` · ${s.area}` : s.range ? ` · ${s.range} ft` : ''
   if (s.kind === 'attack') {
     const dmg = s.damageDice ? ` · ${s.damageDice} ${s.damageType ?? ''}` : ''
-    return `+${s.toHit} to hit${dmg}`
+    return `+${s.toHit} to hit${dmg}${shape}`
   }
   if (s.kind === 'heal') {
-    return `heal ${s.healDice}${s.healBonus ? `+${s.healBonus}` : ''}`
+    return `heal ${s.healDice}${s.healBonus ? `+${s.healBonus}` : ''}${shape}`
   }
   const dmg = s.damageDice ? ` · ${s.damageDice} ${s.damageType ?? ''}` : ''
-  return `${s.saveAbility.toUpperCase()} save${dmg}`
+  return `${s.saveAbility.toUpperCase()} save${dmg}${shape}`
 }

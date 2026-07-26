@@ -135,10 +135,13 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   const onUseFeatureAction = (feature: Feature) => {
     if (!feature.action) return
     const a = feature.action
+    const parts = [feature.name]
+    if (a.area) parts.push(a.area)
+    if (a.damageDice) parts.push(`${a.damageDice} ${a.damageType ?? ''}`.trim())
     setSavePrefill({
       ability: a.saveAbility,
       dc: a.dc,
-      effect: `${feature.name}${a.area ? ` (${a.area})` : ''}`,
+      effect: parts.join(' · '),
       onFailCondition: a.onFailCondition,
     })
     setSaveOpen(true)
@@ -176,10 +179,14 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
       setWithin5ft(undefined)
       setCastAttack(attackSpellToAttack(spell))
     } else if (spell.kind === 'save') {
+      // include the area/damage in the effect label so the DM sees the shape.
+      const parts = [spell.name]
+      if (spell.area) parts.push(spell.area)
+      if (spell.damageDice) parts.push(`${spell.damageDice} ${spell.damageType ?? ''}`.trim())
       setSavePrefill({
         ability: spell.saveAbility,
         dc: activeSnap?.spellSaveDC ?? 10,
-        effect: spell.name,
+        effect: parts.join(' · '),
         onFailCondition: spell.onFailCondition,
       })
       setSaveOpen(true)
