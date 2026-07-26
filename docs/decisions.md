@@ -3,6 +3,25 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Feature depth: Sneak Attack, mechanical resistance, area/range
+
+- **Passive resistances apply mechanically, not as reminders.** Val's Draconic
+  poison resistance is threaded `PartyMember.damageResistances` → combatant →
+  `composeDamage`, so a poison hit auto-flags "RESISTS poison — halve the total."
+  The reminder line stays as a teaching backstop. (User: "apply it mechanically +
+  clear reminder.")
+- **Spell/feature area + range are shown everywhere they matter** — the action
+  list subtitle and the save/feature-action panels — as informational text so the
+  DM knows what to physically measure (e.g. Thunderwave · 15 ft cube). gimble still
+  never rolls or auto-selects targets. (User: "area + range everywhere it matters.")
+- **Sneak Attack is a coach rider, not an auto-applied bonus.** `Feature.sneakAttackDice`
+  drives a hint on finesse/ranged attacks: definite when the attacker has advantage,
+  "may apply if an ally is within 5 ft — confirm at the table" otherwise. Trust rule:
+  gimble verifies advantage, never adjacency.
+- **Rondez Channel Divinity: Turn Undead** modeled as a feature-action (WIS save
+  DC 12, 30 ft, Undead only → Frightened), reusing the pre-filled save panel.
+- IMPORT_VERSION 9 → 10 to refresh seeded records. All four verified in-browser.
+
 ## 2026-07-26 — Concentration, 0-HP, blank-char removal, class/race audit
 
 - **Concentration prompt**: casting a concentration spell marks the caster; damage

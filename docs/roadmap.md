@@ -138,12 +138,14 @@ Rough order, each gated on playtest value:
    (transcribed from the PDF); no full-library ingest yet.
 5. **Condition duration automation**: tick/expire conditions on turn advance using
    the expiry data already modeled.
-6. **Per-PC features list** (§2a): IN PROGRESS — all three tiers now demonstrated:
+6. **Per-PC features list** (§2a): all four tiers now shipped and browser-verified:
    toggleable effects (Rage → resistance; Reckless Attack → two-way advantage),
-   feature-actions (Breath Weapon → pre-filled save), passive reminders. Plus
-   healing spells (`kind: 'heal'`). Remaining: Sneak Attack coach hint; passive
-   always-on resistances applied mechanically (Draconic poison-resist is a reminder
-   only — needs PartyMember.damageResistances threaded); Channel Divinity for Rondez.
+   feature-actions (Breath Weapon, Rondez's Channel Divinity: Turn Undead → pre-filled
+   save), passive reminders, and the Sneak Attack coach rider (trust-rule wording).
+   Passive always-on resistances are now applied mechanically: Val's Draconic poison
+   resistance flows record → combatant → onHit (`PartyMember.damageResistances`).
+   Healing spells (`kind: 'heal'`) done. Spell/feature area + range surfaced in the
+   action list and save panels. IMPORT_VERSION = 10.
 7. **Weapon/feat data**: derive attack math from rules; deepen the coach layer.
 8. **Light PC edits / leveling-via-reimport**: durable identity vs session state.
 8. **Multi-encounter sessions / campaigns**: the deferred prep-richness (shelves,
