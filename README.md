@@ -20,8 +20,10 @@ next.
 - ✅ Combat state model: snapshots + an undoable event log, post-roll resolution,
   event validation
 - ✅ Live-play loop UI: initiative → select target + attack → ruling → record
-  hit/damage → undo → next turn (runs on a hardcoded demo encounter)
-- ⬜ Minimal prep (encounter + party entry) to replace the demo encounter
+  hit/damage → undo → next turn
+- ✅ Minimal prep: build an encounter (add SRD creatures by name + count, roster
+  PCs), set initiative, start combat
+- ⬜ PC attack-line entry (PCs currently have no structured attacks in prep)
 - ⬜ Dexie/IndexedDB persistence + session continuation
 - ⬜ Installable PWA for offline use at the table
 

@@ -3,6 +3,22 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Minimal prep
+
+Build-your-own encounters, replacing the hardcoded demo:
+- **App is a two-mode shell** (prep ↔ live); LiveScreen extracted from App so the
+  loop is reusable and independently testable.
+- **prep domain** (`domain/prep.ts`): EncounterSpec → expandRoster (PCs first, SRD
+  enemies with auto-names + stable ids) → buildCombat (snapshots, PC-HP entry vs
+  enemy SRD HP). `creatures.ts` gained name helpers for autocomplete/validation.
+- **PrepScreen**: two phases — build (enemy autocomplete + count steppers with
+  auto-name preview, PC roster) then initiative entry (PC init+HP, enemies show SRD
+  HP read-only). Hands an ActiveCombat to LiveScreen.
+- **Known MVP gap**: PC attack lines aren't collected yet, so PCs have no
+  structured attacks in a prep-built fight (enemies do, from SRD). Next increment.
+- Deliberately excluded (deferred): search/filter, difficulty rating, encounter
+  shelves, campaigns — the "rich prep" the review said to defer until playtests.
+
 ## 2026-07-25 — Live-play loop UI (MVP vertical slice)
 
 First UI, built over the tested engine:
