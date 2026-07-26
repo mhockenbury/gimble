@@ -4,6 +4,7 @@ import {
   adjudicateAttack,
   applyActiveFeatures,
   attackSpellToAttack,
+  buildExpiry,
   concentrationCheckDC,
   concentrationTag,
   featureTag,
@@ -123,12 +124,22 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
     setSaveOpen(false)
   }
 
-  /** Toggle a feature (e.g. Rage) on the active combatant: add/remove its tag. */
+  /** Toggle a feature (e.g. Rage) on the active combatant: add/remove its tag.
+   *  A feature flagged expiresStartOfNextTurn (Reckless Attack) carries a start-of-turn
+   *  expiry keyed to the user, so it auto-clears when their next turn begins (RAW:
+   *  "until the start of your next turn" — the user's turn, not the round rollover). */
   const onToggleFeature = (featureName: string) => {
     if (!active) return
     const tag = featureTag(featureName)
-    if (active.conditions.some((c) => c.key === tag)) actions.removeCondition(active.instanceId, tag)
-    else actions.addCondition(active.instanceId, { key: tag, isFreeform: true })
+    if (active.conditions.some((c) => c.key === tag)) {
+      actions.removeCondition(active.instanceId, tag)
+      return
+    }
+    const feature = activeSnap?.features?.find((f) => f.name === featureName)
+    const expiry = feature?.expiresStartOfNextTurn
+      ? buildExpiry('start-of-turn', active.instanceId)
+      : undefined
+    actions.addCondition(active.instanceId, { key: tag, isFreeform: true, expiry })
   }
 
   /** Use a feature-action (Breath Weapon): open the save panel pre-filled from it. */

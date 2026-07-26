@@ -330,4 +330,25 @@ describe('deriveState — condition duration expiry (turn-boundary)', () => {
     ])
     expect(conds(deriveState(c), 'fast')).toContain('prone')
   })
+
+  it('Reckless Attack (start-of-turn, keyed to the barbarian) survives an intervening enemy turn, then clears when the barbarian comes back up — RAW timing', () => {
+    // Turn order: Barb (init 20) → Enemy (init 5). Barb toggles Reckless on its turn.
+    const three = [
+      snap({ instanceId: 'barb', name: 'Barb', initiative: 20 }),
+      snap({ instanceId: 'enemy', name: 'Enemy', initiative: 5 }),
+    ]
+    const toggle = ev({
+      t: 'condition-add', target: 'barb',
+      condition: { key: 'Reckless Attack', isFreeform: true, expiry: { kind: 'start-of-turn', ownerInstanceId: 'barb' } },
+    })
+    // t=0: Barb's turn — reckless on (enemies get advantage this round).
+    let c = combat(three, [toggle])
+    expect(conds(deriveState(c), 'barb')).toContain('Reckless Attack')
+    // advance → Enemy's turn: the tag MUST still be present (advantage against Barb holds).
+    c = { ...c, events: [...c.events, ev({ t: 'turn-advance' })] }
+    expect(conds(deriveState(c), 'barb')).toContain('Reckless Attack')
+    // advance → back to Barb (start of Barb's next turn): now it clears.
+    c = { ...c, events: [...c.events, ev({ t: 'turn-advance' })] }
+    expect(conds(deriveState(c), 'barb')).not.toContain('Reckless Attack')
+  })
 })

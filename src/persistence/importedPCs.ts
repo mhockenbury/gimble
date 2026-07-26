@@ -21,11 +21,12 @@
  *   8 — Val Breath Weapon (feature-action) + Darkvision/poison-resist reminders
  *   9 — Val poison resistance applied mechanically (damageResistances)
  *   10 — Ervid Sneak Attack + Weapon Mastery; Rondez Channel Divinity (Turn Undead)
+ *   11 — Kekha Reckless Attack auto-expires at start of next turn
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
 
-export const IMPORT_VERSION = 10
+export const IMPORT_VERSION = 11
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,
@@ -244,6 +245,7 @@ export const KEKHA: PartyMember = {
       name: 'Reckless Attack',
       reminder: 'While on: Advantage on your STR melee attacks — but attacks against you have Advantage until your next turn.',
       toggleable: true,
+      expiresStartOfNextTurn: true, // clears automatically at the start of your next turn (RAW)
       whileActive: { advantageOnAttacks: true, advantageAgainst: true },
     },
     { name: 'Savage Attacker (feat)', reminder: 'Once per turn, reroll your weapon damage dice and use either total.' },

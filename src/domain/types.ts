@@ -115,6 +115,9 @@ export interface Feature {
   sneakAttackDice?: string
   /** true => can be toggled on/off in combat (e.g. Rage). */
   toggleable?: boolean
+  /** true => the toggle auto-clears at the START of the user's next turn (Reckless
+   *  Attack). Rage lasts a minute, so it omits this and stays manual. */
+  expiresStartOfNextTurn?: boolean
   /** effects applied while a toggleable feature is active. */
   whileActive?: {
     /** damage types this creature RESISTS while active (e.g. Rage: b/p/s). */

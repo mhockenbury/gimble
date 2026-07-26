@@ -167,6 +167,15 @@ describe('Kekha — verified transcription (Barbarian, pure martial)', () => {
     expect(off.damageBonus).toBe(0)
     expect(off.toHit).toBe(5)
   })
+
+  it('Reckless Attack auto-expires at the start of the barbarian\'s next turn; Rage does not', () => {
+    const reckless = KEKHA.features!.find((f) => f.name === 'Reckless Attack')!
+    expect(reckless.toggleable).toBe(true)
+    expect(reckless.expiresStartOfNextTurn).toBe(true)
+    const rage = KEKHA.features!.find((f) => f.name === 'Rage')!
+    expect(rage.toggleable).toBe(true)
+    expect(rage.expiresStartOfNextTurn).toBeUndefined() // lasts a minute — stays manual
+  })
 })
 
 describe('seeding imported PCs into the store', () => {
