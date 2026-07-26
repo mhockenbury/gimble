@@ -101,6 +101,40 @@
   flex-direction: column;
   gap: 8px;
 }
+/* the card wraps the target button + its condition chips (kept inside the card). */
+.combatant-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 4px 4px 6px;
+  transition: border-color 0.15s;
+}
+.combatant-card:hover {
+  border-color: var(--ink-faint);
+}
+.combatant-card.active {
+  border-color: var(--amber);
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+.combatant-card.target {
+  border-color: var(--danger);
+}
+.combatant-card.dead {
+  opacity: 0.5;
+}
+.combatant-card.dead .name {
+  text-decoration: line-through;
+  color: var(--ink-faint);
+}
+.combatant-card.dead .init {
+  color: var(--ink-faint);
+}
+.combatant-card.downed {
+  border-color: var(--danger-deep);
+}
+.combatant-card.downed .kind {
+  color: var(--danger);
+}
 .combatant {
   width: 100%;
   text-align: left;
@@ -108,39 +142,15 @@
   grid-template-columns: 34px 1fr auto;
   align-items: center;
   gap: 10px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
+  padding: 6px 8px;
   cursor: pointer;
   color: var(--ink);
-  transition: border-color 0.15s;
 }
-.combatant:hover {
-  border-color: var(--ink-faint);
-}
-.combatant.active {
-  border-color: var(--amber);
-  box-shadow: inset 3px 0 0 var(--amber);
-}
-.combatant.target {
-  border-color: var(--danger);
-}
-.combatant.dead {
-  opacity: 0.5;
-}
-.combatant.dead .name {
-  text-decoration: line-through;
-  color: var(--ink-faint);
-}
-.combatant.dead .init {
-  color: var(--ink-faint);
-}
-.combatant.downed {
-  border-color: var(--danger-deep);
-}
-.combatant.downed .kind {
-  color: var(--danger);
+.combatant-card.active .init {
+  color: var(--amber);
 }
 .combatant .init {
   font-family: var(--display);
@@ -148,9 +158,6 @@
   font-weight: 600;
   text-align: center;
   color: var(--ink-dim);
-}
-.combatant.active .init {
-  color: var(--amber);
 }
 .combatant .who {
   display: flex;
@@ -204,21 +211,37 @@
   color: var(--danger);
 }
 .conds {
-  grid-column: 2 / 4;
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
-  margin-top: 7px;
+  padding: 0 8px 2px 52px; /* align under the name column, inside the card */
 }
 .cond {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   background: rgba(155, 140, 255, 0.14);
   color: var(--violet);
   border: 1px solid rgba(155, 140, 255, 0.3);
-  padding: 2px 7px;
+  padding: 2px 4px 2px 7px;
   border-radius: 999px;
+}
+.cond-x {
+  background: none;
+  border: none;
+  color: var(--violet);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.6;
+}
+.cond-x:hover {
+  opacity: 1;
+  color: var(--danger);
 }
 
 /* ---- action picker ---- */

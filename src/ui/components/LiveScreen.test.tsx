@@ -10,8 +10,11 @@ const renderLive = () => render(<LiveScreen initialCombat={demoCombat()} onEndCo
 /** The initiative rail is a <ul>; scope target lookups to it to avoid matching the
  *  same name in the action header or ruling card. */
 const rail = () => screen.getByRole('list', { name: /Initiative/i })
-const railButton = (name: RegExp) => within(rail()).getByRole('button', { name })
-const goblin1 = () => railButton(/Goblin 1/)
+/** The combatant/target button (exclude the condition "Remove …" buttons). */
+const goblin1 = () =>
+  within(rail())
+    .getAllByRole('button', { name: /Goblin 1/ })
+    .find((b) => !/^Remove/.test(b.getAttribute('aria-label') ?? ''))!
 
 /** Drives the whole MVP loop through the DOM. */
 describe('LiveScreen — the live-play loop', () => {
@@ -73,5 +76,14 @@ describe('LiveScreen — the live-play loop', () => {
     expect(screen.getByText(/Turn/)).toHaveTextContent('Sela')
     await user.click(screen.getByRole('button', { name: /Next turn/ }))
     expect(screen.getByText(/Turn/)).toHaveTextContent('Goblin 1')
+  })
+
+  it('removes a condition via its × button (Goblin 1 starts Restrained)', async () => {
+    const user = userEvent.setup()
+    renderLive()
+    // Goblin 1 shows a Restrained chip in the rail.
+    expect(within(rail()).getByText('restrained')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Remove restrained from Goblin 1/ }))
+    expect(within(rail()).queryByText('restrained')).not.toBeInTheDocument()
   })
 })

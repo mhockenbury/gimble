@@ -210,6 +210,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
             setSelectedTargetId(id)
             resetInteraction()
           }}
+          onRemoveCondition={(target, key) => actions.removeCondition(target, key)}
         />
 
         {active && activeSnap ? (
