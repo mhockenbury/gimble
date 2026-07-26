@@ -3,6 +3,19 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Reckless Attack auto-expiry (RAW turn timing)
+
+- **Reckless Attack clears at the start of the barbarian's next turn, not at round
+  rollover.** RAW: "Attack rolls against you have Advantage until the start of your
+  next turn" — *your* turn. So an enemy acting later in the same round still faces the
+  advantage; it only ends when the barbarian's initiative comes back up. Modeled with
+  a `start-of-turn` expiry keyed to the barbarian (reuses the condition-duration
+  reducer), so the timing falls out for free. Verified in-browser.
+- **Not all toggles auto-expire.** Added `Feature.expiresStartOfNextTurn` rather than
+  expiring every toggle: Reckless Attack sets it; Rage does NOT (lasts a minute / until
+  you stop, so it stays a manual toggle). The flag, set on the toggle-on, attaches the
+  expiry to the feature tag.
+
 ## 2026-07-26 — SRD attacks hiding in `nonattack_actions`
 
 - **Data-shape gotcha (Open5e SRD 2024):** many single-attack creatures (Rat, Bat,
