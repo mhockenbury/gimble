@@ -8,9 +8,16 @@
  * max(STR,DEX)); damage bonus is that same modifier.
  *
  * Add a kid's character by appending a PartyMember here (or, later, via a UI import).
+ *
+ * IMPORT_VERSION: bump this whenever a bundled PC's stats change so already-seeded
+ * records get refreshed in users' IndexedDB (see useParty). History:
+ *   1 — initial (Ervid, Val)
+ *   2 — added hpMax to PCs
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
+
+export const IMPORT_VERSION = 2
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,

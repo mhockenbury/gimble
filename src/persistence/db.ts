@@ -12,6 +12,9 @@ export interface StoredPC extends PartyMember {
   source?: string
   /** ms epoch of import/update; set by the caller (Date is injected for testability). */
   updatedAt?: number
+  /** version of the bundled import this record was seeded from; lets us refresh a
+   *  stored PC when we improve its transcription. Undefined = pre-versioning. */
+  importVersion?: number
 }
 
 const db = new Dexie('gimble') as Dexie & {

@@ -43,4 +43,19 @@ describe('useParty', () => {
     expect(ids).toContain('custom-1') // preserved
     for (const pc of IMPORTED_PCS) expect(ids).toContain(pc.id) // all imports present
   })
+
+  it('refreshes a stale stored import (older version) so new fields like hpMax appear', async () => {
+    // Simulate a pre-hpMax record: saved without importVersion, hpMax stripped.
+    const first = IMPORTED_PCS[0]
+    const { hpMax: _drop, ...withoutHp } = first
+    await savePC(withoutHp, { source: 'roll20-pdf' /* no importVersion → stale */ })
+    expect((await listPCs()).find((p) => p.id === first.id)?.hpMax).toBeUndefined()
+
+    const { result } = renderHook(() => useParty())
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    // The bundled version has hpMax → the stored record is refreshed to include it.
+    const refreshed = (await listPCs()).find((p) => p.id === first.id)
+    expect(refreshed?.hpMax).toBe(first.hpMax)
+  })
 })

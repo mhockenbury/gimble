@@ -5,15 +5,26 @@
 import { db, type StoredPC } from './db'
 import type { PartyMember } from '../domain/prep'
 
+interface SaveOpts {
+  source?: string
+  now?: number
+  importVersion?: number
+}
+
 /** Save (insert or replace) a PC. `now` is injectable for deterministic tests. */
-export async function savePC(pc: PartyMember, opts: { source?: string; now?: number } = {}): Promise<void> {
-  const record: StoredPC = { ...pc, source: opts.source, updatedAt: opts.now }
+export async function savePC(pc: PartyMember, opts: SaveOpts = {}): Promise<void> {
+  const record: StoredPC = { ...pc, source: opts.source, updatedAt: opts.now, importVersion: opts.importVersion }
   await db.party.put(record)
 }
 
 /** Save many PCs at once (e.g. a batch import). */
-export async function savePCs(pcs: PartyMember[], opts: { source?: string; now?: number } = {}): Promise<void> {
-  const records: StoredPC[] = pcs.map((pc) => ({ ...pc, source: opts.source, updatedAt: opts.now }))
+export async function savePCs(pcs: PartyMember[], opts: SaveOpts = {}): Promise<void> {
+  const records: StoredPC[] = pcs.map((pc) => ({
+    ...pc,
+    source: opts.source,
+    updatedAt: opts.now,
+    importVersion: opts.importVersion,
+  }))
   await db.party.bulkPut(records)
 }
 
