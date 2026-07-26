@@ -15,6 +15,8 @@ const goblin1 = () =>
   within(rail())
     .getAllByRole('button', { name: /Goblin 1/ })
     .find((b) => !/^Remove/.test(b.getAttribute('aria-label') ?? ''))!
+/** Goblin 1's whole combatant-card <li> (includes the HP editor + condition chips). */
+const goblin1Card = () => goblin1().closest('li.combatant-card') as HTMLElement
 
 /** Drives the whole MVP loop through the DOM. */
 describe('LiveScreen — the live-play loop', () => {
@@ -91,6 +93,32 @@ describe('LiveScreen — the live-play loop', () => {
 
     await user.click(screen.getByRole('button', { name: /^Undo$/ }))
     expect(within(goblin1()).getByText(/21\/21/)).toBeInTheDocument()
+  })
+
+  it('quick HP tweak from the rail applies damage without the attack flow', async () => {
+    const user = userEvent.setup()
+    renderLive()
+    // open Goblin 1's inline HP editor, enter 5, deal damage
+    await user.click(within(goblin1Card()).getByRole("button", { name: /Adjust HP for Goblin 1/ }))
+    await user.type(within(goblin1Card()).getByLabelText(/HP amount for Goblin 1/), '5')
+    await user.click(within(goblin1Card()).getByRole("button", { name: /^Damage$/ }))
+    // 21 → 16
+    expect(within(goblin1Card()).getByText(/16\/21/)).toBeInTheDocument()
+  })
+
+  it('quick heal from the rail restores HP', async () => {
+    const user = userEvent.setup()
+    renderLive()
+    // damage first, then heal
+    await user.click(within(goblin1Card()).getByRole("button", { name: /Adjust HP for Goblin 1/ }))
+    await user.type(within(goblin1Card()).getByLabelText(/HP amount for Goblin 1/), '10')
+    await user.click(within(goblin1Card()).getByRole("button", { name: /^Damage$/ }))
+    expect(within(goblin1Card()).getByText(/11\/21/)).toBeInTheDocument()
+
+    await user.click(within(goblin1Card()).getByRole("button", { name: /Adjust HP for Goblin 1/ }))
+    await user.type(within(goblin1Card()).getByLabelText(/HP amount for Goblin 1/), '4')
+    await user.click(within(goblin1Card()).getByRole("button", { name: /^Heal$/ }))
+    expect(within(goblin1Card()).getByText(/15\/21/)).toBeInTheDocument()
   })
 
   it('advancing the turn moves to the next combatant', async () => {

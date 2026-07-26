@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { isConcentrationTag, expiryLabel } from '../../engine'
 import type { ConditionInstance, LiveCombatant } from '../../domain/combat'
 
@@ -7,6 +8,10 @@ interface Props {
   selectedTargetId: string | null
   onSelectTarget: (id: string) => void
   onRemoveCondition: (target: string, key: string) => void
+  /** quick HP tweaks outside the attack flow (falling, traps, out-of-combat healing). */
+  onDamage: (target: string, amount: number) => void
+  onHeal: (target: string, amount: number) => void
+  onTempHP: (target: string, amount: number) => void
 }
 
 /** A condition can be manually removed unless it's auto-derived (0-HP Unconscious/
@@ -24,7 +29,27 @@ export function InitiativeRail({
   selectedTargetId,
   onSelectTarget,
   onRemoveCondition,
+  onDamage,
+  onHeal,
+  onTempHP,
 }: Props) {
+  /** which card's inline HP editor is open, and its current entry. */
+  const [editing, setEditing] = useState<string | null>(null)
+  const [amount, setAmount] = useState('')
+
+  const closeEditor = () => {
+    setEditing(null)
+    setAmount('')
+  }
+  const applyHp = (id: string, kind: 'dmg' | 'heal' | 'temp') => {
+    const n = Number(amount)
+    if (!Number.isInteger(n) || n <= 0) return
+    if (kind === 'dmg') onDamage(id, n)
+    else if (kind === 'heal') onHeal(id, n)
+    else onTempHP(id, n)
+    closeEditor()
+  }
+
   return (
     <section className="rail">
       <div className="col-label" id="init-label">
@@ -69,6 +94,41 @@ export function InitiativeRail({
                   </span>
                 </span>
               </button>
+              <button
+                type="button"
+                className={'hp-edit-toggle' + (editing === c.instanceId ? ' on' : '')}
+                onClick={() => (editing === c.instanceId ? closeEditor() : setEditing(c.instanceId))}
+                aria-label={`Adjust HP for ${c.name}`}
+                aria-expanded={editing === c.instanceId}
+              >
+                ± HP
+              </button>
+              {editing === c.instanceId && (
+                <div className="hp-edit">
+                  <input
+                    className="num hp-edit-input"
+                    inputMode="numeric"
+                    autoFocus
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="amount"
+                    aria-label={`HP amount for ${c.name}`}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') applyHp(c.instanceId, 'dmg')
+                      if (e.key === 'Escape') closeEditor()
+                    }}
+                  />
+                  <button type="button" className="hp-b dmg" onClick={() => applyHp(c.instanceId, 'dmg')}>
+                    Damage
+                  </button>
+                  <button type="button" className="hp-b heal" onClick={() => applyHp(c.instanceId, 'heal')}>
+                    Heal
+                  </button>
+                  <button type="button" className="hp-b temp" onClick={() => applyHp(c.instanceId, 'temp')}>
+                    Temp
+                  </button>
+                </div>
+              )}
               {c.conditions.length > 0 && (
                 <div className="conds">
                   {c.conditions.map((cond) => {

@@ -112,6 +112,57 @@
 .combatant-card:hover {
   border-color: var(--ink-faint);
 }
+.hp-edit-toggle {
+  display: block;
+  margin: 2px 4px 0 auto;
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0.6;
+}
+.hp-edit-toggle:hover,
+.hp-edit-toggle.on {
+  opacity: 1;
+  color: var(--amber);
+}
+.hp-edit {
+  display: flex;
+  gap: 5px;
+  padding: 5px 4px 2px;
+  align-items: center;
+}
+.hp-edit-input {
+  width: 60px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 13px;
+}
+.hp-b {
+  border: none;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hp-b.dmg {
+  background: rgba(229, 72, 77, 0.16);
+  color: var(--danger, #e5484d);
+}
+.hp-b.heal {
+  background: rgba(111, 207, 127, 0.16);
+  color: var(--hit, #6fcf7f);
+}
+.hp-b.temp {
+  background: rgba(155, 140, 255, 0.16);
+  color: var(--violet, #9b8cff);
+}
 .combatant-card.active {
   border-color: var(--amber);
   box-shadow: inset 3px 0 0 var(--amber);

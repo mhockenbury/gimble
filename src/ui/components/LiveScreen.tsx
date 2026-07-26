@@ -262,6 +262,13 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
             resetInteraction()
           }}
           onRemoveCondition={(target, key) => actions.removeCondition(target, key)}
+          onDamage={(target, amount) => {
+            actions.applyDamage(target, amount)
+            const t = ordered.find((c) => c.instanceId === target)
+            if (t) maybePromptConcentration(t, amount)
+          }}
+          onHeal={(target, amount) => actions.applyHeal(target, amount)}
+          onTempHP={(target, amount) => actions.applyTempHP(target, amount)}
         />
 
         {active && activeSnap ? (
