@@ -18,19 +18,18 @@ describe('Ervid Haine — verified transcription (guards against silent corrupti
     expect(ERVID_HAINE.saves).toEqual({ str: 0, dex: 5, con: 1, int: 3, wis: -1, cha: 2 })
   })
 
-  it('has finesse weapons at +5 to hit, DEX-based', () => {
-    const ss = ERVID_HAINE.attacks.find((a) => a.name === 'Shortsword')!
-    expect(ss.toHit).toBe(5)
-    expect(ss.dice).toBe('1d6')
-    expect(ss.damageBonus).toBe(3)
-    expect(ss.canMelee).toBe(true)
-    expect(ss.canRanged).toBe(false)
+  it('has the Dagger at +5 to hit, DEX-based finesse (his primary weapon)', () => {
+    const d = ERVID_HAINE.attacks.find((a) => a.name === 'Dagger')!
+    expect(d.toHit).toBe(5)
+    expect(d.dice).toBe('1d4')
+    expect(d.damageBonus).toBe(3)
+    expect(d.canMelee).toBe(true)
+    expect(d.canRanged).toBe(true) // thrown 20/60
   })
 
-  it('models the Dagger as both melee and thrown (finesse + thrown)', () => {
-    const d = ERVID_HAINE.attacks.find((a) => a.name === 'Dagger')!
-    expect(d.canMelee).toBe(true)
-    expect(d.canRanged).toBe(true)
+  it('carries a second (off-hand) Dagger and NO Shortsword/Shortbow (matches the sheet)', () => {
+    expect(ERVID_HAINE.attacks.some((a) => a.name === 'Dagger (Off-Hand)')).toBe(true)
+    expect(ERVID_HAINE.attacks.some((a) => /Shortsword|Shortbow/.test(a.name))).toBe(false)
   })
 
   it('has coaching on (new player)', () => {
@@ -107,6 +106,16 @@ describe('Val — verified transcription (Dragonborn Druid 1, a caster)', () => 
     expect(sh.canMelee).toBe(true)
     expect(sh.damageBonus).toBe(2)
   })
+
+  it('has the Sickle from her inventory (1d4 + 2 slashing, STR)', () => {
+    const sickle = VAL.attacks.find((a) => a.name === 'Sickle')!
+    expect(sickle).toBeDefined()
+    expect(sickle.dice).toBe('1d4')
+    expect(sickle.damageBonus).toBe(2)
+    expect(sickle.damageType).toBe('slashing')
+    expect(sickle.toHit).toBe(4)
+  })
+
 })
 
 describe('Rondez — verified transcription (Cleric, first save-cantrip)', () => {
@@ -135,12 +144,13 @@ describe('Rondez — verified transcription (Cleric, first save-cantrip)', () =>
     expect(td.action?.area).toMatch(/30 ft/i)
   })
 
-  it('models Cure Wounds as a heal spell (2d8 + 2)', () => {
-    const cw = RONDEZ.spells!.find((s) => s.name === 'Cure Wounds')!
-    expect(cw.kind).toBe('heal')
-    if (cw.kind === 'heal') {
-      expect(cw.healDice).toBe('2d8')
-      expect(cw.healBonus).toBe(2)
+  it('models Healing Word as the heal spell (2d4 + 2), not Cure Wounds (matches the sheet)', () => {
+    expect(RONDEZ.spells!.some((s) => s.name === 'Cure Wounds')).toBe(false)
+    const hw = RONDEZ.spells!.find((s) => s.name === 'Healing Word')!
+    expect(hw.kind).toBe('heal')
+    if (hw.kind === 'heal') {
+      expect(hw.healDice).toBe('2d4')
+      expect(hw.healBonus).toBe(2)
     }
   })
 })
@@ -190,10 +200,10 @@ describe('seeding imported PCs into the store', () => {
       expect.arrayContaining(['Ervid Haine', 'Val', 'Rondez the Green Mage', 'Kekha Stormleaper']),
     )
     expect(loaded.find((p) => p.name === 'Ervid Haine')?.attacks.length).toBe(4)
-    // Val: 1 weapon attack (Shillelagh) + 5 spells (survive the round-trip).
+    // Val: 4 weapon attacks (Shillelagh, Sickle, Quarterstaff, Oil) + 6 spells.
     const val = loaded.find((p) => p.name === 'Val')!
-    expect(val.attacks.length).toBe(1)
-    expect(val.spells?.length).toBe(5)
+    expect(val.attacks.length).toBe(4)
+    expect(val.spells?.length).toBe(6)
     expect(val.spellSaveDC).toBe(12)
   })
 })

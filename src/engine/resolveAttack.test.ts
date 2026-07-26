@@ -38,6 +38,15 @@ describe('classifyAttack — hit/miss/crit from a reported d20', () => {
     expect(r.crit).toBe(false)
   })
 
+  it('flags a natural-1 miss as a fumble (critical miss), a normal miss is not', () => {
+    const fumble = classifyAttack(ruling({ beat: { label: 'AC 15', value: 15 } }), { total: 6, natural: 1 })
+    expect(fumble.outcome).toBe('miss')
+    expect(fumble.fumble).toBe(true)
+    const plainMiss = classifyAttack(ruling({ beat: { label: 'AC 15', value: 15 } }), { total: 8 })
+    expect(plainMiss.outcome).toBe('miss')
+    expect(plainMiss.fumble).toBe(false)
+  })
+
   it('an auto-crit ruling (Unconscious in melee) crits on any hit', () => {
     const r = classifyAttack(ruling({ onHit: { damage: '1d6 + 4 piercing', modifiers: [], autoCritIfInRange: true } }), {
       total: 15,

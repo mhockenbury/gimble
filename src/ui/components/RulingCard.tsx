@@ -304,30 +304,42 @@ export function RulingCard({
                 placeholder="e.g. 18"
               />
             </label>
-            <div className="nat-row">
-              <span>Natural:</span>
-              <button type="button" className={natural === '20' ? 'on' : ''} onClick={() => setNatural(natural === '20' ? '' : '20')}>
-                20
-              </button>
-              <button type="button" className={natural === '1' ? 'on' : ''} onClick={() => setNatural(natural === '1' ? '' : '1')}>
-                1
-              </button>
+            <div className="nat-prompt">
+              <span className="nat-q">Natural 20 or 1 on the die?</span>
+              <div className="nat-btns">
+                <button
+                  type="button"
+                  className={'nat-b crit' + (natural === '20' ? ' on' : '')}
+                  onClick={() => setNatural(natural === '20' ? '' : '20')}
+                  aria-pressed={natural === '20'}
+                >
+                  ★ Nat 20 — crit
+                </button>
+                <button
+                  type="button"
+                  className={'nat-b fumble' + (natural === '1' ? ' on' : '')}
+                  onClick={() => setNatural(natural === '1' ? '' : '1')}
+                  aria-pressed={natural === '1'}
+                >
+                  ✕ Nat 1 — miss
+                </button>
+              </div>
             </div>
             <button type="button" className="btn" onClick={classify} disabled={rollTotal === '' && natural === ''}>
               Resolve
             </button>
           </div>
         ) : resolution.outcome === 'miss' ? (
-          <div className="outcome miss">
-            <p>Miss.</p>
+          <div className={'outcome miss' + (resolution.fumble ? ' fumble' : '')}>
+            <p className="miss-label">{resolution.fumble ? '✕ Critical miss!' : 'Miss.'}</p>
             <button type="button" className="btn ghost" onClick={() => setResolution(null)}>
               New attack
             </button>
           </div>
         ) : (
-          <div className="outcome hit">
+          <div className={'outcome hit' + (resolution.crit ? ' crit' : '')}>
             <p className="hit-label">
-              Hit{resolution.crit ? ' — CRITICAL' : ''}!
+              {resolution.crit ? '★ CRITICAL HIT!' : 'Hit!'}
             </p>
             {resolution.crit && resolution.critInstruction && <p className="crit-instr">{resolution.critInstruction}</p>}
             {resolution.modifiers.map((m, i) => (

@@ -21,6 +21,8 @@ export type AttackOutcome = 'hit' | 'miss'
 export interface AttackResolution {
   outcome: AttackOutcome
   crit: boolean
+  /** true when this miss was a natural 1 (critical miss / fumble) — for display. */
+  fumble?: boolean
   /** damage formula to roll on a hit (undefined on a miss). */
   damageInstruction?: string
   /** how to roll crit damage, when crit. */
@@ -51,7 +53,7 @@ export function classifyAttack(ruling: Ruling, roll: ReportedRoll): AttackResolu
   }
 
   if (outcome === 'miss') {
-    return { outcome, crit: false, modifiers: [] }
+    return { outcome, crit: false, fumble: roll.natural === 1, modifiers: [] }
   }
 
   return {

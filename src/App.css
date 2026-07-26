@@ -596,33 +596,67 @@
   padding: 8px 10px;
   font-size: 15px;
 }
-.nat-row {
+.nat-prompt {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--ink-faint);
+  flex-direction: column;
+  gap: 6px;
 }
-.nat-row button {
+.nat-q {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.nat-btns {
+  display: flex;
+  gap: 8px;
+}
+.nat-b {
+  flex: 1;
   background: var(--ground);
   border: 1px solid var(--line);
   color: var(--ink-dim);
   border-radius: 6px;
-  padding: 3px 10px;
+  padding: 6px 10px;
   cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
 }
-.nat-row button.on {
+.nat-b.crit.on {
   border-color: var(--amber);
-  color: var(--amber);
+  color: #1a1408;
+  background: var(--amber);
+}
+.nat-b.fumble.on {
+  border-color: var(--danger, #e5484d);
+  color: #fff;
+  background: var(--danger, #e5484d);
 }
 .outcome .hit-label {
   font-weight: 700;
   color: var(--hit);
   margin: 0;
 }
+/* Loud crit — the moment the table wants to feel. */
+.outcome.hit.crit .hit-label {
+  color: #1a1408;
+  background: var(--amber);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
 .outcome.miss p {
   color: var(--ink-dim);
   margin: 0;
+}
+.outcome.miss.fumble .miss-label {
+  color: #fff;
+  background: var(--danger, #e5484d);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
 }
 .crit-instr {
   color: var(--amber);
