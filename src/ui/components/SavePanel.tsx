@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { Ability, Combatant } from '../../domain/types'
 import type { CombatantSnapshot, ConditionInstance, LiveCombatant } from '../../domain/combat'
-import { adjudicateSave } from '../../engine'
+import { adjudicateSave, buildExpiry, DURATION_OPTIONS } from '../../engine'
+import type { DurationChoice } from '../../engine'
 import { conditionKeys, getCondition } from '../../domain/conditions'
 
 interface Props {
@@ -55,6 +56,7 @@ export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, pr
   const [dc, setDc] = useState(prefill ? String(prefill.dc) : '15')
   const [effect, setEffect] = useState(prefill?.effect ?? '')
   const [onFailCondition, setOnFailCondition] = useState<string>(prefill?.onFailCondition ?? '') // '' = none
+  const [duration, setDuration] = useState<DurationChoice>('indefinite')
   const [targetIds, setTargetIds] = useState<Set<string>>(new Set())
   const [rolled, setRolled] = useState(false)
   /** per-target outcome the DM marked, and whether the condition was applied. */
@@ -89,7 +91,12 @@ export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, pr
 
   const applyCondition = (id: string) => {
     if (!onFailCondition) return
-    onApplyCondition(id, { key: onFailCondition, source: effect || undefined })
+    // The timer follows the target that failed ("until the end of ITS next turn").
+    onApplyCondition(id, {
+      key: onFailCondition,
+      source: effect || undefined,
+      expiry: buildExpiry(duration, id),
+    })
     setApplied((p) => new Set(p).add(id))
   }
 
@@ -159,6 +166,20 @@ export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, pr
                   </option>
                 ))}
               </select>
+              {onFailCondition && (
+                <select
+                  className="save-cond save-duration"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value as DurationChoice)}
+                  aria-label="How long the condition lasts"
+                >
+                  {DURATION_OPTIONS.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
             <div className="save-row">
               <span className="save-label">Who saves?</span>

@@ -1,4 +1,4 @@
-import { isConcentrationTag } from '../../engine'
+import { isConcentrationTag, expiryLabel } from '../../engine'
 import type { ConditionInstance, LiveCombatant } from '../../domain/combat'
 
 interface Props {
@@ -71,9 +71,12 @@ export function InitiativeRail({
               </button>
               {c.conditions.length > 0 && (
                 <div className="conds">
-                  {c.conditions.map((cond) => (
-                    <span key={cond.key} className="cond">
+                  {c.conditions.map((cond) => {
+                    const timer = expiryLabel(cond.expiry)
+                    return (
+                    <span key={cond.key} className={'cond' + (timer ? ' timed' : '')} title={timer ?? undefined}>
                       {cond.key}
+                      {timer && <span className="cond-timer">⏳</span>}
                       {isRemovable(cond) && (
                         <button
                           type="button"
@@ -85,7 +88,8 @@ export function InitiativeRail({
                         </button>
                       )}
                     </span>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </li>

@@ -118,6 +118,51 @@ describe('SavePanel', () => {
     expect(screen.getByRole('button', { name: /✓ Poisoned/ })).toBeInTheDocument()
   })
 
+  it('attaches a turn-boundary expiry (keyed to the target) when a duration is chosen', async () => {
+    const user = userEvent.setup()
+    const applied: import('../../domain/combat').ConditionInstance[] = []
+    const combatants = [live('a', 'Goblin 1')]
+    const snapshots = [snap('a', 'Goblin 1')]
+    render(
+      <SavePanel
+        combatants={combatants}
+        snapshots={snapshots}
+        onApplyCondition={(_t, c) => applied.push(c)}
+        onClose={() => {}}
+      />,
+    )
+    await user.selectOptions(screen.getByLabelText(/Condition to apply on a failed save/), 'restrained')
+    // duration selector appears once a condition is chosen
+    await user.selectOptions(screen.getByLabelText(/How long the condition lasts/), 'end-of-turn')
+    await user.click(screen.getByRole('button', { name: 'Goblin 1' }))
+    await user.click(screen.getByRole('button', { name: /Show rolls/ }))
+    await user.click(screen.getByRole('button', { name: /Failed/ }))
+    await user.click(screen.getByRole('button', { name: /Apply Restrained/ }))
+
+    expect(applied).toHaveLength(1)
+    expect(applied[0].expiry).toEqual({ kind: 'end-of-turn', ownerInstanceId: 'a' })
+  })
+
+  it('applies no expiry by default (indefinite until removed)', async () => {
+    const user = userEvent.setup()
+    const applied: import('../../domain/combat').ConditionInstance[] = []
+    render(
+      <SavePanel
+        combatants={[live('a', 'Goblin 1')]}
+        snapshots={[snap('a', 'Goblin 1')]}
+        onApplyCondition={(_t, c) => applied.push(c)}
+        onClose={() => {}}
+      />,
+    )
+    await user.selectOptions(screen.getByLabelText(/Condition to apply on a failed save/), 'poisoned')
+    await user.click(screen.getByRole('button', { name: 'Goblin 1' }))
+    await user.click(screen.getByRole('button', { name: /Show rolls/ }))
+    await user.click(screen.getByRole('button', { name: /Failed/ }))
+    await user.click(screen.getByRole('button', { name: /Apply Poisoned/ }))
+
+    expect(applied[0].expiry).toBeUndefined()
+  })
+
   it('auto-applies nothing but marks a Paralyzed target as auto-failed (still offers the condition)', async () => {
     const user = userEvent.setup()
     const applied: string[] = []

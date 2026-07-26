@@ -229,6 +229,16 @@
   padding: 2px 4px 2px 7px;
   border-radius: 999px;
 }
+.cond.timed {
+  /* a duration-limited condition reads as amber, distinct from the violet default */
+  background: rgba(240, 180, 90, 0.14);
+  color: var(--amber, #e0a55a);
+  border-color: rgba(240, 180, 90, 0.35);
+}
+.cond-timer {
+  font-size: 9px;
+  line-height: 1;
+}
 .cond-x {
   background: none;
   border: none;
@@ -238,6 +248,9 @@
   line-height: 1;
   padding: 0 2px;
   opacity: 0.6;
+}
+.cond.timed .cond-x {
+  color: var(--amber, #e0a55a);
 }
 .cond-x:hover {
   opacity: 1;
@@ -1092,6 +1105,9 @@
   border-radius: 7px;
   padding: 7px 10px;
   font-size: 13px;
+}
+.save-duration {
+  margin-left: 6px;
 }
 .sr-actions {
   display: flex;
