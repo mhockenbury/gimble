@@ -2,7 +2,7 @@
  * Typed access to the bundled SRD 2024 creature data (src/data/srd2024_creatures.json).
  * Maps the normalized Open5e JSON into engine-ready Combatant/Attack shapes.
  */
-import type { Ability, Attack, Combatant } from './types'
+import type { Ability, Attack, Combatant, Feature, FeatureSaveAction } from './types'
 import creaturesJson from '../data/srd2024_creatures.json'
 import customJson from '../data/customCreatures.json'
 
@@ -165,6 +165,53 @@ function creatureAttacks(raw: RawCreature): Attack[] {
   return [...structured, ...fromActions]
 }
 
+const ABILITY_FROM_SAVE: Record<string, Ability> = {
+  strength: 'str', dexterity: 'dex', constitution: 'con',
+  intelligence: 'int', wisdom: 'wis', charisma: 'cha',
+}
+// "<Ability> Saving Throw: DC <N>, <area/target note>. Failure: …"
+const SAVE_ACTION = /^(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw:\s*DC\s*(\d+),\s*([^.]+)\./i
+// damage on a failed save: "17 (5d6) Necrotic damage" or "12 (3d6 + 2) Poison damage"
+const SAVE_DAMAGE = /\((\d+d\d+)(?:\s*\+\s*\d+)?\)\s*([A-Za-z]+)\s+damage/i
+// condition on a failed save: "has the Frightened condition" / "the Prone condition"
+const SAVE_CONDITION = /has the (\w+) condition/i
+
+/** Parse a save-based special action's prose into a FeatureSaveAction, or null. */
+function parseSaveAction(desc: string): FeatureSaveAction | null {
+  const m = SAVE_ACTION.exec(desc.trim())
+  if (!m) return null
+  const ability = ABILITY_FROM_SAVE[m[1].toLowerCase()]
+  if (!ability) return null
+  const dmg = SAVE_DAMAGE.exec(desc)
+  const cond = SAVE_CONDITION.exec(desc)
+  return {
+    saveAbility: ability,
+    dc: Number(m[2]),
+    area: m[3].trim(), // e.g. "each creature in a 60-foot-long, 5-foot-wide Line"
+    damageDice: dmg ? dmg[1].toLowerCase() : undefined,
+    damageType: dmg ? dmg[2].toLowerCase() : undefined,
+    onFailCondition: cond ? cond[1].toLowerCase() : undefined,
+  }
+}
+
+/**
+ * A monster's non-attack special actions (Multiattack, breath weapons, gaze saves,
+ * Recharge abilities) mapped to the Feature model — so the same action picker + save
+ * panel that serve PC features light up for monsters. A save-shaped action becomes a
+ * feature-action (opens the pre-filled save panel); everything else is a reminder.
+ * Reactions/traits already parsed as attacks are excluded by creatureAttacks upstream.
+ */
+function creatureFeatures(raw: RawCreature): Feature[] {
+  const out: Feature[] = []
+  for (const a of raw.nonattack_actions ?? []) {
+    // Skip entries that already became attacks (an attack-preamble desc).
+    if (parseActionAttack(a)) continue
+    const action = parseSaveAction(a.desc) ?? undefined
+    out.push({ name: a.name, reminder: a.desc, action })
+  }
+  return out
+}
+
 /**
  * Build a fresh Combatant instance from an SRD creature by name.
  * `overrides` lets callers set the instance id, display name (e.g. "Goblin 2"),
@@ -191,6 +238,7 @@ export function combatantFromSRD(
     damageImmunities: splitTypes(raw.damage_immunities),
     damageVulnerabilities: splitTypes(raw.damage_vulnerabilities),
     attacks: creatureAttacks(raw),
+    features: creatureFeatures(raw),
     isPC: overrides.isPC ?? false,
     coaching: overrides.coaching ?? false,
   }

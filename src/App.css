@@ -1276,6 +1276,27 @@
 .features-label {
   margin-top: 18px;
 }
+.multiattack-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: rgba(240, 180, 90, 0.12);
+  border: 1px solid rgba(240, 180, 90, 0.32);
+}
+.ma-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--amber, #e0a55a);
+}
+.ma-text {
+  font-size: 13px;
+  color: var(--ink);
+}
 .feature-list {
   list-style: none;
   margin: 0;

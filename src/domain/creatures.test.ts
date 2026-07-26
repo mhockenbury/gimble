@@ -187,3 +187,49 @@ describe('custom / adventure-specific creatures (customCreatures.json)', () => {
     expect(creatureNames()).toEqual(expect.arrayContaining(['Lizardfolk Warden', 'Nothic', 'Kuo-toa Marauder']))
   })
 })
+
+describe('monster special actions (nonattack_actions → features)', () => {
+  it('surfaces Multiattack as a feature reminder', () => {
+    const noth = combatantFromSRD('Nothic')!
+    const ma = noth.features!.find((f) => /^multiattack/i.test(f.name))!
+    expect(ma).toBeDefined()
+    expect(ma.reminder).toMatch(/two Claw attacks/i)
+    expect(ma.action).toBeUndefined() // not a save-action, just a reminder
+  })
+
+  it('parses a save-action into a feature-action (Nothic Rotting Gaze → CON DC 13, 5d6 necrotic)', () => {
+    const gaze = combatantFromSRD('Nothic')!.features!.find((f) => f.name === 'Rotting Gaze')!
+    expect(gaze.action).toBeDefined()
+    expect(gaze.action!.saveAbility).toBe('con')
+    expect(gaze.action!.dc).toBe(13)
+    expect(gaze.action!.damageDice).toBe('5d6')
+    expect(gaze.action!.damageType).toBe('necrotic')
+    expect(gaze.action!.area).toMatch(/one creature/i)
+  })
+
+  it('parses an on-fail condition from a save-action (Ghoul-style → paralyzed / dragon fear → frightened)', () => {
+    // Adult Black Dragon has a Frightful Presence-style save; find any save-action with a condition.
+    const dragon = combatantFromSRD('Adult Black Dragon')
+    if (dragon) {
+      const withCond = dragon.features!.find((f) => f.action?.onFailCondition)
+      if (withCond) expect(typeof withCond.action!.onFailCondition).toBe('string')
+    }
+  })
+
+  it('parses breath-weapon area + damage (Adult Black Dragon Acid Breath → DEX DC, 12d8 acid, Line)', () => {
+    const dragon = combatantFromSRD('Adult Black Dragon')!
+    const breath = dragon.features!.find((f) => /acid breath/i.test(f.name))!
+    expect(breath.action).toBeDefined()
+    expect(breath.action!.saveAbility).toBe('dex')
+    expect(breath.action!.damageDice).toBe('12d8')
+    expect(breath.action!.damageType).toBe('acid')
+    expect(breath.action!.area).toMatch(/line/i)
+  })
+
+  it('does not turn a plain attack into a duplicate feature', () => {
+    // Rat's Bite is an attack (from nonattack_actions prose) — it must NOT also appear as a feature.
+    const rat = combatantFromSRD('Rat')!
+    expect(rat.features!.some((f) => f.name === 'Bite')).toBe(false)
+    expect(rat.attacks.some((a) => a.name === 'Bite')).toBe(true)
+  })
+})

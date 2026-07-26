@@ -29,6 +29,12 @@ export function ActionPicker({
   onUseFeatureAction,
 }: Props) {
   const active = activeFeatureNames ?? new Set<string>()
+  // Multiattack is the DM's "how many swings" instruction — surface it as a banner
+  // above the attacks, not buried in the special-actions list.
+  const multiattack = features?.find((f) => /^multiattack/i.test(f.name))
+  const otherFeatures = features?.filter((f) => f !== multiattack)
+  // A monster's special actions read better as "Special Actions"; a PC's as "Features".
+  const featureLabel = actor.isPC ? 'Features' : 'Special Actions'
   return (
     <section className="panel action-panel">
       <header className="active-head">
@@ -48,6 +54,12 @@ export function ActionPicker({
       </header>
 
       <div className="actions-wrap">
+        {multiattack && (
+          <div className="multiattack-banner">
+            <span className="ma-label">Multiattack</span>
+            <span className="ma-text">{multiattack.reminder}</span>
+          </div>
+        )}
         <div className="col-label">Choose an attack</div>
         {attacks.length === 0 ? (
           <p className="empty-note">No structured attacks — resolve this creature's actions from its stat block.</p>
@@ -89,11 +101,11 @@ export function ActionPicker({
           </>
         )}
 
-        {features && features.length > 0 && (
+        {otherFeatures && otherFeatures.length > 0 && (
           <>
-            <div className="col-label features-label">Features</div>
+            <div className="col-label features-label">{featureLabel}</div>
             <ul className="feature-list">
-              {features.map((f) => {
+              {otherFeatures.map((f) => {
                 const on = active.has(f.name)
                 return (
                   <li key={f.name} className={'feature' + (on ? ' on' : '')}>
