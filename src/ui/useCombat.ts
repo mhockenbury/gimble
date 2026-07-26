@@ -5,9 +5,10 @@
  * render, and exposes intent-named actions that append validated events. Undo is
  * just dropping the last event. Everything downstream is presentational.
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ActiveCombat, CombatEvent, ConditionInstance, LiveState } from '../domain/combat'
 import { applyEvent, deriveState, undoLast } from '../engine'
+import { saveActiveCombat } from '../persistence/combatRepo'
 
 let eventSeq = 0
 /** Monotonic, collision-free event id. Not persisted-stable, but unique per run;
@@ -38,10 +39,17 @@ export interface UseCombat {
   actions: CombatActions
 }
 
-export function useCombat(initial: ActiveCombat): UseCombat {
+export function useCombat(initial: ActiveCombat, opts: { persist?: boolean } = {}): UseCombat {
   const [combat, setCombat] = useState<ActiveCombat>(initial)
+  const { persist = false } = opts
 
   const live = useMemo(() => deriveState(combat), [combat])
+
+  // Session continuation: persist the whole fight on every change so a browser
+  // restart can resume it. Fire-and-forget; the reducer re-derives on reload.
+  useEffect(() => {
+    if (persist) void saveActiveCombat(combat)
+  }, [persist, combat])
 
   const dispatch = useCallback((event: EventDraft) => {
     setCombat((prev) => applyEvent(prev, { ...event, id: nextEventId() } as CombatEvent))

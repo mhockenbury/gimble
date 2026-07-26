@@ -5,6 +5,7 @@
  */
 import Dexie, { type EntityTable } from 'dexie'
 import type { PartyMember } from '../domain/prep'
+import type { ActiveCombat } from '../domain/combat'
 
 /** A stored PC is a PartyMember plus provenance for display/re-import. */
 export interface StoredPC extends PartyMember {
@@ -17,13 +18,34 @@ export interface StoredPC extends PartyMember {
   importVersion?: number
 }
 
-const db = new Dexie('gimble') as Dexie & {
-  party: EntityTable<StoredPC, 'id'>
+/**
+ * The persisted active combat. Only one fight runs at a time, so it's a singleton
+ * row keyed by SAVE_KEY. The whole fight is snapshots + events (both serializable),
+ * so restoring is just reloading this record — no derived state is stored.
+ */
+export interface StoredCombat {
+  /** fixed singleton key. */
+  key: string
+  combat: ActiveCombat
+  updatedAt?: number
 }
 
-// v1 schema. `id` is the primary key; `name` indexed for lookup/sort.
+/** The one row that holds the active fight. */
+export const ACTIVE_COMBAT_KEY = 'active'
+
+const db = new Dexie('gimble') as Dexie & {
+  party: EntityTable<StoredPC, 'id'>
+  activeCombat: EntityTable<StoredCombat, 'key'>
+}
+
+// v1: party store.
 db.version(1).stores({
   party: 'id, name, updatedAt',
+})
+// v2: add the singleton active-combat store (session continuation).
+db.version(2).stores({
+  party: 'id, name, updatedAt',
+  activeCombat: 'key',
 })
 
 export { db }

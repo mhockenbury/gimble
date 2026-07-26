@@ -36,7 +36,7 @@ interface Props {
 
 /** The live-play loop: initiative → target + attack → ruling → record → undo. */
 export function LiveScreen({ initialCombat, onEndCombat }: Props) {
-  const { combat, live, actions } = useCombat(initialCombat)
+  const { combat, live, actions } = useCombat(initialCombat, { persist: true })
 
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null)
   const [selectedAttackName, setSelectedAttackName] = useState<string | null>(null)

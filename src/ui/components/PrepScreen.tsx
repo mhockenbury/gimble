@@ -21,10 +21,14 @@ let pcSeq = 0
 
 interface Props {
   onStart: (combat: ActiveCombat) => void
+  /** a persisted fight found on load; when present, offer to resume it. */
+  resumable?: ActiveCombat | null
+  onResume?: () => void
+  onDiscardResume?: () => void
 }
 
 /** Minimal prep: add enemies by name + count, roster PCs, set initiative, start. */
-export function PrepScreen({ onStart }: Props) {
+export function PrepScreen({ onStart, resumable, onResume, onDiscardResume }: Props) {
   const [name, setName] = useState('Encounter')
   const [enemies, setEnemies] = useState<EnemyEntry[]>([])
   const [party, setParty] = useState<PartyMember[]>([])
@@ -85,6 +89,23 @@ export function PrepScreen({ onStart }: Props) {
   if (phase === 'build') {
     return (
       <div className="prep">
+        {resumable && onResume && (
+          <div className="resume-banner" role="status">
+            <span>
+              A fight is in progress —{' '}
+              <b>{resumable.snapshots.length} combatants</b>, {resumable.events.length} action
+              {resumable.events.length === 1 ? '' : 's'} recorded.
+            </span>
+            <span className="resume-actions">
+              <button type="button" className="btn" onClick={onResume}>
+                Resume fight →
+              </button>
+              <button type="button" className="btn ghost" onClick={onDiscardResume}>
+                Discard
+              </button>
+            </span>
+          </div>
+        )}
         <header className="prep-head">
           <input className="enc-name display" value={name} onChange={(e) => setName(e.target.value)} aria-label="Encounter name" />
           <button type="button" className="btn" disabled={!canProceed} onClick={() => setPhase('initiative')}>
