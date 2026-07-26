@@ -4,7 +4,7 @@ import { creatureNames, creatureExists, findCreatureNames } from './creatures'
 describe('creature name helpers', () => {
   it('lists all creature names sorted', () => {
     const names = creatureNames()
-    expect(names.length).toBe(359)
+    expect(names.length).toBe(362)
     const sorted = [...names].sort((a, b) => a.localeCompare(b))
     expect(names).toEqual(sorted)
   })

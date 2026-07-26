@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { combatantFromSRD, creatureCount, creatureNames } from './creatures'
 
 describe('combatantFromSRD', () => {
-  it('loads all SRD creatures (2024 + 2014 backfill)', () => {
-    expect(creatureCount()).toBe(359)
+  it('loads all creatures (2024 SRD + 2014 backfill + custom)', () => {
+    expect(creatureCount()).toBe(362)
   })
 
   it('builds a Goblin Boss with correct stats and a structured attack', () => {
@@ -150,5 +150,40 @@ describe('2014-SRD backfill (staples absent from the 2024 SRD document)', () => 
     expect(axe.toHit).toBe(5)
     expect(axe.dice).toBe('1D12')
     expect(axe.damageType).toBe('Slashing')
+  })
+})
+
+describe('custom / adventure-specific creatures (customCreatures.json)', () => {
+  it('loads the Lizardfolk Warden (HotB) with its full attack set', () => {
+    const w = combatantFromSRD('Lizardfolk Warden')!
+    expect(w).not.toBeNull()
+    expect(w.ac).toBe(15)
+    expect(w.hpMax).toBe(32)
+    const bite = w.attacks.find((a) => a.name === 'Bite')!
+    expect(bite.toHit).toBe(4)
+    expect(bite.dice).toBe('1D6')
+    expect(bite.damageBonus).toBe(2)
+    // Bone Pike is a 10-ft reach melee; Poison Spit is 60-ft ranged.
+    const pike = w.attacks.find((a) => a.name === 'Bone Pike')!
+    expect(pike.reach).toBe(10)
+    expect(pike.canMelee).toBe(true)
+    const spit = w.attacks.find((a) => a.name === 'Poison Spit')!
+    expect(spit.canRanged).toBe(true)
+    expect(spit.range).toBe(60)
+    expect(spit.dice).toBe('3D6')
+    expect(spit.damageType).toBe('Poison')
+  })
+
+  it('loads the Nothic and Kuo-toa Marauder', () => {
+    const noth = combatantFromSRD('Nothic')!
+    expect(noth.hpMax).toBe(45)
+    expect(noth.attacks.find((a) => a.name === 'Claw')!.dice).toBe('1D10')
+    const kt = combatantFromSRD('Kuo-toa Marauder')!
+    expect(kt.ac).toBe(12)
+    expect(kt.attacks.find((a) => a.name === 'Brine Slicer')!.dice).toBe('2D6')
+  })
+
+  it('is searchable alongside SRD creatures', () => {
+    expect(creatureNames()).toEqual(expect.arrayContaining(['Lizardfolk Warden', 'Nothic', 'Kuo-toa Marauder']))
   })
 })

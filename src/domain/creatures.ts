@@ -4,6 +4,7 @@
  */
 import type { Ability, Attack, Combatant } from './types'
 import creaturesJson from '../data/srd2024_creatures.json'
+import customJson from '../data/customCreatures.json'
 
 interface RawAttack {
   action: string
@@ -47,7 +48,13 @@ interface RawCreature {
 
 // The JSON's inferred literal type is structurally noisier than RawCreature
 // (optional skill keys infer as `undefined`), so cast through `unknown`.
-const RAW = (creaturesJson as unknown as { creatures: RawCreature[] }).creatures
+const SRD = (creaturesJson as unknown as { creatures: RawCreature[] }).creatures
+// Hand-rolled custom / adventure-specific creatures (not in any SRD, so not bundled
+// from Open5e). Appended after the SRD; a custom creature overrides an SRD one of the
+// same name (so you can patch a stat block if needed). See src/data/customCreatures.json.
+const CUSTOM = (customJson as unknown as { creatures: RawCreature[] }).creatures
+const RAW = [...SRD, ...CUSTOM]
+// Build the lookup last-write-wins so CUSTOM shadows a same-named SRD entry.
 const BY_NAME = new Map(RAW.map((c) => [c.name.toLowerCase(), c]))
 
 const ABILITY_KEYS: Record<string, Ability> = {

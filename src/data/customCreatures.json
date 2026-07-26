@@ -1,0 +1,238 @@
+{
+ "source": "hand-rolled custom / adventure-specific creatures",
+ "note": "NOT from an SRD. Adventure-specific / non-SRD creatures (Monster Manual / published books) that are not in any CC-licensed source, so they cannot be bundled from Open5e and live here instead. Same normalized schema as srd2024_creatures.json. Stats transcribed from 5e.tools bestiary data (see source_edition). `saves` are per-ability MODIFIERS. A custom entry overrides an SRD creature of the same name.",
+ "license": "custom (not redistributed)",
+ "count": 3,
+ "creatures": [
+  {
+   "key": "custom_lizardfolk-warden",
+   "name": "Lizardfolk Warden",
+   "cr": 1.0,
+   "ac": 15,
+   "ac_detail": "",
+   "hp": 32,
+   "hit_dice": "5d8 + 10",
+   "passive_perception": 11,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 15,
+    "dexterity": 12,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 12,
+    "charisma": 8
+   },
+   "saves": {
+    "str": 2,
+    "dex": 1,
+    "con": 2,
+    "int": 0,
+    "wis": 1,
+    "cha": -1
+   },
+   "skills": {
+    "stealth": 5,
+    "survival": 5
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Elemental",
+    "key": "elemental"
+   },
+   "attacks": [
+    {
+     "action": "Bite",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 3 (1d6) Poison damage."
+    },
+    {
+     "action": "Bone Pike",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 10,
+     "range": null,
+     "long_range": null,
+     "dice": "1D10",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee Attack Roll: +4, reach 10 ft. Hit: 7 (1d10 + 2) Piercing damage."
+    },
+    {
+     "action": "Poison Spit",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": null,
+     "range": 60,
+     "long_range": null,
+     "dice": "3D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Poison",
+     "desc": "Ranged Attack Roll: +4, range 60 ft. Hit: 12 (3d6 + 2) Poison damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The lizardfolk makes one Bite attack and one Bone Pike attack."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "5etools:HotB"
+  },
+  {
+   "key": "custom_kuo-toa-marauder",
+   "name": "Kuo-toa Marauder",
+   "cr": 0.5,
+   "ac": 12,
+   "ac_detail": "",
+   "hp": 22,
+   "hit_dice": "4d8 + 4",
+   "passive_perception": 14,
+   "initiative_bonus": 0,
+   "abilities": {
+    "strength": 14,
+    "dexterity": 10,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 11,
+    "charisma": 10
+   },
+   "saves": {
+    "str": 2,
+    "dex": 0,
+    "con": 1,
+    "int": 0,
+    "wis": 0,
+    "cha": 0
+   },
+   "skills": {
+    "perception": 4
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Aberration",
+    "key": "aberration"
+   },
+   "attacks": [
+    {
+     "action": "Brine Slicer",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "2D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Slashing",
+     "desc": "Melee Attack Roll: +4, reach 5 ft. Hit: 9 (2d6 + 2) Slashing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Slippery (Bonus Action)",
+     "type": "BONUS",
+     "desc": "The kuo-toa takes the Disengage action."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "5etools:HotB"
+  },
+  {
+   "key": "custom_nothic",
+   "name": "Nothic",
+   "cr": 2.0,
+   "ac": 15,
+   "ac_detail": "",
+   "hp": 45,
+   "hit_dice": "6d8 + 18",
+   "passive_perception": 14,
+   "initiative_bonus": 3,
+   "abilities": {
+    "strength": 14,
+    "dexterity": 16,
+    "constitution": 16,
+    "intelligence": 13,
+    "wisdom": 10,
+    "charisma": 8
+   },
+   "saves": {
+    "str": 2,
+    "dex": 3,
+    "con": 3,
+    "int": 1,
+    "wis": 0,
+    "cha": -1
+   },
+   "skills": {
+    "arcana": 3,
+    "insight": 4,
+    "perception": 4,
+    "stealth": 5
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Aberration",
+    "key": "aberration"
+   },
+   "attacks": [
+    {
+     "action": "Claw",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D10",
+     "dmg_bonus": 3,
+     "dmg_type": "Slashing",
+     "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 8 (1d10 + 3) Slashing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The nothic makes two Claw attacks."
+    },
+    {
+     "name": "Rotting Gaze",
+     "type": "ACTION",
+     "desc": "Constitution Saving Throw: DC 13, one creature the nothic can see within 120 feet. Failure: 17 (5d6) Necrotic damage. Success: Half damage."
+    },
+    {
+     "name": "Weird Insight (Bonus Action)",
+     "type": "BONUS",
+     "desc": "Wisdom Saving Throw: DC 14, one creature the nothic can see within 120 feet. Failure: The nothic magically learns one fact or secret about the target."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "5etools:XMM"
+  }
+ ]
+}
