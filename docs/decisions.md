@@ -3,6 +3,22 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Backfill 2014-SRD staples missing from the 2024 SRD
+
+- **The 2024 SRD 5.2 document genuinely omits many staples** — Lizardfolk, Orc, Drow,
+  Centaur, the classic swarms, NPC blocks (Veteran/Acolyte/Thug). Confirmed via the
+  Open5e API: our bundle's 331 == the full `srd-2024` doc; Lizardfolk exists only in
+  `srd-2014`. So this was a real hole, not a bad export. (Reported by Matt.)
+- **Backfill the genuinely-missing ~28, skip the renamed dupes.** Creatures that were
+  merely renamed in 2024 (Goblin→Goblin Warrior, Kobold→Kobold Warrior, Sahuagin→…
+  Warrior) are NOT backfilled — that would create confusing near-duplicate picker
+  entries. Cross-spelled dupes (Elf, Drow == Drow) also skipped. 2014 records are
+  transformed to the bundle schema; their attack prose is parsed into structured
+  attacks[]. Tagged `source_edition: '2014'`. Both SRDs are CC-BY-4.0.
+- **Ingest is a committed, idempotent script** (`tools/backfill-2014-creatures.py`),
+  not a lost one-off — it skips names already present, so a future data refresh can
+  re-run it safely.
+
 ## 2026-07-26 — Reckless Attack auto-expiry (RAW turn timing)
 
 - **Reckless Attack clears at the start of the barbarian's next turn, not at round
