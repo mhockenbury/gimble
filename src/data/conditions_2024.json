@@ -1,0 +1,178 @@
+{
+  "source": "D&D 2024 SRD 5.2 Rules Glossary (Creative Commons Attribution 4.0)",
+  "verified": "2026-07-25",
+  "note": "Hand-authored: Open5e serves only 2014 prose conditions, not the 2024 mechanics. 'effects' are machine-readable for the adjudicator; 'teach' is plain-language for the coach layer aimed at new/young players. adv/disadv values: 'advantage' | 'disadvantage' | null.",
+  "schema": {
+    "attacks_by": "How THIS creature's attack rolls are modified (advantage/disadvantage/null).",
+    "attacks_against": "How attack rolls made AGAINST this creature are modified.",
+    "melee_crit_within_5ft": "If true, a melee hit from within 5 ft is an automatic critical.",
+    "attacks_against_ranged_override": "Overrides attacks_against when the attacker is NOT within 5 ft (e.g. Prone).",
+    "auto_fail_saves": "Ability saves this creature automatically fails.",
+    "save_disadvantage": "Ability saves made at disadvantage.",
+    "ability_check_mod": "Modifier to this creature's ability checks (advantage/disadvantage/null).",
+    "speed_zero": "Speed becomes 0 and can't increase.",
+    "speed_reduction_ft": "Flat speed reduction in feet (Exhaustion computes 5*level).",
+    "d20_penalty": "Flat penalty applied to every d20 test (Exhaustion: 2*level).",
+    "incapacitated": "Grants the Incapacitated condition (no action/bonus/reaction, concentration broken, can't speak).",
+    "initiative": "Modifier to initiative rolls if this condition is present when rolling.",
+    "grants_conditions": "Other conditions this condition automatically applies.",
+    "geometry_dependent": "true if a ruling under this condition needs a one-tap 'within 5 ft?' answer."
+  },
+  "conditions": {
+    "blinded": {
+      "name": "Blinded",
+      "effects": {
+        "attacks_by": "disadvantage",
+        "attacks_against": "advantage",
+        "auto_fail_checks": ["sight-based ability checks"]
+      },
+      "teach": "You can't see. Everyone attacking you rolls with advantage (two dice, keeps the higher), and your own attacks are at disadvantage. You auto-fail anything that needs eyes."
+    },
+    "charmed": {
+      "name": "Charmed",
+      "effects": {
+        "cant_attack_target": "the charmer",
+        "charmer_social_advantage": true
+      },
+      "teach": "You can't attack or harm whoever charmed you. They also have an easier time convincing you of things. No effect on other combat rolls."
+    },
+    "deafened": {
+      "name": "Deafened",
+      "effects": {
+        "auto_fail_checks": ["hearing-based ability checks"]
+      },
+      "teach": "You can't hear. Auto-fail anything needing hearing. No direct effect on attacks or damage."
+    },
+    "exhaustion": {
+      "name": "Exhaustion",
+      "leveled": true,
+      "max_level": 6,
+      "effects": {
+        "d20_penalty_per_level": 2,
+        "speed_reduction_ft_per_level": 5,
+        "death_at_level": 6
+      },
+      "teach": "A stacking tiredness (levels 1-6). Every d20 roll you make drops by 2 x your level, and your speed drops by 5 ft x your level. At level 6 you die. A long rest removes one level."
+    },
+    "frightened": {
+      "name": "Frightened",
+      "effects": {
+        "attacks_by": "disadvantage",
+        "ability_check_mod": "disadvantage",
+        "condition_note": "only while the source of fear is in line of sight",
+        "cant_move_toward": "the source of fear"
+      },
+      "requires_source_visible": true,
+      "teach": "While you can see what scares you, your attacks and skill checks are at disadvantage, and you can't move closer to it. If it leaves your sight, the penalties pause."
+    },
+    "grappled": {
+      "name": "Grappled",
+      "effects": {
+        "speed_zero": true,
+        "attacks_by": "disadvantage",
+        "attacks_by_exception": "no disadvantage when attacking the grappler itself"
+      },
+      "teach": "Something is holding you. Your speed is 0. Your attacks are at disadvantage against everyone EXCEPT whatever is grappling you. (2024: no longer restrains you fully — you can still be moved.)"
+    },
+    "incapacitated": {
+      "name": "Incapacitated",
+      "effects": {
+        "no_action": true,
+        "no_bonus_action": true,
+        "no_reaction": true,
+        "concentration_broken": true,
+        "cant_speak": true,
+        "initiative": "disadvantage"
+      },
+      "teach": "You can't take actions, bonus actions, or reactions, can't speak, and lose concentration. (2024 change: it now blocks bonus actions and reactions too.) If applied when rolling initiative, you roll at disadvantage."
+    },
+    "invisible": {
+      "name": "Invisible",
+      "effects": {
+        "attacks_by": "advantage",
+        "attacks_against": "disadvantage",
+        "attacks_by_exception": "no advantage if the attacker can somehow see you",
+        "attacks_against_exception": "no disadvantage if the attacker can somehow see you",
+        "unaffected_by_seen_effects": true,
+        "initiative": "advantage"
+      },
+      "teach": "You can't be seen. Your attacks have advantage and attacks against you have disadvantage (unless they can still sense you). Effects needing a visible target can't hit you. If applied when rolling initiative, you roll at advantage."
+    },
+    "paralyzed": {
+      "name": "Paralyzed",
+      "effects": {
+        "speed_zero": true,
+        "attacks_against": "advantage",
+        "melee_crit_within_5ft": true,
+        "auto_fail_saves": ["strength", "dexterity"],
+        "grants_conditions": ["incapacitated"],
+        "geometry_dependent": true
+      },
+      "teach": "You're frozen — can't move or act (Incapacitated). Attacks against you have advantage, and any melee hit from within 5 ft is an automatic critical. You auto-fail Strength and Dexterity saves."
+    },
+    "petrified": {
+      "name": "Petrified",
+      "effects": {
+        "speed_zero": true,
+        "attacks_against": "advantage",
+        "auto_fail_saves": ["strength", "dexterity"],
+        "damage_resistance": "all",
+        "condition_immunity": ["poisoned"],
+        "grants_conditions": ["incapacitated"],
+        "stops_aging": true
+      },
+      "teach": "You're turned to stone. Can't move or act (Incapacitated). Attacks against you have advantage and you auto-fail Str/Dex saves — BUT you resist all damage (halve it) and can't be poisoned."
+    },
+    "poisoned": {
+      "name": "Poisoned",
+      "effects": {
+        "attacks_by": "disadvantage",
+        "ability_check_mod": "disadvantage"
+      },
+      "teach": "You feel sick. Your attack rolls AND your ability checks are at disadvantage. Doesn't touch your saves or defense."
+    },
+    "prone": {
+      "name": "Prone",
+      "effects": {
+        "attacks_by": "disadvantage",
+        "attacks_against": "advantage",
+        "attacks_against_ranged_override": "disadvantage",
+        "geometry_dependent": true,
+        "movement_note": "can only crawl, or spend half speed to stand up"
+      },
+      "teach": "You're on the ground. Your attacks are at disadvantage. Attackers within 5 ft of you have advantage, but anyone shooting you from farther away has disadvantage. Standing up costs half your movement."
+    },
+    "restrained": {
+      "name": "Restrained",
+      "effects": {
+        "speed_zero": true,
+        "attacks_by": "disadvantage",
+        "attacks_against": "advantage",
+        "save_disadvantage": ["dexterity"]
+      },
+      "teach": "You're held fast (webbed, snared). Speed 0. Your attacks are at disadvantage, attacks against you have advantage, and you have disadvantage on Dexterity saves."
+    },
+    "stunned": {
+      "name": "Stunned",
+      "effects": {
+        "attacks_against": "advantage",
+        "auto_fail_saves": ["strength", "dexterity"],
+        "grants_conditions": ["incapacitated"]
+      },
+      "teach": "You're reeling — can't act (Incapacitated). Attacks against you have advantage, and you auto-fail Strength and Dexterity saves."
+    },
+    "unconscious": {
+      "name": "Unconscious",
+      "effects": {
+        "speed_zero": true,
+        "attacks_against": "advantage",
+        "melee_crit_within_5ft": true,
+        "auto_fail_saves": ["strength", "dexterity"],
+        "grants_conditions": ["incapacitated", "prone"],
+        "drops_held_items": true,
+        "geometry_dependent": true
+      },
+      "teach": "You're knocked out (also Incapacitated and Prone, and you drop what you're holding). Attacks against you have advantage, and any melee hit from within 5 ft is an automatic critical. You auto-fail Str/Dex saves."
+    }
+  }
+}
