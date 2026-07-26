@@ -200,3 +200,21 @@ External review (gameplay gaps + architecture). Triage + decisions:
 - Turn-index modulo vs dynamic rosters — LATENT: `combatant-add/remove` events
   exist in the type but aren't handled by the reducer yet. Fix when we add dynamic
   rosters (track explicit turn pointer, not `turnsTaken % count`).
+
+## 7. Second review — pre-playtest table friction (2026-07-26)
+
+External review of remaining gameplay gaps before the first family playtest. Status:
+- **A. AoE save damage in SavePanel** (DONE) — full/half per target, one-tap apply.
+- **B. Multiattack / repeat-attack ergonomics** (DONE) — "Apply & next swing" keeps
+  target+attack; monster Multiattack surfaced as a banner (separate commit).
+- **C. Manual Adv/Dis override** (DONE) — DM-ruling chips inject an AdvSource.
+- **D. End-of-turn "save-ends" prompts** (DEFERRED) — needs the `until-save` expiry kind
+  wired with per-condition save DCs; no immediate demand. Note: start/end-of-turn
+  durations already auto-expire; this is specifically the save-to-shake-it-off case.
+- **E. Quick HP/Temp-HP tweak in the rail** (DONE).
+- **F. "Other actions" teaching chips** (DONE) — Dodge/Disengage/Dash/Help/Hide.
+- Monster **special actions** (Multiattack + save-actions like Rotting Gaze / breath
+  weapons) surfaced in the action picker (predates the review; DONE).
+
+Next after a mock/family playtest: D (save-ends prompts), death-save tracking, and the
+in-app import/custom-creature UI.

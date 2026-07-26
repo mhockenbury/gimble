@@ -3,6 +3,25 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Pre-playtest table-friction batch (review items A/B/C/E/F)
+
+From an external review of remaining gameplay gaps. Built A, B, C, E, F; deferred D
+(until-save end-of-turn prompts) — it needs per-condition save DCs plumbed and had no
+immediate demand.
+- **A — AoE save damage in SavePanel:** rolled-damage field → per-target full (fail) /
+  half-round-down (pass) with one-tap apply + "deal to all". Threads damageDice/type
+  through the save prefill, so cast save-spells AND enemy save-actions (Rotting Gaze,
+  breath weapons) resolve damage in-panel. Closes the biggest loop.
+- **B — "Apply & next swing":** records a hit but keeps target+attack+geometry so
+  multiattack / Extra Attack swings don't cost 3 re-select taps each.
+- **C — DM manual Adv/Dis override:** forceAdvantage/forceDisadvantage inject a "DM
+  ruling" AdvSource that nets by the normal cancel rule; chips on the RulingCard. Covers
+  situational calls (high ground, Help, distracted) the engine can't infer.
+- **E — Quick HP/Temp-HP tweak in the rail:** ± HP inline editor (Damage/Heal/Temp) per
+  card for falling/traps/out-of-combat healing; rail damage still triggers concentration.
+- **F — "Other actions" teaching chips:** collapsible Dodge/Disengage/Dash/Help/Hide
+  reminders, shown only for a coaching combatant.
+
 ## 2026-07-26 — Monster special actions surfaced (Multiattack + save-actions)
 
 - **Monsters' `nonattack_actions` are now shown in combat**, mapped onto the existing
