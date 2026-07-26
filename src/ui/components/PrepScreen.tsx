@@ -12,6 +12,7 @@ import {
 } from '../../domain/prep'
 import { creatureExists } from '../../domain/creatures'
 import { rollInitiative, resolveInitiativeOrder } from '../../domain/initiative'
+import { useParty } from '../useParty'
 import { CreatureInput } from './CreatureInput'
 
 const noSaves = (): Record<Ability, number> => ({ str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 })
@@ -28,6 +29,16 @@ export function PrepScreen({ onStart }: Props) {
   const [enemies, setEnemies] = useState<EnemyEntry[]>([])
   const [party, setParty] = useState<PartyMember[]>([])
   const [phase, setPhase] = useState<'build' | 'initiative'>('build')
+  const { pcs: savedPCs } = useParty()
+
+  /** Add a saved PC to this encounter's party (skip if already added). */
+  const addSavedPC = (id: string) => {
+    const saved = savedPCs.find((p) => p.id === id)
+    if (!saved || party.some((p) => p.id === saved.id)) return
+    // Strip persistence-only fields; keep the PartyMember shape.
+    const { source: _source, updatedAt: _updatedAt, ...member } = saved
+    setParty((prev) => [...prev, member])
+  }
 
   const spec: EncounterSpec = useMemo(() => ({ name, party, enemies }), [name, party, enemies])
   const combatants = useMemo(() => (phase === 'initiative' ? expandRoster(spec) : []), [phase, spec])
@@ -156,8 +167,32 @@ export function PrepScreen({ onStart }: Props) {
               ))}
               {party.length === 0 && <li className="entry-empty">No characters yet.</li>}
             </ul>
+
+            {savedPCs.length > 0 && (
+              <div className="saved-pcs">
+                <div className="saved-label">Saved characters</div>
+                <div className="saved-chips">
+                  {savedPCs.map((p) => {
+                    const added = party.some((m) => m.id === p.id)
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={'saved-chip' + (added ? ' added' : '')}
+                        disabled={added}
+                        onClick={() => addSavedPC(p.id)}
+                      >
+                        {added ? '✓ ' : '+ '}
+                        {p.name}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
             <button type="button" className="btn ghost add-pc" onClick={addPC}>
-              + Add character
+              + Add blank character
             </button>
           </section>
         </div>

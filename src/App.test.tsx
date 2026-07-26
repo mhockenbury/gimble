@@ -24,7 +24,7 @@ describe('App — prep → live shell', () => {
     expect(screen.getByRole('button', { name: /Remove Goblin Boss/ })).toBeInTheDocument()
 
     // add a PC
-    await user.click(screen.getByRole('button', { name: /Add character/ }))
+    await user.click(screen.getByRole('button', { name: /Add blank character/ }))
 
     // proceed to initiative
     await user.click(screen.getByRole('button', { name: /Set initiative/ }))
@@ -56,7 +56,7 @@ describe('App — prep → live shell', () => {
     await user.click(within(suggestions).getByRole('button', { name: 'Goblin Boss' }))
     // bump count to 2
     await user.click(screen.getByRole('button', { name: /More Goblin Boss/ }))
-    await user.click(screen.getByRole('button', { name: /Add character/ }))
+    await user.click(screen.getByRole('button', { name: /Add blank character/ }))
     await user.click(screen.getByRole('button', { name: /Set initiative/ }))
 
     // both goblins appear, numbered
@@ -71,7 +71,7 @@ describe('App — prep → live shell', () => {
     await user.type(screen.getByLabelText('Add a creature by name'), 'Goblin Boss')
     const suggestions = screen.getByRole('list', { name: /Creature suggestions/i })
     await user.click(within(suggestions).getByRole('button', { name: 'Goblin Boss' }))
-    await user.click(screen.getByRole('button', { name: /Add character/ }))
+    await user.click(screen.getByRole('button', { name: /Add blank character/ }))
     // give the PC an initiative bonus of 3
     await user.clear(screen.getByLabelText(/Character 1 initiative bonus/))
     await user.type(screen.getByLabelText(/Character 1 initiative bonus/), '3')

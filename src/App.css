@@ -830,3 +830,40 @@
   letter-spacing: normal;
   font-size: 10px;
 }
+
+/* ---- saved PC picker ---- */
+.saved-pcs {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.saved-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+.saved-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.saved-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 13px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.saved-chip:hover:not(:disabled) {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.saved-chip.added {
+  color: var(--hit);
+  border-color: rgba(111, 207, 127, 0.4);
+  cursor: default;
+}
