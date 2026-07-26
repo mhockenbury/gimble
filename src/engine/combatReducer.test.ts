@@ -1,0 +1,201 @@
+import { describe, it, expect } from 'vitest'
+import { deriveState, applyEvent, undoLast } from './combatReducer'
+import type { ActiveCombat, CombatantSnapshot, CombatEvent } from '../domain/combat'
+import type { Ability } from '../domain/types'
+
+const noSaves: Record<Ability, number> = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 }
+
+function snap(over: Partial<CombatantSnapshot> = {}): CombatantSnapshot {
+  return {
+    instanceId: over.instanceId ?? 'a',
+    sourceRef: { kind: 'srd', id: 'goblin' },
+    name: over.name ?? 'Goblin',
+    ac: 15,
+    hpMax: over.hpMax ?? 10,
+    saves: noSaves,
+    passivePerception: 9,
+    attacks: [],
+    damageResistances: [],
+    damageImmunities: [],
+    damageVulnerabilities: [],
+    coaching: false,
+    initiative: over.initiative ?? 10,
+    isPC: over.isPC ?? false,
+    initialConditions: over.initialConditions ?? [],
+    ...over,
+  }
+}
+
+function combat(snapshots: CombatantSnapshot[], events: CombatEvent[] = []): ActiveCombat {
+  return { id: 'c1', snapshots, events }
+}
+
+// Distribute Omit over the union so each variant keeps its own fields (target, etc.).
+type EventInput = CombatEvent extends infer E ? (E extends CombatEvent ? Omit<E, 'id'> : never) : never
+let n = 0
+const ev = (e: EventInput): CombatEvent => ({ id: `e${n++}`, ...e }) as CombatEvent
+
+describe('deriveState — base derivation', () => {
+  it('derives full-HP combatants sorted by initiative (desc)', () => {
+    const c = combat([
+      snap({ instanceId: 'a', name: 'Slow', initiative: 5 }),
+      snap({ instanceId: 'b', name: 'Fast', initiative: 20 }),
+    ])
+    const s = deriveState(c)
+    expect(s.combatants.map((x) => x.name)).toEqual(['Fast', 'Slow'])
+    expect(s.combatants[0].hpCurrent).toBe(s.combatants[0].hpMax)
+    expect(s.round).toBe(1)
+    expect(s.turnIndex).toBe(0)
+  })
+
+  it('carries initial conditions into the derived state', () => {
+    const c = combat([snap({ initialConditions: [{ key: 'restrained' }] })])
+    expect(deriveState(c).combatants[0].conditions).toEqual([{ key: 'restrained' }])
+  })
+})
+
+describe('damage & healing events', () => {
+  it('damage reduces current HP', () => {
+    const c = combat([snap({ instanceId: 'a', hpMax: 10 })], [ev({ t: 'damage', target: 'a', amount: 4 })])
+    expect(deriveState(c).combatants[0].hpCurrent).toBe(6)
+  })
+
+  it('HP floors at 0 (never negative) and marks the combatant down', () => {
+    const c = combat([snap({ instanceId: 'a', hpMax: 10 })], [ev({ t: 'damage', target: 'a', amount: 99 })])
+    const lc = deriveState(c).combatants[0]
+    expect(lc.hpCurrent).toBe(0)
+    expect(lc.isDown).toBe(true)
+  })
+
+  it('healing restores HP but not above max', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', hpMax: 10 })],
+      [ev({ t: 'damage', target: 'a', amount: 8 }), ev({ t: 'heal', target: 'a', amount: 20 })],
+    )
+    expect(deriveState(c).combatants[0].hpCurrent).toBe(10)
+  })
+
+  it('healing from 0 clears the down flag', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', hpMax: 10 })],
+      [ev({ t: 'damage', target: 'a', amount: 10 }), ev({ t: 'heal', target: 'a', amount: 5 })],
+    )
+    const lc = deriveState(c).combatants[0]
+    expect(lc.hpCurrent).toBe(5)
+    expect(lc.isDown).toBe(false)
+  })
+})
+
+describe('temporary HP', () => {
+  it('absorbs damage before real HP', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', hpMax: 10 })],
+      [ev({ t: 'temp-hp', target: 'a', amount: 5 }), ev({ t: 'damage', target: 'a', amount: 3 })],
+    )
+    const lc = deriveState(c).combatants[0]
+    expect(lc.tempHP).toBe(2)
+    expect(lc.hpCurrent).toBe(10) // real HP untouched
+  })
+
+  it('overflow damage past temp HP hits real HP', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', hpMax: 10 })],
+      [ev({ t: 'temp-hp', target: 'a', amount: 5 }), ev({ t: 'damage', target: 'a', amount: 8 })],
+    )
+    const lc = deriveState(c).combatants[0]
+    expect(lc.tempHP).toBe(0)
+    expect(lc.hpCurrent).toBe(7) // 3 overflow
+  })
+
+  it('temp HP replaces rather than stacks (takes the higher)', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', hpMax: 10 })],
+      [ev({ t: 'temp-hp', target: 'a', amount: 5 }), ev({ t: 'temp-hp', target: 'a', amount: 8 })],
+    )
+    expect(deriveState(c).combatants[0].tempHP).toBe(8)
+  })
+
+  it('a lower new temp-HP grant does not replace a higher one', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', hpMax: 10 })],
+      [ev({ t: 'temp-hp', target: 'a', amount: 8 }), ev({ t: 'temp-hp', target: 'a', amount: 5 })],
+    )
+    expect(deriveState(c).combatants[0].tempHP).toBe(8)
+  })
+})
+
+describe('condition events', () => {
+  it('adds and removes conditions', () => {
+    const c = combat(
+      [snap({ instanceId: 'a' })],
+      [
+        ev({ t: 'condition-add', target: 'a', condition: { key: 'poisoned' } }),
+        ev({ t: 'condition-add', target: 'a', condition: { key: 'prone' } }),
+        ev({ t: 'condition-remove', target: 'a', key: 'poisoned' }),
+      ],
+    )
+    expect(deriveState(c).combatants[0].conditions.map((x) => x.key)).toEqual(['prone'])
+  })
+
+  it('does not duplicate an already-present condition', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', initialConditions: [{ key: 'prone' }] })],
+      [ev({ t: 'condition-add', target: 'a', condition: { key: 'prone' } })],
+    )
+    expect(deriveState(c).combatants[0].conditions.filter((x) => x.key === 'prone')).toHaveLength(1)
+  })
+})
+
+describe('turn & round advancement', () => {
+  it('advances the turn index across combatants', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', initiative: 20 }), snap({ instanceId: 'b', initiative: 10 })],
+      [ev({ t: 'turn-advance' })],
+    )
+    const s = deriveState(c)
+    expect(s.turnIndex).toBe(1)
+    expect(s.round).toBe(1)
+  })
+
+  it('wraps to the next round after the last combatant', () => {
+    const c = combat(
+      [snap({ instanceId: 'a', initiative: 20 }), snap({ instanceId: 'b', initiative: 10 })],
+      [ev({ t: 'turn-advance' }), ev({ t: 'turn-advance' })],
+    )
+    const s = deriveState(c)
+    expect(s.turnIndex).toBe(0)
+    expect(s.round).toBe(2)
+  })
+})
+
+describe('applyEvent / undoLast — the undo property', () => {
+  it('applyEvent appends without mutating the original', () => {
+    const c = combat([snap({ instanceId: 'a' })])
+    const c2 = applyEvent(c, ev({ t: 'damage', target: 'a', amount: 3 }))
+    expect(c.events).toHaveLength(0) // original untouched
+    expect(c2.events).toHaveLength(1)
+  })
+
+  it('undoLast removes the last event; state matches never-having-applied-it', () => {
+    const base = combat([snap({ instanceId: 'a', hpMax: 10 })])
+    const damaged = applyEvent(base, ev({ t: 'damage', target: 'a', amount: 4 }))
+    const undone = undoLast(damaged)
+    expect(deriveState(undone).combatants[0].hpCurrent).toBe(10)
+    expect(deriveState(undone)).toEqual(deriveState(base))
+  })
+
+  it('undo is exact across a sequence (pop + re-reduce)', () => {
+    let c = combat([snap({ instanceId: 'a', hpMax: 20 })])
+    c = applyEvent(c, ev({ t: 'damage', target: 'a', amount: 5 }))
+    const snapshot = deriveState(c) // HP 15
+    c = applyEvent(c, ev({ t: 'damage', target: 'a', amount: 7 })) // HP 8
+    c = applyEvent(c, ev({ t: 'heal', target: 'a', amount: 2 })) // HP 10
+    c = undoLast(undoLast(c)) // back to HP 15
+    expect(deriveState(c)).toEqual(snapshot)
+  })
+
+  it('undoLast on an empty log is a no-op', () => {
+    const base = combat([snap({ instanceId: 'a' })])
+    expect(undoLast(base).events).toHaveLength(0)
+  })
+})

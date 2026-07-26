@@ -1,0 +1,127 @@
+/**
+ * The combat reducer: derives live state from immutable snapshots + an event log.
+ * See design.md §8b. Current HP/conditions are never stored — always computed here
+ * — so they cannot drift from the event history. Undo = drop the last event and
+ * re-derive.
+ */
+import type {
+  ActiveCombat,
+  CombatEvent,
+  CombatantSnapshot,
+  ConditionInstance,
+  LiveCombatant,
+  LiveState,
+} from '../domain/combat'
+
+/** Mutable per-combatant accumulator used only while folding events. */
+interface Acc {
+  snapshot: CombatantSnapshot
+  hp: number
+  tempHP: number
+  conditions: ConditionInstance[]
+  isDown: boolean
+}
+
+/** Derive the full live state from an ActiveCombat (snapshots + events). */
+export function deriveState(combat: ActiveCombat): LiveState {
+  // Initiative order is stable: sort once by initiative desc, then by name for ties.
+  const ordered = [...combat.snapshots].sort(
+    (a, b) => b.initiative - a.initiative || a.name.localeCompare(b.name),
+  )
+
+  const accById = new Map<string, Acc>(
+    ordered.map((s) => [
+      s.instanceId,
+      {
+        snapshot: s,
+        hp: s.hpMax,
+        tempHP: 0,
+        conditions: [...s.initialConditions],
+        isDown: false,
+      },
+    ]),
+  )
+
+  let turnsTaken = 0
+  for (const event of combat.events) {
+    if (event.t === 'turn-advance') {
+      turnsTaken++
+      continue
+    }
+    const acc = accById.get(event.target)
+    if (!acc) continue
+    foldCombatantEvent(acc, event)
+  }
+
+  const count = ordered.length || 1
+  const round = Math.floor(turnsTaken / count) + 1
+  const turnIndex = turnsTaken % count
+
+  const combatants: LiveCombatant[] = ordered.map((s) => {
+    const acc = accById.get(s.instanceId)!
+    return {
+      instanceId: s.instanceId,
+      name: s.name,
+      ac: s.ac,
+      hpCurrent: acc.hp,
+      hpMax: s.hpMax,
+      tempHP: acc.tempHP,
+      initiative: s.initiative,
+      isPC: s.isPC,
+      coaching: s.coaching,
+      conditions: acc.conditions,
+      isDown: acc.isDown,
+    }
+  })
+
+  return { round, turnIndex, combatants }
+}
+
+/** Apply one non-turn event to a single combatant's accumulator (mutates acc). */
+function foldCombatantEvent(acc: Acc, event: CombatEvent): void {
+  switch (event.t) {
+    case 'damage': {
+      // Temp HP absorbs first, then real HP; floor at 0.
+      let remaining = event.amount
+      if (acc.tempHP > 0) {
+        const absorbed = Math.min(acc.tempHP, remaining)
+        acc.tempHP -= absorbed
+        remaining -= absorbed
+      }
+      acc.hp = Math.max(0, acc.hp - remaining)
+      if (acc.hp === 0) acc.isDown = true
+      break
+    }
+    case 'heal': {
+      acc.hp = Math.min(acc.snapshot.hpMax, acc.hp + event.amount)
+      if (acc.hp > 0) acc.isDown = false
+      break
+    }
+    case 'temp-hp': {
+      // Temp HP replaces rather than stacks — keep the higher (5e rule).
+      acc.tempHP = Math.max(acc.tempHP, event.amount)
+      break
+    }
+    case 'condition-add': {
+      if (!acc.conditions.some((c) => c.key === event.condition.key)) {
+        acc.conditions.push(event.condition)
+      }
+      break
+    }
+    case 'condition-remove': {
+      acc.conditions = acc.conditions.filter((c) => c.key !== event.key)
+      break
+    }
+  }
+}
+
+/** Append an event, returning a new ActiveCombat (does not mutate the input). */
+export function applyEvent(combat: ActiveCombat, event: CombatEvent): ActiveCombat {
+  return { ...combat, events: [...combat.events, event] }
+}
+
+/** Drop the last event (undo). No-op on an empty log. Returns a new ActiveCombat. */
+export function undoLast(combat: ActiveCombat): ActiveCombat {
+  if (combat.events.length === 0) return combat
+  return { ...combat, events: combat.events.slice(0, -1) }
+}
