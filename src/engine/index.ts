@@ -19,3 +19,4 @@ export type { ReportedRoll, AttackResolution, AttackOutcome } from './resolveAtt
 export { adjudicateSave, classifySave } from './adjudicateSave'
 export type { SaveRuling, SaveOutcome } from './adjudicateSave'
 export { attackSpellToAttack } from './spellToAttack'
+export { concentrationCheckDC, concentrationTag, isConcentrationTag } from './concentration'

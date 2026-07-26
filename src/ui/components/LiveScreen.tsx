@@ -1,8 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useCombat } from '../useCombat'
-import { adjudicateAttack, attackSpellToAttack } from '../../engine'
+import {
+  adjudicateAttack,
+  attackSpellToAttack,
+  concentrationCheckDC,
+  concentrationTag,
+  isConcentrationTag,
+} from '../../engine'
 import type { Ability, Attack, AttackMode, Combatant, Spell } from '../../domain/types'
-import type { ActiveCombat, CombatantSnapshot } from '../../domain/combat'
+import type { ActiveCombat, CombatantSnapshot, LiveCombatant } from '../../domain/combat'
 import { InitiativeRail } from './InitiativeRail'
 import { ActionPicker } from './ActionPicker'
 import { RulingCard } from './RulingCard'
@@ -56,6 +62,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   const [saveOpen, setSaveOpen] = useState(false)
   /** pre-filled values when a save-spell opens the save panel. */
   const [savePrefill, setSavePrefill] = useState<SavePrefill | null>(null)
+  /** a pending concentration check after a concentrating combatant took damage. */
+  const [concPrompt, setConcPrompt] = useState<{ id: string; name: string; dc: number; spell: string } | null>(null)
 
   const ordered = live.combatants
   const active = ordered[live.turnIndex]
@@ -99,8 +107,32 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
     setSaveOpen(false)
   }
 
-  /** Route a spell: attack-spell → the attack path; save-spell → the save panel. */
+  /** If a combatant that's concentrating just took damage, queue a CON check banner. */
+  const maybePromptConcentration = (t: LiveCombatant, damage: number) => {
+    const conc = t.conditions.find((c) => isConcentrationTag(c.key))
+    if (!conc || damage <= 0) return
+    const spell = conc.key.split(': ')[1] ?? 'a spell'
+    setConcPrompt({ id: t.instanceId, name: t.name, dc: concentrationCheckDC(damage), spell })
+  }
+
+  /** Open the save flow for a pending concentration check (CON save vs the DC). */
+  const rollConcentration = () => {
+    if (!concPrompt) return
+    setSavePrefill({ ability: 'con', dc: concPrompt.dc, effect: `Concentration (${concPrompt.spell})` })
+    setSaveOpen(true)
+    setConcPrompt(null)
+  }
+
+  /** Route a spell: attack-spell → the attack path; save-spell → the save panel.
+   *  Concentration spells mark the caster so damage later triggers a CON check. */
   const onCastSpell = (spell: Spell) => {
+    if (spell.concentration && active) {
+      // Only one concentration effect at a time — drop any prior marker first.
+      for (const c of active.conditions) {
+        if (isConcentrationTag(c.key)) actions.removeCondition(active.instanceId, c.key)
+      }
+      actions.addCondition(active.instanceId, { key: concentrationTag(spell.name), isFreeform: true })
+    }
     if (spell.kind === 'attack') {
       setSelectedAttackName(null)
       setModeOverride(null)
@@ -186,6 +218,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
               onSetWithin5ft={setWithin5ft}
               onRecordDamage={(amount, opts) => {
                 actions.applyDamage(target.instanceId, amount, opts)
+                maybePromptConcentration(target, amount)
                 resetInteraction()
               }}
             />
@@ -200,6 +233,23 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
           )}
         </div>
       </main>
+
+      {concPrompt && (
+        <div className="conc-banner" role="alert">
+          <span>
+            <b>{concPrompt.name}</b> took damage while concentrating on <b>{concPrompt.spell}</b> — Concentration check:{' '}
+            <b className="num">CON save DC {concPrompt.dc}</b>.
+          </span>
+          <span className="conc-actions">
+            <button type="button" className="btn" onClick={rollConcentration}>
+              Roll the save →
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setConcPrompt(null)}>
+              Dismiss
+            </button>
+          </span>
+        </div>
+      )}
 
       {saveOpen && (
         <SavePanel
