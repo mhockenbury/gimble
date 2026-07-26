@@ -248,7 +248,9 @@ through real family playtests. See §10 for the review response.
 
 - **Phase 0 — Data spike:** DONE. Ingested `srd-2024` creatures + conditions.
 - **Phase 1 — Adjudicator engine:** DONE. Attack-roll composition, adv/disadv
-  netting, resistance flagging, geometry, prose fallback. Pure TS, 61 tests.
+  netting, resistance flagging, geometry, prose fallback, coach lines. Pure TS.
+- **Phase 1b — Combat state model:** DONE. Snapshots + undoable event log,
+  post-roll resolution, event validation.
 - **Phase 2 — MVP: the one live-play loop.** The whole vertical slice, attacks only:
   1. Load/create a small encounter + 2–4 PCs (minimal prep — see below).
   2. Set initiative, select the current turn.
@@ -346,6 +348,13 @@ RulingContext {
 MVP populates only `within5ft`; cover/visibility slot in later WITHOUT reshaping
 the engine signature. The engine treats unanswered fields as "assume favorable,
 show the caveat."
+
+> **As built:** `adjudicateAttack` currently takes `AttackOptions { attackMode,
+> within5ft }` rather than the full `RulingContext` object. `attackMode` (melee/
+> ranged) covers versatile weapons; `within5ft` covers the geometry fork. Relational
+> effects the engine can't verify (Grappled/Frightened) surface as `ruling.caveats`
+> instead of dice modifiers. The broader RulingContext (cover, perceive) lands when
+> those sources do — Phase 3.
 
 ### 8d. Condition duration semantics (made unambiguous)
 

@@ -1,5 +1,18 @@
 # gimble — Adjudicator Engine Spec (Phase 1)
 
+> **This is the original design spec; the code is now authoritative.** It reads
+> true at the algorithm level, but a few signatures evolved during the build and
+> two code reviews — the implementation and its tests are the source of truth:
+> - `Attack` carries `canMelee`/`canRanged` (capabilities), not a single `isMelee`;
+>   the interaction picks `attackMode: 'melee' | 'ranged'` (versatile weapons).
+> - `adjudicateAttack` takes `AttackOptions { attackMode?, within5ft? }`, not a bare
+>   `within5ft?` positional (see design.md §8c for the RulingContext direction).
+> - Relational conditions (Grappled/Frightened) emit `ruling.caveats`
+>   ("confirm at the table"), not auto dice modifiers.
+> - Unconscious-at-range nets to **normal** (adv + granted-Prone dis cancel) — the
+>   §3 note below has the full history.
+> MVP scope is **attacks only**; saves/checks (§6) are post-MVP.
+
 The core. Given an **interaction** (actor + action + target + optional geometry
 answer), the engine emits a **Ruling** — what dice to roll, what to beat, why,
 and the follow-up on success — plus **coach lines** for the teaching layer.

@@ -10,28 +10,34 @@ availability, resistances), turning every ruling into a learning moment.
 
 ## Status
 
-Phase 1 — the adjudicator engine — is built and tested. UI is next.
+The adjudication engine and combat state model are built and tested. The UI is
+next.
 
 - ✅ SRD 2024 creature data (331 creatures, CC-BY-4.0 via Open5e)
 - ✅ Condition rules table (15 conditions, verified vs SRD 5.2)
 - ✅ Adjudicator engine: attack rulings, adv/disadvantage netting, damage +
-  resistance flagging, auto-crit, geometry prompts, prose fallback
-- ✅ 61 tests incl. gameplay integration scenarios over real data
-- ⬜ Live-mode + prep-mode UI
-- ⬜ Dexie/IndexedDB persistence, installable PWA
+  resistance flagging, auto-crit, geometry prompts, prose fallback, coach lines
+- ✅ Combat state model: snapshots + an undoable event log, post-roll resolution,
+  event validation
+- ⬜ MVP live-play loop UI (initiative → attack → ruling → record HP → undo)
+- ⬜ Minimal prep (encounter + party entry) and Dexie/IndexedDB persistence
+- ⬜ Installable PWA for offline use at the table
+
+See `docs/decisions.md` for the running log of design decisions.
 
 ## Architecture
 
 ```
 src/
-├── domain/        types, condition table loader, SRD creature loader
-├── engine/        the adjudicator (pure TS over the two data files)
+├── domain/        types, condition + creature loaders, combat state model
+├── engine/        the adjudicator + combat reducer (pure TS over the data)
 └── data/          bundled SRD JSON (creatures + conditions)
-docs/              design.md, adjudicator.md, conditions.md — the specs
+docs/              design.md, adjudicator.md, conditions.md, decisions.md
 ```
 
-The engine is **pure functions** — no UI, no I/O — so it's exhaustively unit-
-testable. See `docs/adjudicator.md` for the full spec.
+The engine and reducer are **pure functions** — no UI, no I/O. Live combat state
+is derived from immutable snapshots plus an event log, so undo is just replaying
+the log, and current HP/conditions can never drift.
 
 ## Development
 
@@ -47,11 +53,10 @@ npm run lint         # oxlint
 ### Testing philosophy
 
 TDD, with the emphasis on **behavioral/gameplay integration tests** that drive the
-whole engine through realistic table situations
-(`src/engine/scenarios.integration.test.ts`). These are the regression wall: a
-rules change that breaks a real ruling breaks a scenario. This approach already
-caught two RAW bugs the paper spec missed (Unconscious-at-range advantage, and
-ranged attacks wrongly flagging melee-only auto-crit).
+whole engine through realistic table situations (see
+`src/engine/scenarios.integration.test.ts` and `liveLoop.integration.test.ts`).
+These are the regression wall: a rules change that breaks a real ruling breaks a
+scenario.
 
 ## License / attribution
 
