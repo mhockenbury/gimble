@@ -1,32 +1,60 @@
-# React + TypeScript + Vite
+# gimble
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A tabletop **DM adjudication aid** for D&D 2024 (SRD 5.2). It does not replace the
+physical game — no dice rolling, no virtual tabletop. It tells the DM (and players)
+**what to physically roll and what number to beat**, then gets out of the way.
 
-Currently, two official plugins are available:
+Built for running games with new/young players: a **teaching layer** explains what
+each character can do and why (advantage from a Restrained target, Sneak Attack
+availability, resistances), turning every ruling into a learning moment.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Status
 
-## React Compiler
+Phase 1 — the adjudicator engine — is built and tested. UI is next.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- ✅ SRD 2024 creature data (331 creatures, CC-BY-4.0 via Open5e)
+- ✅ Condition rules table (15 conditions, verified vs SRD 5.2)
+- ✅ Adjudicator engine: attack rulings, adv/disadvantage netting, damage +
+  resistance flagging, auto-crit, geometry prompts, prose fallback
+- ✅ 61 tests incl. gameplay integration scenarios over real data
+- ⬜ Live-mode + prep-mode UI
+- ⬜ Dexie/IndexedDB persistence, installable PWA
 
-## Expanding the Oxlint configuration
+## Architecture
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+src/
+├── domain/        types, condition table loader, SRD creature loader
+├── engine/        the adjudicator (pure TS over the two data files)
+└── data/          bundled SRD JSON (creatures + conditions)
+docs/              design.md, adjudicator.md, conditions.md — the specs
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The engine is **pure functions** — no UI, no I/O — so it's exhaustively unit-
+testable. See `docs/adjudicator.md` for the full spec.
+
+## Development
+
+```bash
+npm install
+npm run dev          # Vite dev server
+npm test             # run the suite once
+npm run test:watch   # TDD watch mode
+npm run coverage     # coverage (engine + domain)
+npm run lint         # oxlint
+```
+
+### Testing philosophy
+
+TDD, with the emphasis on **behavioral/gameplay integration tests** that drive the
+whole engine through realistic table situations
+(`src/engine/scenarios.integration.test.ts`). These are the regression wall: a
+rules change that breaks a real ruling breaks a scenario. This approach already
+caught two RAW bugs the paper spec missed (Unconscious-at-range advantage, and
+ranged attacks wrongly flagging melee-only auto-crit).
+
+## License / attribution
+
+Uses the D&D System Reference Document 5.2, © Wizards of the Coast, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Creature data via
+[Open5e](https://open5e.com).
