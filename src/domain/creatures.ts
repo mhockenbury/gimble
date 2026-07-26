@@ -35,7 +35,9 @@ interface RawCreature {
   condition_immunities: string | null
 }
 
-const RAW = (creaturesJson as { creatures: RawCreature[] }).creatures
+// The JSON's inferred literal type is structurally noisier than RawCreature
+// (optional skill keys infer as `undefined`), so cast through `unknown`.
+const RAW = (creaturesJson as unknown as { creatures: RawCreature[] }).creatures
 const BY_NAME = new Map(RAW.map((c) => [c.name.toLowerCase(), c]))
 
 const ABILITY_KEYS: Record<string, Ability> = {
