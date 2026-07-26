@@ -1,0 +1,91 @@
+/**
+ * Core domain vocabulary for the gimble adjudicator.
+ * Mirrors docs/adjudicator.md §1. These types are the contract the engine and UI
+ * share; keeping them precise is how the compiler catches rules bugs.
+ */
+
+export type Ability = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha'
+
+export type AdvState = 'advantage' | 'disadvantage' | 'normal'
+
+/** A single advantage/disadvantage source, kept for the coach layer's "why". */
+export interface AdvSource {
+  dir: 'adv' | 'dis'
+  reason: string
+}
+
+export interface Attack {
+  name: string
+  /** null => prose-only fallback (the ~10% of creatures without structured attacks). */
+  toHit: number | null
+  /** e.g. "1d6"; null when the attack deals flat/no dice damage. */
+  dice: string | null
+  damageBonus: number | null
+  damageType: string | null
+  /** melee reach in ft (null for pure ranged). */
+  reach: number | null
+  /** ranged normal range in ft (null for pure melee). */
+  range: number | null
+  isMelee: boolean
+  /** raw rules text; conditional riders live here. */
+  desc: string
+}
+
+export interface Combatant {
+  id: string
+  name: string
+  ac: number
+  hpCurrent: number
+  hpMax: number
+  saves: Record<Ability, number>
+  passivePerception: number
+  /** keys into conditions_2024.json (or free-form tags). */
+  conditions: string[]
+  /** lowercased damage-type names. */
+  damageResistances: string[]
+  damageImmunities: string[]
+  damageVulnerabilities: string[]
+  attacks: Attack[]
+  isPC: boolean
+  /** per-combatant teaching toggle. */
+  coaching: boolean
+}
+
+export type DamageModifierKind = 'resistance' | 'immunity' | 'vulnerability'
+
+export interface DamageModifier {
+  kind: DamageModifierKind
+  type: string
+  /** human-facing instruction, e.g. "Goblin RESISTS fire — halve the rolled total". */
+  instruction: string
+}
+
+export interface OnHit {
+  /** e.g. "1d6 + 2 slashing". */
+  damage: string
+  autoCritIfInRange?: boolean
+  modifiers: DamageModifier[]
+  /** riders we couldn't structure (surfaced verbatim). */
+  proseRiders?: string[]
+}
+
+export interface Ruling {
+  /** the dice to roll, e.g. "1d20 + 4". */
+  headline: string
+  advState: AdvState
+  beat: { label: string; value: number } | null
+  advSources: AdvSource[]
+  onHit?: OnHit
+  /** true => show the one-tap geometry prompt. */
+  needsGeometry?: boolean
+  /** true => "assuming within 5 ft" caveat shown. */
+  assumedInRange?: boolean
+  coach: string[]
+  warnings: string[]
+}
+
+/** The three interaction kinds v1 supports (docs/adjudicator.md §1). */
+export type Interaction =
+  | { kind: 'attack'; actor: Combatant; attack: Attack; target: Combatant; within5ft?: boolean }
+  | { kind: 'save'; target: Combatant; ability: Ability; dc: number; effect: string }
+  | { kind: 'check'; actor: Combatant; ability: Ability; dc: number; skill?: string }
