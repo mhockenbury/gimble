@@ -203,6 +203,15 @@ export function PrepScreen({ onStart }: Props) {
   return <InitiativeStep spec={spec} combatants={combatants} onBack={() => setPhase('build')} onStart={onStart} />
 }
 
+/** Seed PC HP fields from each PC combatant's sheet hpMax (0 → left blank). */
+function prefillHp(combatants: ReturnType<typeof expandRoster>): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const c of combatants) {
+    if (c.isPC && c.hpMax > 0) out[c.id] = String(c.hpMax)
+  }
+  return out
+}
+
 /**
  * Second prep phase. Enemy initiative is auto-rolled (d20 + SRD bonus) on entry —
  * the sanctioned dice exception (see decisions.md). PCs enter the raw d20 they
@@ -229,8 +238,9 @@ function InitiativeStep({
   })
   // PC entry: the raw d20 the player called out (gimble adds their bonus).
   const [pcRoll, setPcRoll] = useState<Record<string, string>>({})
-  const [hpCur, setHpCur] = useState<Record<string, string>>({})
-  const [hpMax, setHpMax] = useState<Record<string, string>>({})
+  // Pre-fill HP from the character sheet's hpMax when we have it (still editable).
+  const [hpCur, setHpCur] = useState<Record<string, string>>(() => prefillHp(combatants))
+  const [hpMax, setHpMax] = useState<Record<string, string>>(() => prefillHp(combatants))
 
   const rerollEnemies = () =>
     setEnemyInit(() => {

@@ -40,11 +40,14 @@ describe('LiveScreen — the live-play loop', () => {
     await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
     expect(screen.getByText(/Hit/)).toBeInTheDocument()
 
-    // enter damage and apply
-    await user.type(screen.getByPlaceholderText('total'), '7')
+    // the entry reminds the DM to roll the full formula and enter the TOTAL
+    expect(screen.getByText(/enter the/i)).toHaveTextContent(/1d6 \+ 4/)
+
+    // enter the FULL total (die 3 + bonus 4 = 7); gimble applies exactly that
+    await user.type(screen.getByLabelText('Total damage dealt'), '7')
     await user.click(screen.getByRole('button', { name: /Apply damage/ }))
 
-    // Goblin 1 started at 21 HP → now 14
+    // Goblin 1 started at 21 HP → now 14 (7 applied, not just the die)
     expect(within(goblin1()).getByText(/14\/21/)).toBeInTheDocument()
   })
 
@@ -56,7 +59,7 @@ describe('LiveScreen — the live-play loop', () => {
     await user.click(screen.getByRole('button', { name: /Shortsword/ }))
     await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
     await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
-    await user.type(screen.getByPlaceholderText('total'), '7')
+    await user.type(screen.getByLabelText('Total damage dealt'), '7')
     await user.click(screen.getByRole('button', { name: /Apply damage/ }))
     expect(within(goblin1()).getByText(/14\/21/)).toBeInTheDocument()
 

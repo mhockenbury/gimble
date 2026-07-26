@@ -8,6 +8,7 @@ describe('Ervid Haine — verified transcription (guards against silent corrupti
     expect(ERVID_HAINE.ac).toBe(14)
     expect(ERVID_HAINE.passivePerception).toBe(11)
     expect(ERVID_HAINE.initiativeBonus).toBe(5)
+    expect(ERVID_HAINE.hpMax).toBe(9)
   })
 
   it('has the correct saving throws (DEX +5 is the standout for a Rogue)', () => {

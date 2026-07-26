@@ -867,3 +867,24 @@
   border-color: rgba(111, 207, 127, 0.4);
   cursor: default;
 }
+
+/* ---- damage entry reminder ---- */
+.dmg-entry {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dmg-formula-reminder {
+  font-size: 13px;
+  color: var(--amber);
+  background: rgba(240, 180, 41, 0.08);
+  border: 1px solid var(--amber-deep);
+  border-radius: 8px;
+  padding: 8px 11px;
+}
+.dmg-formula-reminder b {
+  color: var(--ink);
+}

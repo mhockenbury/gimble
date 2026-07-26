@@ -30,6 +30,7 @@ export const ERVID_HAINE: PartyMember = {
   saves: saves({ str: 0, dex: 5, con: 1, int: 3, wis: -1, cha: 2 }),
   passivePerception: 11,
   initiativeBonus: 5, // sheet shows +5 (DEX +3, +2 prof via Alert feat)
+  hpMax: 9,
   coaching: true,
   attacks: [
     {
@@ -92,6 +93,7 @@ export const VAL: PartyMember = {
   saves: saves({ str: 2, dex: -1, con: 2, int: 3, wis: 4, cha: 0 }),
   passivePerception: 14,
   initiativeBonus: -1, // DEX -1
+  hpMax: 10,
   coaching: true,
   attacks: [
     {

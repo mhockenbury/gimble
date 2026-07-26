@@ -10,6 +10,8 @@ interface Props {
   within5ft: boolean | undefined
   /** damage type of the selected attack, for the recorded event. */
   damageType?: string
+  /** the attack's flat damage bonus, shown as a hint so the DM adds it to the die. */
+  damageBonus?: number | null
   onSetWithin5ft: (v: boolean) => void
   /** called with the final rolled damage the DM enters. */
   onRecordDamage: (amount: number, opts: { crit: boolean; damageType?: string }) => void
@@ -22,6 +24,7 @@ export function RulingCard({
   targetName,
   within5ft,
   damageType,
+  damageBonus,
   onSetWithin5ft,
   onRecordDamage,
 }: Props) {
@@ -191,16 +194,23 @@ export function RulingCard({
                 {m.instruction}
               </p>
             ))}
-            <label className="rec-row">
-              <span>Damage rolled</span>
-              <input
-                className="num"
-                inputMode="numeric"
-                value={damage}
-                onChange={(e) => setDamage(e.target.value)}
-                placeholder="total"
-              />
-            </label>
+            <div className="dmg-entry">
+              <div className="dmg-formula-reminder">
+                Roll <b>{ruling.onHit?.damage ?? 'damage'}</b> and enter the <b>total</b>
+                {resolution.crit ? ' (dice twice)' : ''}.
+              </div>
+              <label className="rec-row">
+                <span>Total damage</span>
+                <input
+                  className="num"
+                  inputMode="numeric"
+                  value={damage}
+                  onChange={(e) => setDamage(e.target.value)}
+                  placeholder={`e.g. die + ${damageBonus ?? '?'}`}
+                  aria-label="Total damage dealt"
+                />
+              </label>
+            </div>
             <button type="button" className="btn" onClick={record} disabled={damage === ''}>
               Apply damage
             </button>

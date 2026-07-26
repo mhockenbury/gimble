@@ -131,6 +131,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
               targetName={target.name}
               within5ft={within5ft}
               damageType={selectedAttack?.damageType ?? undefined}
+              damageBonus={selectedAttack?.damageBonus ?? undefined}
               onSetWithin5ft={setWithin5ft}
               onRecordDamage={(amount, opts) => {
                 actions.applyDamage(target.instanceId, amount, opts)

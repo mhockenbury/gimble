@@ -61,6 +61,18 @@ describe('expandRoster', () => {
     const r = expandRoster({ name: 'x', party: [], enemies: [{ creatureName: 'Fake Beast', count: 2 }] })
     expect(r).toEqual([])
   })
+
+  it('carries a PC hpMax from the sheet into the combatant (for HP pre-fill)', () => {
+    const withHp = { ...pc('sela', 'Sela'), hpMax: 36 }
+    const c = expandRoster({ name: 'x', party: [withHp], enemies: [] })[0]
+    expect(c.hpMax).toBe(36)
+    expect(c.hpCurrent).toBe(36) // defaults to full until combat start confirms
+  })
+
+  it('leaves hpMax 0 for a PC with no sheet HP (manual entry)', () => {
+    const c = expandRoster({ name: 'x', party: [pc('a', 'A')], enemies: [] })[0]
+    expect(c.hpMax).toBe(0)
+  })
 })
 
 describe('buildCombat', () => {

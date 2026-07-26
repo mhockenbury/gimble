@@ -17,6 +17,8 @@ export interface PartyMember {
   passivePerception: number
   /** DEX-based initiative modifier; gimble adds it to the player's called-out d20. */
   initiativeBonus: number
+  /** max HP from the character sheet; pre-fills the initiative HP field (editable). */
+  hpMax?: number
   attacks: Combatant['attacks']
   coaching: boolean
 }
@@ -51,8 +53,10 @@ function partyToCombatant(pc: PartyMember): Combatant {
     id: pc.id,
     name: pc.name,
     ac: pc.ac,
-    hpCurrent: 0, // HP is entered at combat start via initiative flow; see buildCombat
-    hpMax: 0,
+    // HP is confirmed at combat start (initiative flow); pre-fill from the sheet's
+    // hpMax when we have it so the DM doesn't re-type it. See buildCombat.
+    hpCurrent: pc.hpMax ?? 0,
+    hpMax: pc.hpMax ?? 0,
     saves: pc.saves,
     passivePerception: pc.passivePerception,
     initiativeBonus: pc.initiativeBonus,
