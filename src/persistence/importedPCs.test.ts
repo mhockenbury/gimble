@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import 'fake-indexeddb/auto'
-import { ERVID_HAINE, VAL, IMPORTED_PCS } from './importedPCs'
+import { ERVID_HAINE, VAL, RONDEZ, KEKHA, IMPORTED_PCS } from './importedPCs'
 import { savePCs, listPCs, clearParty } from './partyRepo'
 
 describe('Ervid Haine — verified transcription (guards against silent corruption)', () => {
@@ -82,6 +82,48 @@ describe('Val — verified transcription (Dragonborn Druid 1, a caster)', () => 
   })
 })
 
+describe('Rondez — verified transcription (Cleric, first save-cantrip)', () => {
+  it('has the core stats from the sheet', () => {
+    expect(RONDEZ.ac).toBe(9)
+    expect(RONDEZ.hpMax).toBe(9)
+    expect(RONDEZ.saves).toEqual({ str: 2, dex: -1, con: 1, int: 0, wis: 4, cha: 2 })
+    expect(RONDEZ.spellSaveDC).toBe(12)
+  })
+
+  it('models Sacred Flame as a DEX save-cantrip and Thorn Whip as an attack', () => {
+    const sf = RONDEZ.spells!.find((s) => s.name === 'Sacred Flame')!
+    expect(sf.kind).toBe('save')
+    if (sf.kind === 'save') expect(sf.saveAbility).toBe('dex')
+    const tw = RONDEZ.spells!.find((s) => s.name === 'Thorn Whip')!
+    expect(tw.kind).toBe('attack')
+    if (tw.kind === 'attack') expect(tw.toHit).toBe(4)
+  })
+})
+
+describe('Kekha — verified transcription (Barbarian, pure martial)', () => {
+  it('has the core stats from the sheet (STR/CON +5 saves)', () => {
+    expect(KEKHA.ac).toBe(14)
+    expect(KEKHA.hpMax).toBe(15)
+    expect(KEKHA.saves).toEqual({ str: 5, dex: 1, con: 5, int: -1, wis: 1, cha: 0 })
+    expect(KEKHA.spells).toBeUndefined() // no spells
+  })
+
+  it('models the Greataxe (1d12+3) and thrown Handaxe (both modes)', () => {
+    const axe = KEKHA.attacks.find((a) => a.name === 'Greataxe')!
+    expect(axe.dice).toBe('1d12')
+    expect(axe.damageBonus).toBe(3)
+    const hand = KEKHA.attacks.find((a) => a.name === 'Handaxe')!
+    expect(hand.canMelee).toBe(true)
+    expect(hand.canRanged).toBe(true)
+  })
+
+  it('off-hand handaxe adds no ability mod to damage', () => {
+    const off = KEKHA.attacks.find((a) => a.name === 'Handaxe (Off-Hand)')!
+    expect(off.damageBonus).toBe(0)
+    expect(off.toHit).toBe(5)
+  })
+})
+
 describe('seeding imported PCs into the store', () => {
   beforeEach(async () => {
     await clearParty()
@@ -90,7 +132,9 @@ describe('seeding imported PCs into the store', () => {
   it('persists all imported PCs and reloads them', async () => {
     await savePCs(IMPORTED_PCS, { source: 'roll20-pdf', now: 1 })
     const loaded = await listPCs()
-    expect(loaded.map((p) => p.name)).toEqual(expect.arrayContaining(['Ervid Haine', 'Val']))
+    expect(loaded.map((p) => p.name)).toEqual(
+      expect.arrayContaining(['Ervid Haine', 'Val', 'Rondez the Green Mage', 'Kekha Stormleaper']),
+    )
     expect(loaded.find((p) => p.name === 'Ervid Haine')?.attacks.length).toBe(4)
     // Val: 1 weapon attack (Shillelagh) + 5 spells (survive the round-trip).
     const val = loaded.find((p) => p.name === 'Val')!

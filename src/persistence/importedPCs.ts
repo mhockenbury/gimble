@@ -14,11 +14,12 @@
  *   1 — initial (Ervid, Val)
  *   2 — added hpMax to PCs
  *   3 — Val's cantrips moved to structured spells + spellSaveDC
+ *   4 — added Rondez (Cleric) + Kekha (Barbarian)
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
 
-export const IMPORT_VERSION = 3
+export const IMPORT_VERSION = 4
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,
@@ -130,5 +131,75 @@ export const VAL: PartyMember = {
   ],
 }
 
+/** Rondez the Green Mage — Human Cleric 1 (Nature Domain). Verified from PDF page 1.
+ *  WIS caster: Thorn Whip (attack, +4), Sacred Flame (DEX save DC 12). DC = 8+2+2 = 12. */
+export const RONDEZ: PartyMember = {
+  id: 'roll20-rondez',
+  name: 'Rondez the Green Mage',
+  ac: 9,
+  saves: saves({ str: 2, dex: -1, con: 1, int: 0, wis: 4, cha: 2 }),
+  passivePerception: 12,
+  initiativeBonus: -1,
+  hpMax: 9,
+  coaching: true,
+  spellSaveDC: 12,
+  attacks: [],
+  spells: [
+    { kind: 'attack', name: 'Thorn Whip', level: 0, concentration: false, toHit: 4, ranged: true, range: 30, damageDice: '1d6', damageType: 'piercing', desc: 'Ranged spell attack (30 ft); pulls a Large-or-smaller target 10 ft closer.' },
+    { kind: 'save', name: 'Sacred Flame', level: 0, concentration: false, saveAbility: 'dex', range: 60, damageDice: '1d8', damageType: 'radiant', desc: 'Target makes a DEX save (ignores cover) or takes 1d8 radiant.' },
+  ],
+}
+
+/** Kekha Stormleaper Kalukigane — Goliath Barbarian 1 (Berserker). Verified from PDF.
+ *  Pure martial (no spells); STR attacks at +5. Off-hand handaxe adds no mod to damage. */
+export const KEKHA: PartyMember = {
+  id: 'roll20-kekha',
+  name: 'Kekha Stormleaper',
+  ac: 14,
+  saves: saves({ str: 5, dex: 1, con: 5, int: -1, wis: 1, cha: 0 }),
+  passivePerception: 13,
+  initiativeBonus: 1,
+  hpMax: 15,
+  coaching: true,
+  attacks: [
+    {
+      name: 'Greataxe',
+      toHit: 5,
+      dice: '1d12',
+      damageBonus: 3,
+      damageType: 'slashing',
+      reach: 5,
+      range: null,
+      canMelee: true,
+      canRanged: false,
+      desc: 'Heavy melee weapon (STR). Mastery: Cleave.',
+    },
+    {
+      name: 'Handaxe',
+      toHit: 5,
+      dice: '1d6',
+      damageBonus: 3,
+      damageType: 'slashing',
+      reach: 5,
+      range: 20, // light + thrown 20/60
+      canMelee: true,
+      canRanged: true,
+      desc: 'Light, thrown 20/60. Mastery: Vex.',
+    },
+    {
+      name: 'Handaxe (Off-Hand)',
+      toHit: 5,
+      dice: '1d6',
+      damageBonus: 0, // bonus-action light-weapon attack adds no ability mod to damage
+      damageType: 'slashing',
+      reach: 5,
+      range: null,
+      canMelee: true,
+      canRanged: false,
+      desc: 'Bonus-action off-hand attack (no ability mod to damage).',
+    },
+  ],
+}
+
 /** All transcribed PCs, ready to seed into the persistent store. */
-export const IMPORTED_PCS: PartyMember[] = [ERVID_HAINE, VAL]
+export const IMPORTED_PCS: PartyMember[] = [ERVID_HAINE, VAL, RONDEZ, KEKHA]
