@@ -52,6 +52,11 @@ Suggestions split into two kinds:
   keeping play fast without being silently wrong.
 - Optional lightweight range-band chips (melee/near/far) deferred to a later
   phase if live prompting proves too frequent.
+- **UI rule (per review):** an *assumed* (unconfirmed) geometry answer must be
+  **visually unmistakable** — an unconfirmed assumption must never look like a
+  verified ruling. The "assuming within 5 ft" state needs distinct styling (e.g.
+  dashed/amber caveat) from a confirmed ruling, so the DM always knows which they
+  are looking at.
 
 ### Explicit non-goals (the anti-VTT boundary)
 
@@ -112,11 +117,15 @@ Input: an **interaction** — an actor, an action, and a target.
 Output: a **roll instruction** — dice to roll, threshold to beat, and the
 follow-up (damage / effect) if it succeeds.
 
-### Interaction types (v1 scope)
+### Interaction types
 
-1. **Attack roll** — d20 + to-hit vs target AC → on hit, damage dice.
-2. **Saving throw** — target rolls d20 + save mod vs a DC (from a spell/effect).
-3. **Ability / skill check** — d20 + modifier vs DC (DM sets DC).
+**MVP scope: attacks only** (the vertical slice). Saves and checks are post-MVP
+and arrive first as a generic *manual* save/check prompt (DM enters the DC), not a
+spell-database integration.
+
+1. **Attack roll** (MVP) — d20 + to-hit vs target AC → on hit, damage dice.
+2. **Saving throw** (post-MVP) — target rolls d20 + save mod vs a DM-entered DC.
+3. **Ability / skill check** (post-MVP) — d20 + modifier vs a DM-entered DC.
 
 ### What the engine composes (v1)
 
@@ -233,59 +242,177 @@ already) — a post-MVP follow-on; no official API, feasibility to be researched
 
 ## 7. Phased roadmap
 
-- **Phase 0 — Data spike:** ingest `srd-2024` creatures + conditions into a
-  local store; confirm every field the adjudicator needs is present & clean.
-- **Phase 1 — Adjudicator core (killer feature):** attack-roll composition
-  incl. adv/disadv from conditions + resistance flagging, as a testable engine
-  with no UI. This is where correctness matters most.
-- **Phase 2 — Live combat dashboard:** initiative + HP + conditions tracker
-  wired to the adjudicator; the "money screen."
-- **Phase 3 — Prep mode:** encounter builder + party roster.
-- **Phase 4 — Saves & checks:** extend adjudicator to saving throws & ability
-  checks; spell-driven DCs.
-- **Phase 5+ (deferred):** homebrew/custom stat-block editor, house-rule config,
-  spell adjudication depth.
+Re-scoped 2026-07-25 after design review: the first release is **one complete
+live-play loop**, not a "table operating system." Everything else earns its way in
+through real family playtests. See §10 for the review response.
+
+- **Phase 0 — Data spike:** DONE. Ingested `srd-2024` creatures + conditions.
+- **Phase 1 — Adjudicator engine:** DONE. Attack-roll composition, adv/disadv
+  netting, resistance flagging, geometry, prose fallback. Pure TS, 61 tests.
+- **Phase 2 — MVP: the one live-play loop.** The whole vertical slice, attacks only:
+  1. Load/create a small encounter + 2–4 PCs (minimal prep — see below).
+  2. Set initiative, select the current turn.
+  3. Choose an attack + target.
+  4. Get a correct, explainable ruling (engine already does this).
+  5. Record hit/miss and the HP change.
+  6. **Undo the last action.**
+  Includes: snapshot combat state, event-log mutations (§8), minimal encounter
+  builder (type in creatures by name + counts; pick PCs), and session
+  continuation (reopen the exact active combat after restart).
+- **Phase 3 — Earn-your-way-in (post-playtest), roughly in trust order:**
+  combat history browser; manual contextual modifiers (cover, hidden, Bless/Bane)
+  as *visible sources*; condition/effect cards with expiry; multiattack/repeat
+  actions; richer Prep (library search, difficulty, shelves, campaigns);
+  generic save/check prompt; duration automation; PWA polish.
+- **Deferred until manual PC entry proven in real sessions:** D&D Beyond import,
+  homebrew stat-block editor, spell adjudication depth, house-rule config.
+
+### Minimal Prep for the MVP (kept, not deferred)
+The review recommended deferring Prep, but you prep real sessions, so the MVP
+keeps a *lightweight* builder: add creatures by name + count (auto-named), pick
+PCs from a small roster. The *rich* prep (search/filter, difficulty rating,
+shelves, campaign grouping) is what defers to Phase 3.
 
 ---
 
-## 8. Persistence schema (Dexie/IndexedDB)
+## 8. State model (redesigned after review, 2026-07-25)
 
-Object stores (Dexie tables). Reference creatures stay in bundled JSON — only
-user-generated state is persisted here.
+Two decisions from the review reshape the state layer. They are **coupled**:
+snapshots + events make undo trivial (replay events over the initial snapshot).
+
+### 8a. Live combatants are SNAPSHOTS, not references
+
+When combat starts, each combatant **snapshots all adjudication-relevant stats**
+(AC, saves, attacks, resistances, coaching, starting conditions). It keeps a
+`sourceRef` for display/traceability only. Rationale: a roster edit mid-session,
+or a future SRD-data update, must NOT silently alter a fight already in progress.
+The adjudicator reads the snapshot; base data is immutable to the live fight.
 
 ```ts
-// —— library & organization ——
-Campaign   { id, name, notes, createdAt }
-Encounter  { id, campaignId, name, createdAt,
-             entries: EncounterEntry[] }          // the staged build
-EncounterEntry { creatureKey, count }             // creatureKey → bundled JSON
-PC         { id, name, cls, level, ac,
-             saves, passivePerception,
-             attacks: AttackLine[], coaching }     // roster; minimal stats only
-
-// —— live state (one active fight at a time in v1) ——
-ActiveCombat {
-  id, encounterId?, round, turnIndex,
-  combatants: LiveCombatant[]
-}
-LiveCombatant {
-  instanceId, sourceKind: "pc"|"srd"|"custom",
-  name, ac, hpCurrent, hpMax, initiative,
-  conditions: ConditionInstance[]                  // duration lives HERE, not in the rules table
-}
-ConditionInstance {
-  key,                    // → conditions_2024.json  (or free-form tag)
-  source?,                // "Cloudkill"
-  duration: { kind: "rounds"|"until-save"|"until-end-of-turn"|"minutes"|"indefinite",
-              value?, endsOnWhoseTurn? },
-  isFreeform?             // "Hidden"/"Sneaking" — displays, no auto-mechanics
+CombatantSnapshot {
+  instanceId,
+  sourceRef: { kind: "pc"|"srd"|"custom", id },   // display/traceability only
+  name, ac, hpMax,
+  saves, passivePerception, attacks,
+  damageResistances, damageImmunities, damageVulnerabilities,
+  coaching,
+  initialConditions: ConditionInstance[]           // conditions at combat start
 }
 ```
 
-Campaign UI can land later; the schema supports it from day one so encounters
-group and a reusable library accrues across sessions.
+### 8b. Mutations are an EVENT LOG (undoable)
 
-## 9. Open questions
+All changes to live combat are events appended to a log. Live state is a
+**reduction** of the initial snapshots + the event sequence. "Undo last" pops the
+last event and re-reduces. UI may initially expose only "Undo last," but the model
+is a full history from day one — higher table-value than duration automation.
 
-See `notes.md §Open Questions`. Biggest: exact web stack, and how deep the
-condition→rule table goes in v1 (all conditions vs. the common combat ones).
+```ts
+CombatEvent =
+  | { t: "damage",     target, amount, damageType?, crit? }
+  | { t: "heal",       target, amount }
+  | { t: "tempHP",     target, amount }
+  | { t: "condition-add",    target, condition: ConditionInstance }
+  | { t: "condition-remove", target, key }
+  | { t: "turn-advance" }
+  | { t: "combatant-add" | "combatant-remove", ... }
+  // every event carries an id + is reversible by re-reduction.
+
+ActiveCombat {
+  id, encounterId?, round, turnIndex,
+  snapshots: CombatantSnapshot[],
+  events: CombatEvent[]        // the source of truth for current HP/conditions
+}
+```
+
+Derived live values (current HP, active conditions) are computed, never stored —
+so they can never drift from the event history. Session continuation (§Phase 2)
+just reloads `ActiveCombat` and re-reduces.
+
+### 8c. RulingContext replaces the `within5ft` boolean
+
+Geometry generalizes to an ephemeral, per-ruling context populated by one-tap
+questions ONLY when a ruling needs them (never map tracking):
+
+```ts
+RulingContext {
+  within5ft?: boolean
+  withinNormalRange?: boolean
+  cover?: "none"|"half"|"three-quarters"|"total"
+  attackerCanPerceiveTarget?: boolean
+}
+```
+
+MVP populates only `within5ft`; cover/visibility slot in later WITHOUT reshaping
+the engine signature. The engine treats unanswered fields as "assume favorable,
+show the caveat."
+
+### 8d. Condition duration semantics (made unambiguous)
+
+`ConditionInstance` gets an explicit owner/trigger instead of a loose flag:
+
+```ts
+ConditionInstance {
+  key,                                 // → conditions_2024.json (or free-form tag)
+  source?,                             // "Cloudkill"
+  expiry: {
+    kind: "start-of-turn"|"end-of-turn"|"after-n-rounds"|"until-save"|"indefinite",
+    ownerInstanceId?,                  // WHOSE turn triggers expiry (explicit)
+    rounds?,                           // for after-n-rounds
+    save?: { ability, dc }             // for until-save
+  },
+  requiresConcentration?: boolean,     // breaks on concentration loss
+  concentrationSourceId?,              // who is concentrating
+  isFreeform?                          // "Hidden"/"Sneaking" — display only
+}
+```
+
+Defined behavior: "start/end of whose turn" is explicit via `ownerInstanceId`;
+initiative reordering doesn't change ownership; concentration effects are removed
+when their `concentrationSourceId` loses concentration. **Duration AUTOMATION
+(auto-ticking/removal) is deferred to Phase 3** — the MVP records and displays
+expiry, and the DM removes conditions manually via events. The schema is correct
+now so automation is additive later.
+
+### 8e. Persistence (Dexie/IndexedDB) — library layer
+
+Reference creatures stay in bundled JSON; only user state persists.
+
+```ts
+Campaign  { id, name, notes, createdAt }            // Phase 3 UI; schema now
+Encounter { id, campaignId?, name, createdAt, entries: {creatureKey, count}[] }
+PC        { id, name, cls, level, ac, saves, passivePerception,
+            attacks, coaching }                     // minimal stats; players keep sheets
+// ActiveCombat (§8b) is also persisted for session continuation.
+```
+
+## 9. Post-roll flow — "done for a turn" (new, per review)
+
+Instruction generation was well specified; the *post-roll* flow needs equal
+precision. The MVP must define:
+
+- **Hit / miss / natural 20 / natural 1** — the DM reports the d20 result; gimble
+  classifies (nat20 → auto-hit + crit prompt; nat1 → auto-miss).
+- **Damage entry** — DM rolls physical damage, enters the total. On a crit,
+  gimble instructs "roll damage dice twice" (never doubles a number it didn't see).
+- **Resistance / vulnerability / multiple types** — applied as visible
+  instructions on the entered total (engine already flags these).
+- **Healing and temporary HP** — explicit events (temp HP doesn't stack; replaces).
+- **HP reaches zero** — MVP: gimble *records* 0 HP and flags it; guided
+  death-saves/next-steps deferred (an explicit non-goal for MVP to avoid drift).
+- **Undo / history** — prominent, per §8b.
+
+## 10. Design-review response (2026-07-25)
+
+External review of the specs. Adopted: one-loop MVP re-scope (§7, with minimal
+Prep kept); event-log + snapshot state model (§8a–b); RulingContext (§8c);
+explicit duration semantics (§8d); post-roll flow spec (§9); Sneak Attack coach
+wording fix (see adjudicator.md §5). Deferred per review: rich Prep, saves/checks
+(post-MVP generic prompt), duration automation, D&D Beyond import, PWA polish.
+Product commitment: **3–5 rough family playtests before building rich Prep**,
+measuring (1) time from "I attack" to instruction, (2) corrections/overrides,
+(3) whether a kid learned a rule because of gimble.
+
+## 11. Open questions
+
+Tracked in `notes.md §Open Questions` (pruned of resolved items).

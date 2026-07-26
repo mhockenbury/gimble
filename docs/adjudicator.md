@@ -220,8 +220,15 @@ buildCoachLines(actor, attack, target, sources, ruling):
       lines += "Disadvantage ({reasons}) — roll two d20s, keep the lower."
 
   # b) class/ability opportunities (position-independent) — data-driven, extensible
-  if actorHasSneakAttack(actor) and ruling.advState == "advantage":
-      lines += "Sneak Attack is available (you have advantage) — add your Sneak Attack dice on a hit."
+  # CAUTION: coach lines are trusted as rules guidance (esp. for kids). Never state
+  # a conditional ability as definitively available. Sneak Attack needs advantage
+  # OR an ally adjacent to the target (with the usual restrictions) — gimble can
+  # confirm advantage but NOT ally adjacency (that's geometry it doesn't track).
+  if actorHasSneakAttack(actor):
+      if ruling.advState == "advantage":
+          lines += "Sneak Attack may apply — you have advantage. Add your Sneak Attack dice on a hit (once per turn)."
+      else:
+          lines += "Sneak Attack may apply IF an ally is next to your target — confirm at the table, then add your dice on a hit."
   if actorHasUnusedBonusAction(actor):
       lines += "Bonus action still free."
 
@@ -237,12 +244,23 @@ buildCoachLines(actor, attack, target, sources, ruling):
 ```
 
 > Opportunity hints (Sneak Attack, bonus actions, shove/grapple options) are the
-> teaching heart. In v1 they key off a small **known-abilities table** attached to
+> teaching heart. They key off a small **known-abilities table** attached to
 > PCs at roster time; deep class automation is deferred.
+>
+> **Trust rule (from design review):** the coach layer is read as rules guidance,
+> especially by new/young players. NEVER state a conditional ability as
+> definitively available. When gimble can only verify part of a requirement (it
+> knows advantage but not ally-adjacency, which is untracked geometry), phrase as
+> "may apply — confirm X at the table," not "is available." An overconfident wrong
+> hint is worse than no hint.
 
 ---
 
-## 6. Saves & checks (v1, lighter)
+## 6. Saves & checks (POST-MVP — generic manual prompt)
+
+> Not in the MVP vertical slice (attacks only). Arrives post-playtest as a generic
+> save/check prompt where the DM enters the DC — not a spell-database integration.
+> Sketch retained below for continuity.
 
 ```
 adjudicateSave(target, ability, dc, effect):
@@ -268,7 +286,7 @@ adjudicateCheck(actor, ability, dc, skill?):
 - Geometry: Restrained isn't range-forked, so no prompt needed for adv itself.
 - Ruling: **`1d20 + 7` (advantage), beat AC 13. On hit: 1d6 + 4 piercing.**
 - Coach: "You have advantage (target is Restrained) — roll two d20s, keep the
-  higher." + "Sneak Attack is available — add your dice on a hit."
+  higher." + "Sneak Attack may apply (you have advantage) — add your dice on a hit."
 
 ### B. Same, but Sela is also Poisoned
 - Sources: `[{adv, Restrained}, {dis, "you are Poisoned"}]` → net = **normal**.
@@ -304,6 +322,12 @@ adjudicateCheck(actor, ability, dc, skill?):
   attacks cover the to-hit/base-damage math; riders stay human-adjudicated.
 - **~10% of creatures** (trivial fauna, a few casters) have no structured attack
   → full prose fallback (§2g).
+- **Multiattack contract (per review):** a monster's "Multiattack" is prose, not a
+  single structured attack. The UI must present it as an **actionable sequence** of
+  its named sub-attacks (each adjudicated individually), never as one
+  tap-to-resolve attack that would silently under-count the monster's output. Where
+  the sub-attacks are structured, chain them; where only prose, show the prose as a
+  checklist. This is a UI-contract note for Phase 2.
 - **Spells** as attacks/saves: DCs entered by the DM in v1; no spell database
   wiring yet.
 - **Cover, flanking-variant, hidden/unseen** adv sources: hooks exist in the
