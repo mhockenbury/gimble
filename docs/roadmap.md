@@ -97,7 +97,8 @@ So future work doesn't require reshaping the core:
 Rough order, each gated on playtest value:
 
 1. **saves → conditions** (DONE / in progress): a failed save can apply a condition.
-2. **Session continuation**: persist active combat (survive browser restart).
+2. **Session continuation** (DONE): active combat persisted to a singleton Dexie
+   store; App offers "Resume fight" after a restart. Undo history survives too.
 3. **In-app PDF import UI**: self-serve PC import/update, replacing code edits.
 4. **Spell data (Open5e) + "cast a spell" flow**: real spell attacks/saves/damage,
    starting with the party's known cantrips/spells.

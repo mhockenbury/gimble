@@ -29,7 +29,8 @@ next.
 - ✅ PCs with real attacks: imported from Roll20 character-sheet PDFs (transcribed),
   persisted in IndexedDB, and loaded into prep as reusable "Saved characters"
 - ⬜ In-app PC import UI (currently PDFs are transcribed into `importedPCs.ts`)
-- ⬜ Persist active combat for session continuation (party store done)
+- ✅ Session continuation: a fight in progress survives a browser restart —
+  resume it (with HP, conditions, turn, and undo history intact) from the prep screen
 - ⬜ Installable PWA for offline use at the table
 
 See `docs/decisions.md` for the running log of design decisions, and
