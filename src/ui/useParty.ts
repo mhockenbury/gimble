@@ -26,9 +26,12 @@ export function useParty(): UseParty {
     let cancelled = false
     ;(async () => {
       let loaded = await listPCs()
-      // Seed the imported PCs once, if the roster is empty.
-      if (loaded.length === 0 && IMPORTED_PCS.length > 0) {
-        await savePCs(IMPORTED_PCS, { source: 'roll20-pdf' })
+      // Seed any imported PCs not already stored (by id), so adding a PC over time
+      // reaches existing users too — without clobbering ones already present.
+      const have = new Set(loaded.map((p) => p.id))
+      const missing = IMPORTED_PCS.filter((p) => !have.has(p.id))
+      if (missing.length > 0) {
+        await savePCs(missing, { source: 'roll20-pdf' })
         loaded = await listPCs()
       }
       if (!cancelled) {

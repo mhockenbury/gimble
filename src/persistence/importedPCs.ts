@@ -83,5 +83,67 @@ export const ERVID_HAINE: PartyMember = {
   ],
 }
 
+/** Val — Dragonborn Druid 1. Verified from PDF page 1. A caster: attacks are cantrips
+ *  (Fire Bolt from Magic Initiate/Wizard uses INT +3; WIS cantrips use +4). */
+export const VAL: PartyMember = {
+  id: 'roll20-val',
+  name: 'Val',
+  ac: 9,
+  saves: saves({ str: 2, dex: -1, con: 2, int: 3, wis: 4, cha: 0 }),
+  passivePerception: 14,
+  initiativeBonus: -1, // DEX -1
+  coaching: true,
+  attacks: [
+    {
+      name: 'Fire Bolt',
+      toHit: 3, // Magic Initiate (Wizard): INT +1 + prof +2
+      dice: '1d10',
+      damageBonus: 0,
+      damageType: 'fire',
+      reach: null,
+      range: 120,
+      canMelee: false,
+      canRanged: true,
+      desc: 'Cantrip, ranged spell attack (120 ft).',
+    },
+    {
+      name: 'Poison Spray',
+      toHit: 4, // WIS +2 + prof +2
+      dice: '1d12',
+      damageBonus: 0,
+      damageType: 'poison',
+      reach: null,
+      range: 30,
+      canMelee: false,
+      canRanged: true,
+      desc: 'Cantrip, ranged spell attack (30 ft).',
+    },
+    {
+      name: 'Produce Flame',
+      toHit: 4, // WIS +2 + prof +2
+      dice: '1d8',
+      damageBonus: 0,
+      damageType: 'fire',
+      reach: null,
+      range: 30,
+      canMelee: false,
+      canRanged: true,
+      desc: 'Cantrip, ranged spell attack (30 ft).',
+    },
+    {
+      name: 'Shillelagh',
+      toHit: 4, // WIS +2 + prof +2 (cantrip makes the club a WIS melee attack)
+      dice: '1d8',
+      damageBonus: 2, // WIS mod
+      damageType: 'bludgeoning',
+      reach: 5,
+      range: null,
+      canMelee: true,
+      canRanged: false,
+      desc: 'Cantrip: club/quarterstaff melee attack using WIS; 1d8 + WIS.',
+    },
+  ],
+}
+
 /** All transcribed PCs, ready to seed into the persistent store. */
-export const IMPORTED_PCS: PartyMember[] = [ERVID_HAINE]
+export const IMPORTED_PCS: PartyMember[] = [ERVID_HAINE, VAL]
