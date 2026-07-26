@@ -19,8 +19,10 @@ next.
   resistance flagging, auto-crit, geometry prompts, prose fallback, coach lines
 - ✅ Combat state model: snapshots + an undoable event log, post-roll resolution,
   event validation
-- ⬜ MVP live-play loop UI (initiative → attack → ruling → record HP → undo)
-- ⬜ Minimal prep (encounter + party entry) and Dexie/IndexedDB persistence
+- ✅ Live-play loop UI: initiative → select target + attack → ruling → record
+  hit/damage → undo → next turn (runs on a hardcoded demo encounter)
+- ⬜ Minimal prep (encounter + party entry) to replace the demo encounter
+- ⬜ Dexie/IndexedDB persistence + session continuation
 - ⬜ Installable PWA for offline use at the table
 
 See `docs/decisions.md` for the running log of design decisions.
@@ -31,13 +33,16 @@ See `docs/decisions.md` for the running log of design decisions.
 src/
 ├── domain/        types, condition + creature loaders, combat state model
 ├── engine/        the adjudicator + combat reducer (pure TS over the data)
-└── data/          bundled SRD JSON (creatures + conditions)
+├── ui/            useCombat hook + React components (the live-play loop)
+├── data/          bundled SRD JSON (creatures + conditions)
+└── App.tsx        orchestrates the loop
 docs/              design.md, adjudicator.md, conditions.md, decisions.md
 ```
 
 The engine and reducer are **pure functions** — no UI, no I/O. Live combat state
 is derived from immutable snapshots plus an event log, so undo is just replaying
-the log, and current HP/conditions can never drift.
+the log, and current HP/conditions can never drift. The UI's only stateful seam is
+the `useCombat` hook; everything else reads derived state and calls the engine.
 
 ## Development
 

@@ -3,6 +3,23 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-25 — Live-play loop UI (MVP vertical slice)
+
+First UI, built over the tested engine:
+- **useCombat** is the single stateful seam — owns `ActiveCombat`, derives live
+  state each render, exposes intent-named actions that append validated events.
+  Everything else is presentational (reads derived state, calls the engine).
+- **snapshotCombatant** promoted from the liveLoop test to shared domain code —
+  the combat-start flow that freezes adjudication stats + current HP.
+- **Components**: InitiativeRail, ActionPicker, RulingCard. The record flow lives
+  in RulingCard (d20 → classify → enter damage → apply). Assumed geometry is
+  styled distinctly (dashed amber) per the review's "must be unmistakable" rule.
+- **demoEncounter** is a hardcoded starter fight — scaffolding until prep exists.
+- **Testing**: added RTL + jsdom (UI files opt in via docblock; engine/domain stay
+  node). Explicit `cleanup()` in setup (no Vitest globals). App.test.tsx drives the
+  whole loop through the DOM.
+- Design tokens + component CSS ported from the approved wireframe.
+
 ## 2026-07-25 — Second code review (pre-UI correctness pass)
 
 All ten items addressed before building the live UI:
