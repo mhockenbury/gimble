@@ -28,6 +28,11 @@ export interface AttackOptions {
   enemyWithin5ft?: boolean
   /** target's cover: half = +2 AC, three-quarters = +5 AC, total = can't be targeted. */
   cover?: Cover
+  /** DM override: inject a manual advantage/disadvantage source ("DM ruling"), for
+   *  situational calls the engine can't know (high ground, Help action, distracted).
+   *  Nets with all other sources by the normal cancel rule. */
+  forceAdvantage?: boolean
+  forceDisadvantage?: boolean
 }
 
 const COVER_AC_BONUS: Record<Cover, number> = { none: 0, half: 2, 'three-quarters': 5, total: 0 }
@@ -106,6 +111,11 @@ export function adjudicateAttack(
       sources.push({ dir: 'dis', reason: 'an enemy is within 5 ft of you (ranged in melee)' })
     }
   }
+
+  // 2b-iii. DM manual override (situational adv/dis the engine can't infer). Nets with
+  // everything else by the normal cancel rule — a forced adv + an existing dis cancel.
+  if (opts.forceAdvantage) sources.push({ dir: 'adv', reason: 'DM ruling' })
+  if (opts.forceDisadvantage) sources.push({ dir: 'dis', reason: 'DM ruling' })
 
   // 2d. Net the sources (the cancel rule).
   ruling.advState = netAdvantage(sources)

@@ -251,3 +251,24 @@ describe('adjudicateAttack — Sneak Attack coach hint', () => {
     expect(r.coach.join(' ')).not.toMatch(/sneak attack/i)
   })
 })
+
+describe('adjudicateAttack — DM manual adv/dis override', () => {
+  it('forceAdvantage injects a "DM ruling" adv source → advantage', () => {
+    const r = adjudicateAttack(mk({ coaching: true }), mkAttack(), mk(), { forceAdvantage: true })
+    expect(r.advState).toBe('advantage')
+    expect(r.advSources.some((s) => s.dir === 'adv' && /DM ruling/.test(s.reason))).toBe(true)
+  })
+
+  it('forceDisadvantage → disadvantage', () => {
+    const r = adjudicateAttack(mk(), mkAttack(), mk(), { forceDisadvantage: true })
+    expect(r.advState).toBe('disadvantage')
+  })
+
+  it('a forced advantage cancels an existing disadvantage (net normal)', () => {
+    // target Prone at range gives the attacker disadvantage; a DM adv cancels it.
+    const proneTarget = mk({ conditions: ['prone'] })
+    const ranged = mkAttack({ canMelee: false, canRanged: true })
+    const r = adjudicateAttack(mk(), ranged, proneTarget, { forceAdvantage: true })
+    expect(r.advState).toBe('normal')
+  })
+})

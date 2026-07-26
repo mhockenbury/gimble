@@ -76,6 +76,9 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   const [cover, setCover] = useState<Cover>('none')
   /** explicit mode override for versatile/thrown weapons; null = use the default. */
   const [modeOverride, setModeOverride] = useState<AttackMode | null>(null)
+  /** DM manual advantage/disadvantage override for this attack (situational rulings). */
+  const [forceAdv, setForceAdv] = useState(false)
+  const [forceDis, setForceDis] = useState(false)
   const [saveOpen, setSaveOpen] = useState(false)
   /** pre-filled values when a save-spell opens the save panel. */
   const [savePrefill, setSavePrefill] = useState<SavePrefill | null>(null)
@@ -108,8 +111,15 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
       target.conditions.map((c) => c.key),
       target.hpCurrent,
     )
-    return adjudicateAttack(actorC, selectedAttack, targetC, { attackMode, within5ft, enemyWithin5ft, cover })
-  }, [activeSnap, active, targetSnap, target, selectedAttack, attackMode, within5ft, enemyWithin5ft, cover])
+    return adjudicateAttack(actorC, selectedAttack, targetC, {
+      attackMode,
+      within5ft,
+      enemyWithin5ft,
+      cover,
+      forceAdvantage: forceAdv,
+      forceDisadvantage: forceDis,
+    })
+  }, [activeSnap, active, targetSnap, target, selectedAttack, attackMode, within5ft, enemyWithin5ft, cover, forceAdv, forceDis])
 
   const resetInteraction = () => {
     setSelectedAttackName(null)
@@ -118,6 +128,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
     setEnemyWithin5ft(undefined)
     setCover('none')
     setModeOverride(null)
+    setForceAdv(false)
+    setForceDis(false)
   }
 
   const onAdvanceTurn = () => {
@@ -291,6 +303,16 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
               cover={cover}
               onSetCover={setCover}
               onSetWithin5ft={setWithin5ft}
+              forceAdv={forceAdv}
+              forceDis={forceDis}
+              onToggleForceAdv={() => {
+                setForceAdv((v) => !v)
+                setForceDis(false)
+              }}
+              onToggleForceDis={() => {
+                setForceDis((v) => !v)
+                setForceAdv(false)
+              }}
               onRecordDamage={(amount, opts) => {
                 actions.applyDamage(target.instanceId, amount, opts)
                 maybePromptConcentration(target, amount)

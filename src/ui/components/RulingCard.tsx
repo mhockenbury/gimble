@@ -31,6 +31,11 @@ interface Props {
   cover?: Cover
   onSetCover?: (c: Cover) => void
   onSetWithin5ft: (v: boolean) => void
+  /** DM manual advantage/disadvantage override (situational rulings). */
+  forceAdv?: boolean
+  forceDis?: boolean
+  onToggleForceAdv?: () => void
+  onToggleForceDis?: () => void
   /** called with the final rolled damage the DM enters. `keepSelection` keeps the
    *  same target + attack ready for the next swing (multiattack / Extra Attack). */
   onRecordDamage: (amount: number, opts: { crit: boolean; damageType?: string; keepSelection?: boolean }) => void
@@ -52,6 +57,10 @@ export function RulingCard({
   cover,
   onSetCover,
   onSetWithin5ft,
+  forceAdv,
+  forceDis,
+  onToggleForceAdv,
+  onToggleForceDis,
   onRecordDamage,
 }: Props) {
   const [rollTotal, setRollTotal] = useState('')
@@ -214,6 +223,30 @@ export function RulingCard({
                   {o.label}
                 </button>
               ))}
+            </span>
+          </div>
+        )}
+
+        {(onToggleForceAdv || onToggleForceDis) && (
+          <div className="cover-row dm-adv-row">
+            <span className="cover-label">DM call</span>
+            <span className="cover-btns">
+              <button
+                type="button"
+                className={'cover-b adv' + (forceAdv ? ' on' : '')}
+                onClick={onToggleForceAdv}
+                aria-pressed={forceAdv}
+              >
+                ▲ Advantage
+              </button>
+              <button
+                type="button"
+                className={'cover-b dis' + (forceDis ? ' on' : '')}
+                onClick={onToggleForceDis}
+                aria-pressed={forceDis}
+              >
+                ▼ Disadvantage
+              </button>
             </span>
           </div>
         )}

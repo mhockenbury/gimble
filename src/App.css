@@ -1424,6 +1424,17 @@
   color: var(--amber);
   background: rgba(240, 180, 41, 0.08);
 }
+/* DM adv/dis override chips: colour by direction when active. */
+.cover-b.adv.on {
+  border-color: var(--hit, #6fcf7f);
+  color: var(--hit, #6fcf7f);
+  background: rgba(111, 207, 127, 0.1);
+}
+.cover-b.dis.on {
+  border-color: var(--danger, #e5484d);
+  color: var(--danger, #e5484d);
+  background: rgba(229, 72, 77, 0.1);
+}
 
 /* ---- feature-action "Use" button ---- */
 .feat-use {
