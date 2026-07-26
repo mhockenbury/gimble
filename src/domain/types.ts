@@ -46,6 +46,8 @@ export interface Combatant {
   hpMax: number
   saves: Record<Ability, number>
   passivePerception: number
+  /** DEX-based initiative modifier; added to the d20 at combat start. */
+  initiativeBonus: number
   /** keys into conditions_2024.json (or free-form tags). */
   conditions: string[]
   /** lowercased damage-type names. */

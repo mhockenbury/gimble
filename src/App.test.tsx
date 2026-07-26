@@ -30,11 +30,12 @@ describe('App — prep → live shell', () => {
     await user.click(screen.getByRole('button', { name: /Set initiative/ }))
     expect(screen.getByText('Set initiative')).toBeInTheDocument()
 
-    // enter the PC's initiative + HP (enemy uses SRD HP)
-    await user.type(screen.getByLabelText(/Character 1 initiative/), '18')
+    // PC: enter the physical d20 roll + HP. Enemy initiative is auto-rolled.
+    await user.type(screen.getByLabelText(/Character 1 d20 roll/), '15')
     await user.type(screen.getByLabelText(/Character 1 current HP/), '20')
     await user.type(screen.getByLabelText(/Character 1 max HP/), '30')
-    await user.type(screen.getByLabelText(/Goblin Boss initiative/), '12')
+    // enemy already has a rolled initiative value present
+    expect((screen.getByLabelText(/Goblin Boss initiative/) as HTMLInputElement).value).not.toBe('')
 
     // start → we land in the live loop
     await user.click(screen.getByRole('button', { name: /Start combat/ }))
@@ -61,5 +62,26 @@ describe('App — prep → live shell', () => {
     // both goblins appear, numbered
     expect(screen.getByText('Goblin Boss 1', { exact: false })).toBeInTheDocument()
     expect(screen.getByLabelText(/Goblin Boss 2 initiative/)).toBeInTheDocument()
+  })
+
+  it('auto-rolls enemy initiative and adds the PC bonus to their d20', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText('Add a creature by name'), 'Goblin Boss')
+    const suggestions = screen.getByRole('list', { name: /Creature suggestions/i })
+    await user.click(within(suggestions).getByRole('button', { name: 'Goblin Boss' }))
+    await user.click(screen.getByRole('button', { name: /Add character/ }))
+    // give the PC an initiative bonus of 3
+    await user.clear(screen.getByLabelText(/Character 1 initiative bonus/))
+    await user.type(screen.getByLabelText(/Character 1 initiative bonus/), '3')
+    await user.click(screen.getByRole('button', { name: /Set initiative/ }))
+
+    // enemy initiative is pre-filled (auto-rolled)
+    expect((screen.getByLabelText(/Goblin Boss initiative/) as HTMLInputElement).value).not.toBe('')
+
+    // PC rolls a 10 → total shows 10 + 3 = 13
+    await user.type(screen.getByLabelText(/Character 1 d20 roll/), '10')
+    expect(screen.getByText(/\+ 3 =/)).toHaveTextContent('13')
   })
 })

@@ -13,6 +13,7 @@ export function InitiativeRail({ combatants, activeInstanceId, selectedTargetId,
     <section className="rail">
       <div className="col-label" id="init-label">
         Initiative
+        {!selectedTargetId && <span className="rail-cue">tap a target →</span>}
       </div>
       <ul className="init-list" aria-labelledby="init-label">
         {combatants.map((c) => {

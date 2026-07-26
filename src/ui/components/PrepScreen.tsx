@@ -11,6 +11,7 @@ import {
   type PartyMember,
 } from '../../domain/prep'
 import { creatureExists } from '../../domain/creatures'
+import { rollInitiative, resolveInitiativeOrder } from '../../domain/initiative'
 import { CreatureInput } from './CreatureInput'
 
 const noSaves = (): Record<Ability, number> => ({ str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 })
@@ -58,6 +59,7 @@ export function PrepScreen({ onStart }: Props) {
         ac: 15,
         saves: noSaves(),
         passivePerception: 12,
+        initiativeBonus: 0,
         attacks: [],
         coaching: true,
       },
@@ -129,6 +131,16 @@ export function PrepScreen({ onStart }: Props) {
                       aria-label={`${p.name} AC`}
                     />
                   </label>
+                  <label className="pc-field">
+                    Init +
+                    <input
+                      className="num"
+                      inputMode="numeric"
+                      value={p.initiativeBonus}
+                      onChange={(e) => updatePC(p.id, { initiativeBonus: Number(e.target.value) || 0 })}
+                      aria-label={`${p.name} initiative bonus`}
+                    />
+                  </label>
                   <label className="pc-toggle">
                     <input
                       type="checkbox"
@@ -156,7 +168,11 @@ export function PrepScreen({ onStart }: Props) {
   return <InitiativeStep spec={spec} combatants={combatants} onBack={() => setPhase('build')} onStart={onStart} />
 }
 
-/** Second prep phase: enter initiative (+ PC current/max HP) then start combat. */
+/**
+ * Second prep phase. Enemy initiative is auto-rolled (d20 + SRD bonus) on entry —
+ * the sanctioned dice exception (see decisions.md). PCs enter the raw d20 they
+ * physically rolled; gimble adds each PC's initiative bonus. PC HP is entered too.
+ */
 function InitiativeStep({
   spec,
   combatants,
@@ -168,16 +184,32 @@ function InitiativeStep({
   onBack: () => void
   onStart: (combat: ActiveCombat) => void
 }) {
-  const [init, setInit] = useState<Record<string, string>>({})
+  // Enemy initiative: auto-rolled once on mount, editable thereafter (string = final total).
+  const [enemyInit, setEnemyInit] = useState<Record<string, string>>(() => {
+    const rolled: Record<string, string> = {}
+    for (const c of combatants) {
+      if (!c.isPC) rolled[c.id] = String(rollInitiative(c.initiativeBonus))
+    }
+    return rolled
+  })
+  // PC entry: the raw d20 the player called out (gimble adds their bonus).
+  const [pcRoll, setPcRoll] = useState<Record<string, string>>({})
   const [hpCur, setHpCur] = useState<Record<string, string>>({})
   const [hpMax, setHpMax] = useState<Record<string, string>>({})
 
+  const rerollEnemies = () =>
+    setEnemyInit(() => {
+      const rolled: Record<string, string> = {}
+      for (const c of combatants) if (!c.isPC) rolled[c.id] = String(rollInitiative(c.initiativeBonus))
+      return rolled
+    })
+
+  const finalInitiative = (c: (typeof combatants)[number]): number =>
+    c.isPC ? (Number(pcRoll[c.id]) || 0) + c.initiativeBonus : Number(enemyInit[c.id]) || 0
+
   const start = () => {
-    const initiative: InitiativeEntry[] = combatants.map((c, i) => ({
-      instanceId: c.id,
-      initiative: Number(init[c.id]) || 0,
-      turnOrder: i, // stable entry order as the tiebreak
-    }))
+    const raw = combatants.map((c) => ({ instanceId: c.id, initiative: finalInitiative(c) }))
+    const initiative: InitiativeEntry[] = resolveInitiativeOrder(raw)
     const hp: Record<string, { current: number; max: number }> = {}
     for (const c of combatants) {
       if (c.isPC) {
@@ -189,7 +221,8 @@ function InitiativeStep({
     onStart(buildCombat(spec, combatants, initiative, hp))
   }
 
-  const pcsReady = combatants.filter((c) => c.isPC).every((c) => (Number(hpMax[c.id]) || 0) > 0)
+  const pcs = combatants.filter((c) => c.isPC)
+  const pcsReady = pcs.every((c) => (Number(hpMax[c.id]) || 0) > 0 && pcRoll[c.id] !== undefined && pcRoll[c.id] !== '')
 
   return (
     <div className="prep">
@@ -203,50 +236,89 @@ function InitiativeStep({
         </button>
       </header>
 
-      <ul className="init-entry-list">
-        {combatants.map((c) => (
-          <li key={c.id} className="init-entry">
-            <span className="ie-name">
-              {c.name} <span className="ie-kind">{c.isPC ? 'PC' : 'Enemy'}</span>
-            </span>
-            <label className="ie-field">
-              Init
-              <input
-                className="num"
-                inputMode="numeric"
-                value={init[c.id] ?? ''}
-                onChange={(e) => setInit((p) => ({ ...p, [c.id]: e.target.value }))}
-                aria-label={`${c.name} initiative`}
-              />
-            </label>
-            {c.isPC ? (
-              <span className="ie-hp">
+      <p className="init-hint">
+        Players roll their own d20 and call it out — enter the raw number, gimble adds their bonus. Enemy initiative is
+        rolled for you.
+      </p>
+
+      {pcs.length > 0 && (
+        <>
+          <div className="col-label">Players — enter each d20 roll</div>
+          <ul className="init-entry-list">
+            {pcs.map((c) => (
+              <li key={c.id} className="init-entry">
+                <span className="ie-name">
+                  {c.name} <span className="ie-kind">PC</span>
+                </span>
                 <label className="ie-field">
-                  HP
+                  d20
                   <input
                     className="num"
                     inputMode="numeric"
-                    value={hpCur[c.id] ?? ''}
-                    placeholder="cur"
-                    onChange={(e) => setHpCur((p) => ({ ...p, [c.id]: e.target.value }))}
-                    aria-label={`${c.name} current HP`}
+                    value={pcRoll[c.id] ?? ''}
+                    placeholder="roll"
+                    onChange={(e) => setPcRoll((p) => ({ ...p, [c.id]: e.target.value }))}
+                    aria-label={`${c.name} d20 roll`}
                   />
                 </label>
-                <span className="ie-slash">/</span>
+                <span className="ie-total num">
+                  + {c.initiativeBonus} = <b>{finalInitiative(c)}</b>
+                </span>
+                <span className="ie-hp">
+                  <label className="ie-field">
+                    HP
+                    <input
+                      className="num"
+                      inputMode="numeric"
+                      value={hpCur[c.id] ?? ''}
+                      placeholder="cur"
+                      onChange={(e) => setHpCur((p) => ({ ...p, [c.id]: e.target.value }))}
+                      aria-label={`${c.name} current HP`}
+                    />
+                  </label>
+                  <span className="ie-slash">/</span>
+                  <input
+                    className="num"
+                    inputMode="numeric"
+                    value={hpMax[c.id] ?? ''}
+                    placeholder="max"
+                    onChange={(e) => setHpMax((p) => ({ ...p, [c.id]: e.target.value }))}
+                    aria-label={`${c.name} max HP`}
+                  />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <div className="col-label init-enemy-label">
+        Enemies — rolled by gimble
+        <button type="button" className="reroll" onClick={rerollEnemies}>
+          ⟳ Reroll
+        </button>
+      </div>
+      <ul className="init-entry-list">
+        {combatants
+          .filter((c) => !c.isPC)
+          .map((c) => (
+            <li key={c.id} className="init-entry">
+              <span className="ie-name">
+                {c.name} <span className="ie-kind">Enemy</span>
+              </span>
+              <label className="ie-field">
+                Init
                 <input
                   className="num"
                   inputMode="numeric"
-                  value={hpMax[c.id] ?? ''}
-                  placeholder="max"
-                  onChange={(e) => setHpMax((p) => ({ ...p, [c.id]: e.target.value }))}
-                  aria-label={`${c.name} max HP`}
+                  value={enemyInit[c.id] ?? ''}
+                  onChange={(e) => setEnemyInit((p) => ({ ...p, [c.id]: e.target.value }))}
+                  aria-label={`${c.name} initiative`}
                 />
-              </span>
-            ) : (
+              </label>
               <span className="ie-hp srd">HP {c.hpMax} (SRD)</span>
-            )}
-          </li>
-        ))}
+            </li>
+          ))}
       </ul>
     </div>
   )

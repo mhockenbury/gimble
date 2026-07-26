@@ -3,6 +3,26 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Initiative flow + targeting cues (from playtest notes)
+
+Three gaps found running a prep-built fight:
+- **Enemy initiative is auto-rolled.** gimble rolls d20 + the creature's SRD
+  initiative bonus, per individual, editable. Rationale: this is the ONE sanctioned
+  exception to "no dice rolling" — initiative is seating order, not a gameplay
+  adjudication roll (attack/save/damage), and hand-rolling a dozen monsters is pure
+  friction with zero tabletop value. The principle holds everywhere else.
+- **PC initiative = raw d20 + gimble adds the bonus.** Players roll physical dice
+  and call out the raw d20; you type that; gimble adds the PC's initiativeBonus.
+  PartyMember gains `initiativeBonus`. (Real source later: Roll20 sheet scrape —
+  see backlog — which ingests AC/saves/attacks/init bonus, replacing manual entry.)
+- **Targeting needs a visible cue.** Monster→PC targeting already works
+  mechanically; it just wasn't discoverable. Add an explicit "choose a target"
+  prompt on any active turn before a target is picked.
+
+Backlog: **Roll20 character import** — scrape full PC sheets (AC, saves, passive
+Prc, attacks, init bonus) from roll20.net accounts. Supersedes manual PC entry and
+the earlier-considered D&D Beyond import.
+
 ## 2026-07-26 — Minimal prep
 
 Build-your-own encounters, replacing the hardcoded demo:

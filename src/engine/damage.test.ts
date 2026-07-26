@@ -24,6 +24,7 @@ const target = (over: Partial<Combatant> = {}): Combatant => ({
   hpMax: 7,
   saves: { str: 0, dex: 2, con: 0, int: 0, wis: 0, cha: 0 },
   passivePerception: 9,
+  initiativeBonus: 0,
   conditions: [],
   damageResistances: [],
   damageImmunities: [],

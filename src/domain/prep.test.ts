@@ -10,6 +10,7 @@ const pc = (id: string, name: string): PartyMember => ({
   ac: 15,
   saves: noSaves,
   passivePerception: 12,
+  initiativeBonus: 2,
   attacks: [],
   coaching: true,
 })

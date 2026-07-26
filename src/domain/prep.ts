@@ -15,6 +15,8 @@ export interface PartyMember {
   ac: number
   saves: Record<Ability, number>
   passivePerception: number
+  /** DEX-based initiative modifier; gimble adds it to the player's called-out d20. */
+  initiativeBonus: number
   attacks: Combatant['attacks']
   coaching: boolean
 }
@@ -53,6 +55,7 @@ function partyToCombatant(pc: PartyMember): Combatant {
     hpMax: 0,
     saves: pc.saves,
     passivePerception: pc.passivePerception,
+    initiativeBonus: pc.initiativeBonus,
     conditions: [],
     damageResistances: [],
     damageImmunities: [],

@@ -25,6 +25,7 @@ interface RawCreature {
   ac: number | null
   hp: number | null
   passive_perception: number | null
+  initiative_bonus: number | null
   abilities: Record<string, number> | null
   saves: Record<string, number> | null
   skills: Record<string, number> | null
@@ -105,6 +106,7 @@ export function combatantFromSRD(
     hpMax: hp,
     saves: mapSaves(raw.saves),
     passivePerception: raw.passive_perception ?? 10,
+    initiativeBonus: raw.initiative_bonus ?? 0,
     conditions: overrides.conditions ?? [],
     damageResistances: splitTypes(raw.damage_resistances),
     damageImmunities: splitTypes(raw.damage_immunities),

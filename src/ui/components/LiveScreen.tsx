@@ -17,6 +17,7 @@ function toCombatant(snap: CombatantSnapshot, conditions: string[], hpCurrent: n
     hpMax: snap.hpMax,
     saves: snap.saves,
     passivePerception: snap.passivePerception,
+    initiativeBonus: 0, // not needed post-combat-start; adjudication ignores it
     conditions,
     damageResistances: snap.damageResistances,
     damageImmunities: snap.damageImmunities,
@@ -138,7 +139,11 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
             />
           ) : (
             <aside className="ruling-card placeholder">
-              <p>Select a target and an attack to get a ruling.</p>
+              <p>
+                {!selectedTargetId
+                  ? `Whose turn is it? ${active?.name ?? 'This combatant'} is up — tap a target in the initiative list.`
+                  : 'Now choose an attack above to get a ruling.'}
+              </p>
             </aside>
           )}
         </div>

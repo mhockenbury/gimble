@@ -17,6 +17,7 @@ function sela(): Combatant {
     hpMax: 36,
     saves: { str: 0, dex: 5, con: 1, int: 2, wis: 1, cha: 2 },
     passivePerception: 14,
+    initiativeBonus: 5,
     conditions: [],
     damageResistances: [],
     damageImmunities: [],
