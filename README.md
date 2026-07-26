@@ -22,7 +22,8 @@ next.
 - ✅ Live-play loop UI: initiative → select target + attack → ruling → record
   hit/damage → undo → next turn
 - ✅ Saving throws: "Call save" → pick ability + DC + targets → each target's roll
-  (auto-fails + disadvantage from conditions factored); effect human-adjudicated
+  (auto-fails + disadvantage from conditions factored); a failed save can apply a
+  condition (e.g. Poisoned) into live combat
 - ✅ Minimal prep: build an encounter (add SRD creatures by name + count, roster
   PCs), set initiative (enemies auto-rolled, PCs enter their d20 + bonus), start
 - ✅ PCs with real attacks: imported from Roll20 character-sheet PDFs (transcribed),
@@ -31,7 +32,8 @@ next.
 - ⬜ Persist active combat for session continuation (party store done)
 - ⬜ Installable PWA for offline use at the table
 
-See `docs/decisions.md` for the running log of design decisions.
+See `docs/decisions.md` for the running log of design decisions, and
+`docs/roadmap.md` for the extensibility plan toward the full gameplay experience.
 
 ## Architecture
 
