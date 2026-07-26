@@ -23,7 +23,8 @@ const shortsword: Attack = {
   damageType: 'piercing',
   reach: 5,
   range: null,
-  isMelee: true,
+  canMelee: true,
+  canRanged: false,
   desc: 'Melee Attack Roll: +7. Hit: 1d6 + 4 piercing.',
 }
 

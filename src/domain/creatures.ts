@@ -69,7 +69,8 @@ function splitTypes(s: string | null): string[] {
 }
 
 function mapAttack(a: RawAttack): Attack {
-  const isMelee = a.reach !== null && a.range === null
+  // Capabilities, not a single mode: versatile weapons (Javelin, Spear, Dagger)
+  // have BOTH reach and range. The chosen mode is decided per interaction.
   return {
     name: a.action,
     toHit: a.to_hit,
@@ -78,7 +79,8 @@ function mapAttack(a: RawAttack): Attack {
     damageType: a.dmg_type,
     reach: a.reach,
     range: a.range,
-    isMelee,
+    canMelee: a.reach !== null,
+    canRanged: a.range !== null,
     desc: a.desc,
   }
 }

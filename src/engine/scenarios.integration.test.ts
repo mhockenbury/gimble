@@ -41,7 +41,8 @@ const shortsword: Attack = {
   damageType: 'piercing',
   reach: 5,
   range: null,
-  isMelee: true,
+  canMelee: true,
+  canRanged: false,
   desc: 'Melee Attack Roll: +7. Hit: 1d6 + 4 piercing.',
 }
 
@@ -53,7 +54,8 @@ const shortbow: Attack = {
   damageType: 'piercing',
   reach: null,
   range: 80,
-  isMelee: false,
+  canMelee: false,
+  canRanged: true,
   desc: 'Ranged Attack Roll: +7. Hit: 1d6 + 4 piercing.',
 }
 
@@ -86,7 +88,7 @@ describe('SCENARIO B: same, but Sela is Poisoned — advantage and disadvantage 
 describe('SCENARIO C: an archer shoots a Prone target from across the room', () => {
   it('ranged attack vs Prone => disadvantage (harder to hit at range)', () => {
     const target = combatantFromSRD('Bandit', { conditions: ['prone'] })!
-    const r = adjudicateAttack(sela(), shortbow, target, /* within5ft */ false)
+    const r = adjudicateAttack(sela(), shortbow, target, { attackMode: 'ranged', within5ft: false })
     expect(r.advState).toBe('disadvantage')
   })
 })
@@ -94,7 +96,7 @@ describe('SCENARIO C: an archer shoots a Prone target from across the room', () 
 describe('SCENARIO D: Sela finishes off an Unconscious enemy in melee', () => {
   it('advantage + auto-crit, and geometry prompt to confirm the 5 ft', () => {
     const target = combatantFromSRD('Bandit', { conditions: ['unconscious'] })!
-    const r = adjudicateAttack(sela(), shortsword, target, true)
+    const r = adjudicateAttack(sela(), shortsword, target, { attackMode: 'melee', within5ft: true })
     expect(r.advState).toBe('advantage')
     expect(r.onHit?.autoCritIfInRange).toBe(true)
     expect(r.needsGeometry).toBe(true)
@@ -104,7 +106,7 @@ describe('SCENARIO D: Sela finishes off an Unconscious enemy in melee', () => {
     // RAW: Unconscious grants Prone; at range Prone's disadvantage cancels
     // Unconscious's advantage → normal. Auto-crit is melee-only regardless.
     const target = combatantFromSRD('Bandit', { conditions: ['unconscious'] })!
-    const r = adjudicateAttack(sela(), shortbow, target, false)
+    const r = adjudicateAttack(sela(), shortbow, target, { attackMode: 'ranged', within5ft: false })
     expect(r.advState).toBe('normal')
     expect(r.onHit?.autoCritIfInRange).toBeFalsy()
   })

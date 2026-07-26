@@ -14,6 +14,10 @@ export interface AdvSource {
   reason: string
 }
 
+/** Which way an attack is being USED this interaction. Versatile weapons (Javelin,
+ *  Spear, Dagger) can do either; the mode is chosen per-attack, not baked in. */
+export type AttackMode = 'melee' | 'ranged'
+
 export interface Attack {
   name: string
   /** null => prose-only fallback (the ~10% of creatures without structured attacks). */
@@ -22,11 +26,14 @@ export interface Attack {
   dice: string | null
   damageBonus: number | null
   damageType: string | null
-  /** melee reach in ft (null for pure ranged). */
+  /** melee reach in ft (null if it can't be used in melee). */
   reach: number | null
-  /** ranged normal range in ft (null for pure melee). */
+  /** ranged normal range in ft (null if it can't be used at range). */
   range: number | null
-  isMelee: boolean
+  /** capability: can be used in melee (reach present). */
+  canMelee: boolean
+  /** capability: can be used at range (range present). */
+  canRanged: boolean
   /** raw rules text; conditional riders live here. */
   desc: string
 }
@@ -84,8 +91,14 @@ export interface Ruling {
   warnings: string[]
 }
 
-/** The three interaction kinds v1 supports (docs/adjudicator.md §1). */
-export type Interaction =
-  | { kind: 'attack'; actor: Combatant; attack: Attack; target: Combatant; within5ft?: boolean }
-  | { kind: 'save'; target: Combatant; ability: Ability; dc: number; effect: string }
-  | { kind: 'check'; actor: Combatant; ability: Ability; dc: number; skill?: string }
+/** MVP scope is attacks only; save/check interactions are post-MVP (a generic manual
+ *  DC prompt) and intentionally not modeled yet — see docs/adjudicator.md §6. */
+export interface AttackInteraction {
+  kind: 'attack'
+  actor: Combatant
+  attack: Attack
+  target: Combatant
+  /** how this attack is used this interaction (versatile weapons can be either). */
+  attackMode: AttackMode
+  within5ft?: boolean
+}

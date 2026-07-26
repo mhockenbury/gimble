@@ -10,7 +10,8 @@ const mkAttack = (over: Partial<Attack> = {}): Attack => ({
   damageType: 'piercing',
   reach: 5,
   range: null,
-  isMelee: true,
+  canMelee: true,
+  canRanged: false,
   desc: 'Melee Attack Roll: +7. Hit: 1d6 + 4 piercing.',
   ...over,
 })
@@ -69,7 +70,7 @@ describe('adjudicateAttack — geometry', () => {
   })
 
   it('honors an explicit "not adjacent" answer', () => {
-    const r = adjudicateAttack(mk(), mkAttack(), mk({ conditions: ['prone'] }), false)
+    const r = adjudicateAttack(mk(), mkAttack(), mk({ conditions: ['prone'] }), { within5ft: false })
     expect(r.advState).toBe('disadvantage')
     expect(r.assumedInRange).toBeFalsy()
   })
@@ -82,17 +83,40 @@ describe('adjudicateAttack — geometry', () => {
 
 describe('adjudicateAttack — auto-crit', () => {
   it('flags auto-crit vs an Unconscious target in melee', () => {
-    const r = adjudicateAttack(mk(), mkAttack(), mk({ conditions: ['unconscious'] }), true)
+    const r = adjudicateAttack(mk(), mkAttack(), mk({ conditions: ['unconscious'] }), { within5ft: true })
     expect(r.onHit?.autoCritIfInRange).toBe(true)
     expect(r.needsGeometry).toBe(true)
   })
 
   it('does NOT flag auto-crit for a RANGED attack vs Unconscious (melee-only rule)', () => {
-    const ranged = mkAttack({ name: 'Shortbow', reach: null, range: 80, isMelee: false })
-    const r = adjudicateAttack(mk(), ranged, mk({ conditions: ['unconscious'] }), false)
+    const ranged = mkAttack({ name: 'Shortbow', reach: null, range: 80, canMelee: false, canRanged: true })
+    const r = adjudicateAttack(mk(), ranged, mk({ conditions: ['unconscious'] }), {
+      attackMode: 'ranged',
+      within5ft: false,
+    })
     expect(r.onHit?.autoCritIfInRange).toBeFalsy()
     // RAW: at range, Unconscious's advantage and its granted Prone's disadvantage cancel.
     expect(r.advState).toBe('normal')
+  })
+
+  it('a VERSATILE weapon (reach + range) used in melee CAN auto-crit vs Unconscious', () => {
+    // Javelin-like: both reach and range. Bug the review caught — must not be
+    // misclassified as ranged-only.
+    const javelin = mkAttack({ name: 'Javelin', reach: 5, range: 30, canMelee: true, canRanged: true })
+    const r = adjudicateAttack(mk(), javelin, mk({ conditions: ['unconscious'] }), {
+      attackMode: 'melee',
+      within5ft: true,
+    })
+    expect(r.onHit?.autoCritIfInRange).toBe(true)
+  })
+
+  it('the SAME versatile weapon thrown (ranged mode) does NOT auto-crit', () => {
+    const javelin = mkAttack({ name: 'Javelin', reach: 5, range: 30, canMelee: true, canRanged: true })
+    const r = adjudicateAttack(mk(), javelin, mk({ conditions: ['unconscious'] }), {
+      attackMode: 'ranged',
+      within5ft: false,
+    })
+    expect(r.onHit?.autoCritIfInRange).toBeFalsy()
   })
 })
 

@@ -10,7 +10,8 @@ const attack = (over: Partial<Attack> = {}): Attack => ({
   damageType: 'piercing',
   reach: 5,
   range: null,
-  isMelee: true,
+  canMelee: true,
+  canRanged: false,
   desc: 'Melee Attack Roll: +5. Hit: 1d6 + 3 piercing.',
   ...over,
 })

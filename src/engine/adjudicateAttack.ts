@@ -1,4 +1,4 @@
-import type { AdvSource, AdvState, Attack, Combatant, Ruling } from '../domain/types'
+import type { AdvSource, AdvState, Attack, AttackMode, Combatant, Ruling } from '../domain/types'
 import { getCondition, expandConditions } from '../domain/conditions'
 import { netAdvantage } from './netAdvantage'
 import { actorAttackSources, targetAttackSources } from './sources'
@@ -8,19 +8,29 @@ import { composeDamage } from './damage'
  * The top-level attack adjudicator. Given actor + attack + target (+ optional
  * geometry answer), produce a Ruling: what to roll, what to beat, why, and the
  * on-hit follow-up. Mirrors docs/adjudicator.md §2.
- *
- * `within5ft`:
- *   - true / false  → explicit human answer.
- *   - undefined     → not yet answered; if a ruling needs geometry we DEFAULT to
- *                     in-range (true) and set assumedInRange so the UI shows the
- *                     "assuming within 5 ft" caveat + one-tap prompt.
+ * Options:
+ *   - `attackMode`: 'melee' | 'ranged' — how this attack is used. Versatile weapons
+ *     (Javelin, Spear, Dagger) can be either; the mode drives Prone/auto-crit rulings.
+ *     Defaults to 'melee' if the attack can melee, else 'ranged'.
+ *   - `within5ft`: true/false = explicit human answer; undefined = not yet answered.
+ *     If a ruling needs geometry we DEFAULT to in-range (true) and set assumedInRange
+ *     so the UI shows the "assuming within 5 ft" caveat + one-tap prompt.
  */
+export interface AttackOptions {
+  attackMode?: AttackMode
+  within5ft?: boolean
+}
+
 export function adjudicateAttack(
   actor: Combatant,
   attack: Attack,
   target: Combatant,
-  within5ft?: boolean,
+  opts: AttackOptions = {},
 ): Ruling {
+  const attackMode: AttackMode = opts.attackMode ?? (attack.canMelee ? 'melee' : 'ranged')
+  const isMeleeUse = attackMode === 'melee'
+  const within5ft = opts.within5ft
+
   const ruling: Ruling = {
     headline: '',
     advState: 'normal',
@@ -53,7 +63,7 @@ export function adjudicateAttack(
   // 2b. Gather adv/dis sources from both sides.
   const sources: AdvSource[] = [
     ...actorAttackSources(actor.conditions),
-    ...targetAttackSources(target.conditions, { isMelee: attack.isMelee, within5ft: inRange ?? true }),
+    ...targetAttackSources(target.conditions, { isMelee: isMeleeUse, within5ft: inRange ?? true }),
   ]
 
   // 2d. Net the sources (the cancel rule).
@@ -68,7 +78,7 @@ export function adjudicateAttack(
   // Auto-crit (Paralyzed/Unconscious) is a MELEE-only rule — a ranged hit on such
   // a target is a normal (advantaged) hit, not a crit.
   ruling.onHit = composeDamage(attack, target)
-  if (attack.isMelee && targetHasAutoCrit(target.conditions)) {
+  if (isMeleeUse && targetHasAutoCrit(target.conditions)) {
     ruling.onHit.autoCritIfInRange = true
     ruling.needsGeometry = true // the crit rider depends on the ≤5 ft answer
   }

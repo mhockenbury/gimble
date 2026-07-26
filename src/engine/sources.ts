@@ -2,6 +2,7 @@ import type { AdvSource, AdvState } from '../domain/types'
 import { getCondition, expandConditions } from '../domain/conditions'
 
 export interface AttackGeometry {
+  /** whether THIS use of the attack is melee (derived from the chosen attackMode). */
   isMelee: boolean
   /** whether the attacker is within 5 ft of the target. */
   within5ft: boolean
