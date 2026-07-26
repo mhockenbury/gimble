@@ -3,6 +3,20 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — PC import via Roll20 PDF + IndexedDB persistence
+
+- **Roll20 import source = the character-sheet PDF export, not HTML/console.** The
+  Roll20 characters page is an empty SPA shell (no data in page source), the newer
+  Jumpgate VTT doesn't expose `window.Campaign()`, and pasted page-source leaked live
+  OAuth tokens. The PDF export has all the data with a clean visual layout.
+- **PDFs are transcribed by reading the page images**, not by parsing the (scrambled)
+  text layer — a mis-read save would produce a wrong ruling, so accuracy wins over
+  automation for a handful of PCs. To-hit computed as proficiency + ability mod.
+- **Persistence started (Dexie/IndexedDB).** A `party` store + partyRepo; imported PCs
+  seed once and load into prep as reusable "Saved characters". Closes the
+  "PCs have no attacks" gap. Active-combat persistence (session continuation) is next.
+- Backlog: in-app PDF import UI (drop a file → parse → save), so it's not code-edits.
+
 ## 2026-07-26 — Initiative flow + targeting cues (from playtest notes)
 
 Three gaps found running a prep-built fight:

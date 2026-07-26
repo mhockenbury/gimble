@@ -23,9 +23,10 @@ next.
   hit/damage → undo → next turn
 - ✅ Minimal prep: build an encounter (add SRD creatures by name + count, roster
   PCs), set initiative (enemies auto-rolled, PCs enter their d20 + bonus), start
-- ⬜ PC attack-line entry (PCs currently have no structured attacks in prep)
-- ⬜ Roll20 character import (ingest full PC sheets — AC, saves, attacks, init)
-- ⬜ Dexie/IndexedDB persistence + session continuation
+- ✅ PCs with real attacks: imported from Roll20 character-sheet PDFs (transcribed),
+  persisted in IndexedDB, and loaded into prep as reusable "Saved characters"
+- ⬜ In-app PC import UI (currently PDFs are transcribed into `importedPCs.ts`)
+- ⬜ Persist active combat for session continuation (party store done)
 - ⬜ Installable PWA for offline use at the table
 
 See `docs/decisions.md` for the running log of design decisions.
