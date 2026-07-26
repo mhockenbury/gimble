@@ -269,6 +269,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
           }}
           onHeal={(target, amount) => actions.applyHeal(target, amount)}
           onTempHP={(target, amount) => actions.applyTempHP(target, amount)}
+          onDeathSave={(target, result) => actions.recordDeathSave(target, result)}
         />
 
         {active && activeSnap ? (

@@ -12,6 +12,8 @@ interface Props {
   onDamage: (target: string, amount: number) => void
   onHeal: (target: string, amount: number) => void
   onTempHP: (target: string, amount: number) => void
+  /** mark a downed PC's death-save success/failure. */
+  onDeathSave: (target: string, result: 'success' | 'fail') => void
 }
 
 /** A condition can be manually removed unless it's auto-derived (0-HP Unconscious/
@@ -32,6 +34,7 @@ export function InitiativeRail({
   onDamage,
   onHeal,
   onTempHP,
+  onDeathSave,
 }: Props) {
   /** which card's inline HP editor is open, and its current entry. */
   const [editing, setEditing] = useState<string | null>(null)
@@ -71,7 +74,8 @@ export function InitiativeRail({
                 (isActive ? ' active' : '') +
                 (isTarget ? ' target' : '') +
                 (c.isDead ? ' dead' : '') +
-                (c.isDown ? ' downed' : '')
+                (c.isDown ? ' downed' : '') +
+                (c.isStable ? ' stable' : '')
               }
             >
               <button type="button" className="combatant" onClick={() => onSelectTarget(c.instanceId)}
@@ -81,7 +85,7 @@ export function InitiativeRail({
                 <span className="who">
                   <span className="name">{c.name}</span>
                   <span className="kind">
-                    {c.isDead ? 'Dead' : c.isDown ? 'Down — death saves' : c.isPC ? 'PC' : 'Enemy'}
+                    {c.isDead ? 'DEAD' : c.isStable ? 'Stable' : c.isDown ? 'DOWN' : c.isPC ? 'PC' : 'Enemy'}
                   </span>
                 </span>
                 <span className={'hp' + (bloodied ? ' bloodied' : '') + (c.isAtZeroHP ? ' down' : '')}>
@@ -94,6 +98,45 @@ export function InitiativeRail({
                   </span>
                 </span>
               </button>
+              {c.isDown && (
+                <div className="death-saves">
+                  <div className="ds-head">
+                    <span className="ds-title">⚑ DOWN — DEATH SAVES</span>
+                  </div>
+                  <div className="ds-body">
+                    <span className="ds-pips success" aria-label={`${c.deathSaves.successes} of 3 successes`}>
+                      {[0, 1, 2].map((i) => (
+                        <span key={i} className={'pip' + (i < c.deathSaves.successes ? ' on' : '')}>
+                          {i < c.deathSaves.successes ? '✓' : '○'}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="ds-pips fail" aria-label={`${c.deathSaves.failures} of 3 failures`}>
+                      {[0, 1, 2].map((i) => (
+                        <span key={i} className={'pip' + (i < c.deathSaves.failures ? ' on' : '')}>
+                          {i < c.deathSaves.failures ? '✕' : '○'}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                  <div className="ds-actions">
+                    <button type="button" className="ds-b success" onClick={() => onDeathSave(c.instanceId, 'success')}>
+                      + Success
+                    </button>
+                    <button type="button" className="ds-b fail" onClick={() => onDeathSave(c.instanceId, 'fail')}>
+                      + Fail
+                    </button>
+                    <button type="button" className="ds-b heal" onClick={() => onHeal(c.instanceId, 1)}>
+                      Revive (1 HP)
+                    </button>
+                  </div>
+                </div>
+              )}
+              {c.isStable && (
+                <div className="death-saves stable-banner">
+                  <span className="ds-title">✓ STABLE — unconscious, no longer rolling</span>
+                </div>
+              )}
               <button
                 type="button"
                 className={'hp-edit-toggle' + (editing === c.instanceId ? ' on' : '')}

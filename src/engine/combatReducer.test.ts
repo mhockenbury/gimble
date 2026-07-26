@@ -352,3 +352,59 @@ describe('deriveState — condition duration expiry (turn-boundary)', () => {
     expect(conds(deriveState(c), 'barb')).not.toContain('Reckless Attack')
   })
 })
+
+describe('deriveState — death saves (downed PC)', () => {
+  // A PC at 0 HP is down and rolling death saves.
+  const downedPC = () => combat(
+    [snap({ instanceId: 'pc', name: 'Hero', isPC: true, hpInitial: 0 })],
+    [],
+  )
+  const pc = (c: ReturnType<typeof deriveState>) => c.combatants.find((x) => x.instanceId === 'pc')!
+
+  it('a PC at 0 HP is down with an empty death-save tally', () => {
+    const s = pc(deriveState(downedPC()))
+    expect(s.isDown).toBe(true)
+    expect(s.isDead).toBe(false)
+    expect(s.deathSaves).toEqual({ successes: 0, failures: 0 })
+  })
+
+  it('3 failures → dead', () => {
+    let c = downedPC()
+    for (let i = 0; i < 3; i++) c = { ...c, events: [...c.events, ev({ t: 'death-save', target: 'pc', result: 'fail' })] }
+    const s = pc(deriveState(c))
+    expect(s.deathSaves.failures).toBe(3)
+    expect(s.isDead).toBe(true)
+    expect(s.isDown).toBe(false)
+  })
+
+  it('3 successes → stable (still down-ish, no longer dying), not dead', () => {
+    let c = downedPC()
+    for (let i = 0; i < 3; i++) c = { ...c, events: [...c.events, ev({ t: 'death-save', target: 'pc', result: 'success' })] }
+    const s = pc(deriveState(c))
+    expect(s.deathSaves.successes).toBe(3)
+    expect(s.isStable).toBe(true)
+    expect(s.isDead).toBe(false)
+    expect(s.isDown).toBe(false)
+  })
+
+  it('healing above 0 clears the death-save tally and brings the PC back up', () => {
+    let c = downedPC()
+    c = { ...c, events: [
+      ev({ t: 'death-save', target: 'pc', result: 'fail' }),
+      ev({ t: 'death-save', target: 'pc', result: 'fail' }),
+      ev({ t: 'heal', target: 'pc', amount: 5 }),
+    ] }
+    const s = pc(deriveState(c))
+    expect(s.hpCurrent).toBe(5)
+    expect(s.isDown).toBe(false)
+    expect(s.deathSaves).toEqual({ successes: 0, failures: 0 })
+  })
+
+  it('death saves are derived, so undo removes the last mark', () => {
+    let c = downedPC()
+    c = { ...c, events: [ev({ t: 'death-save', target: 'pc', result: 'fail' }), ev({ t: 'death-save', target: 'pc', result: 'fail' })] }
+    expect(pc(deriveState(c)).deathSaves.failures).toBe(2)
+    c = undoLast(c)
+    expect(pc(deriveState(c)).deathSaves.failures).toBe(1)
+  })
+})

@@ -21,6 +21,8 @@ interface Acc {
   tempHP: number
   conditions: ConditionInstance[]
   isAtZeroHP: boolean
+  deathSuccesses: number
+  deathFailures: number
 }
 
 /** Derive the full live state from an ActiveCombat (snapshots + events). */
@@ -40,6 +42,8 @@ export function deriveState(combat: ActiveCombat): LiveState {
         tempHP: s.tempHPInitial,
         conditions: [...s.initialConditions],
         isAtZeroHP: s.hpInitial === 0,
+        deathSuccesses: 0,
+        deathFailures: 0,
       },
     ]),
   )
@@ -71,10 +75,17 @@ export function deriveState(combat: ActiveCombat): LiveState {
     const atZero = acc.hp === 0
     // 0-HP handling (derived, so healing reverses it and undo stays clean):
     //  - a non-PC dies at 0 (out of the fight);
-    //  - a PC drops Unconscious + Prone (death-save tracking deferred).
-    const isDead = atZero && !s.isPC
-    const isDown = atZero && s.isPC
-    const conditions = isDown ? withDownedConditions(acc.conditions) : acc.conditions
+    //  - a PC drops Unconscious + Prone and rolls death saves. 3 failures = dead;
+    //    3 successes = stable (still down, but no longer rolling).
+    const deathSaves = { successes: acc.deathSuccesses, failures: acc.deathFailures }
+    const stableOrDown = atZero && s.isPC
+    const isStable = stableOrDown && acc.deathSuccesses >= 3
+    const diedFromSaves = stableOrDown && acc.deathFailures >= 3
+    const isDead = (atZero && !s.isPC) || diedFromSaves
+    // "down" = actively dying and rolling saves; stable/dead are terminal states.
+    const isDown = stableOrDown && !diedFromSaves && !isStable
+    // A downed OR stable PC is Unconscious + Prone (a stable creature is still out).
+    const conditions = isDown || isStable ? withDownedConditions(acc.conditions) : acc.conditions
     return {
       instanceId: s.instanceId,
       name: s.name,
@@ -89,6 +100,8 @@ export function deriveState(combat: ActiveCombat): LiveState {
       isAtZeroHP: acc.isAtZeroHP,
       isDead,
       isDown,
+      deathSaves,
+      isStable,
     }
   })
 
@@ -140,7 +153,17 @@ function foldCombatantEvent(acc: Acc, event: CombatEvent): void {
     }
     case 'heal': {
       acc.hp = Math.min(acc.snapshot.hpMax, acc.hp + event.amount)
-      if (acc.hp > 0) acc.isAtZeroHP = false
+      if (acc.hp > 0) {
+        acc.isAtZeroHP = false
+        // Any healing above 0 brings a downed PC back up and clears the death-save tally.
+        acc.deathSuccesses = 0
+        acc.deathFailures = 0
+      }
+      break
+    }
+    case 'death-save': {
+      if (event.result === 'success') acc.deathSuccesses = Math.min(3, acc.deathSuccesses + 1)
+      else acc.deathFailures = Math.min(3, acc.deathFailures + 1)
       break
     }
     case 'temp-hp': {

@@ -56,6 +56,11 @@ export function validateEvent(combat: ActiveCombat, event: CombatEvent): Validat
       if (typeof event.key !== 'string' || event.key === '') return fail('condition key is missing')
       return OK
 
+    case 'death-save':
+      if (!knownTarget(event.target)) return fail(`unknown target: ${event.target}`)
+      if (event.result !== 'success' && event.result !== 'fail') return fail('death-save result must be success|fail')
+      return OK
+
     default:
       return fail('unhandled event type')
   }

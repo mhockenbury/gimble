@@ -27,6 +27,7 @@ export interface CombatActions {
   applyTempHP: (target: string, amount: number) => void
   addCondition: (target: string, condition: ConditionInstance) => void
   removeCondition: (target: string, key: string) => void
+  recordDeathSave: (target: string, result: 'success' | 'fail') => void
   advanceTurn: () => void
   undo: () => void
   /** whether there is anything to undo. */
@@ -63,6 +64,7 @@ export function useCombat(initial: ActiveCombat, opts: { persist?: boolean } = {
       applyTempHP: (target, amount) => dispatch({ t: 'temp-hp', target, amount }),
       addCondition: (target, condition) => dispatch({ t: 'condition-add', target, condition }),
       removeCondition: (target, key) => dispatch({ t: 'condition-remove', target, key }),
+      recordDeathSave: (target, result) => dispatch({ t: 'death-save', target, result }),
       advanceTurn: () => dispatch({ t: 'turn-advance' }),
       undo: () => setCombat((prev) => undoLast(prev)),
       canUndo: combat.events.length > 0,

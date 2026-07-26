@@ -47,6 +47,8 @@ function live(id: string, name: string, conditions: string[] = []): LiveCombatan
     isAtZeroHP: false,
     isDead: false,
     isDown: false,
+    deathSaves: { successes: 0, failures: 0 },
+    isStable: false,
   }
 }
 

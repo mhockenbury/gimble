@@ -72,6 +72,8 @@ export type CombatEvent =
   | { id: string; t: 'condition-add'; target: string; condition: ConditionInstance }
   | { id: string; t: 'condition-remove'; target: string; key: string }
   | { id: string; t: 'turn-advance' }
+  /** a downed PC's death save: one success or failure marked by the DM. */
+  | { id: string; t: 'death-save'; target: string; result: 'success' | 'fail' }
 
 export interface ActiveCombat {
   id: string
@@ -98,6 +100,10 @@ export interface LiveCombatant {
   isDead: boolean
   /** a PC at 0 HP: down and making death saves (auto Unconscious + Prone). */
   isDown: boolean
+  /** death-save tally for a downed PC (0–3 each). Stable at 3 successes, dead at 3 fails. */
+  deathSaves: { successes: number; failures: number }
+  /** true once a downed PC has 3 death-save successes (stable, no longer rolling). */
+  isStable: boolean
 }
 
 /** Derived whole-combat view. */

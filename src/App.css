@@ -181,10 +181,88 @@
   color: var(--ink-faint);
 }
 .combatant-card.downed {
-  border-color: var(--danger-deep);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger), 0 0 14px -4px var(--danger);
 }
 .combatant-card.downed .kind {
   color: var(--danger);
+  font-weight: 700;
+}
+.combatant-card.stable {
+  border-color: var(--hit, #6fcf7f);
+}
+.combatant-card.stable .kind {
+  color: var(--hit, #6fcf7f);
+}
+
+/* Death saves — deliberately loud so the table never misses a downed PC. */
+.death-saves {
+  margin: 4px 4px 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(229, 72, 77, 0.14);
+  border: 1px solid var(--danger, #e5484d);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.death-saves.stable-banner {
+  background: rgba(111, 207, 127, 0.14);
+  border-color: var(--hit, #6fcf7f);
+}
+.ds-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--danger, #e5484d);
+}
+.stable-banner .ds-title {
+  color: var(--hit, #6fcf7f);
+}
+.ds-body {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ds-pips {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1;
+}
+.ds-pips.success .pip.on {
+  color: var(--hit, #6fcf7f);
+}
+.ds-pips.fail .pip.on {
+  color: var(--danger, #e5484d);
+}
+.ds-pips .pip {
+  color: var(--ink-faint);
+}
+.ds-actions {
+  display: flex;
+  gap: 5px;
+}
+.ds-b {
+  flex: 1;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ds-b.success {
+  background: rgba(111, 207, 127, 0.18);
+  color: var(--hit, #6fcf7f);
+}
+.ds-b.fail {
+  background: rgba(229, 72, 77, 0.18);
+  color: var(--danger, #e5484d);
+}
+.ds-b.heal {
+  background: rgba(155, 140, 255, 0.18);
+  color: var(--violet, #9b8cff);
 }
 .combatant {
   width: 100%;
