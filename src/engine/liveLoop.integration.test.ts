@@ -55,6 +55,8 @@ function snapshotOf(c: Combatant, initiative: number): CombatantSnapshot {
     name: c.name,
     ac: c.ac,
     hpMax: c.hpMax,
+    hpInitial: c.hpCurrent, // snapshot current HP — a PC may enter already damaged
+    tempHPInitial: 0,
     saves: c.saves,
     passivePerception: c.passivePerception,
     attacks: c.attacks,

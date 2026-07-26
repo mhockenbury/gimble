@@ -6,12 +6,15 @@ import type { Ability } from '../domain/types'
 const noSaves: Record<Ability, number> = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 }
 
 function snap(over: Partial<CombatantSnapshot> = {}): CombatantSnapshot {
+  const hpMax = over.hpMax ?? 10
   return {
     instanceId: over.instanceId ?? 'a',
     sourceRef: { kind: 'srd', id: 'goblin' },
     name: over.name ?? 'Goblin',
     ac: 15,
-    hpMax: over.hpMax ?? 10,
+    hpMax,
+    hpInitial: over.hpInitial ?? hpMax, // default: enter combat at full HP
+    tempHPInitial: over.tempHPInitial ?? 0,
     saves: noSaves,
     passivePerception: 9,
     attacks: [],
@@ -52,6 +55,19 @@ describe('deriveState — base derivation', () => {
     const c = combat([snap({ initialConditions: [{ key: 'restrained' }] })])
     expect(deriveState(c).combatants[0].conditions).toEqual([{ key: 'restrained' }])
   })
+
+  it('starts a combatant at its hpInitial, not always full HP', () => {
+    // A PC who entered combat already damaged (23/36).
+    const c = combat([snap({ instanceId: 'p', hpMax: 36, hpInitial: 23 })])
+    expect(deriveState(c).combatants[0].hpCurrent).toBe(23)
+  })
+
+  it('honors tempHPInitial and a starting-at-zero combatant', () => {
+    const c = combat([snap({ instanceId: 'a', hpMax: 10, hpInitial: 0, tempHPInitial: 4 })])
+    const lc = deriveState(c).combatants[0]
+    expect(lc.tempHP).toBe(4)
+    expect(lc.isAtZeroHP).toBe(true)
+  })
 })
 
 describe('damage & healing events', () => {
@@ -64,7 +80,7 @@ describe('damage & healing events', () => {
     const c = combat([snap({ instanceId: 'a', hpMax: 10 })], [ev({ t: 'damage', target: 'a', amount: 99 })])
     const lc = deriveState(c).combatants[0]
     expect(lc.hpCurrent).toBe(0)
-    expect(lc.isDown).toBe(true)
+    expect(lc.isAtZeroHP).toBe(true)
   })
 
   it('healing restores HP but not above max', () => {
@@ -82,7 +98,7 @@ describe('damage & healing events', () => {
     )
     const lc = deriveState(c).combatants[0]
     expect(lc.hpCurrent).toBe(5)
-    expect(lc.isDown).toBe(false)
+    expect(lc.isAtZeroHP).toBe(false)
   })
 })
 

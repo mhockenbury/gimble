@@ -19,7 +19,7 @@ interface Acc {
   hp: number
   tempHP: number
   conditions: ConditionInstance[]
-  isDown: boolean
+  isAtZeroHP: boolean
 }
 
 /** Derive the full live state from an ActiveCombat (snapshots + events). */
@@ -34,10 +34,10 @@ export function deriveState(combat: ActiveCombat): LiveState {
       s.instanceId,
       {
         snapshot: s,
-        hp: s.hpMax,
-        tempHP: 0,
+        hp: s.hpInitial,
+        tempHP: s.tempHPInitial,
         conditions: [...s.initialConditions],
-        isDown: false,
+        isAtZeroHP: s.hpInitial === 0,
       },
     ]),
   )
@@ -70,7 +70,7 @@ export function deriveState(combat: ActiveCombat): LiveState {
       isPC: s.isPC,
       coaching: s.coaching,
       conditions: acc.conditions,
-      isDown: acc.isDown,
+      isAtZeroHP: acc.isAtZeroHP,
     }
   })
 
@@ -89,12 +89,12 @@ function foldCombatantEvent(acc: Acc, event: CombatEvent): void {
         remaining -= absorbed
       }
       acc.hp = Math.max(0, acc.hp - remaining)
-      if (acc.hp === 0) acc.isDown = true
+      if (acc.hp === 0) acc.isAtZeroHP = true
       break
     }
     case 'heal': {
       acc.hp = Math.min(acc.snapshot.hpMax, acc.hp + event.amount)
-      if (acc.hp > 0) acc.isDown = false
+      if (acc.hp > 0) acc.isAtZeroHP = false
       break
     }
     case 'temp-hp': {

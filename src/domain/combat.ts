@@ -39,6 +39,10 @@ export interface CombatantSnapshot {
   name: string
   ac: number
   hpMax: number
+  /** HP at the moment combat starts — a PC may enter already damaged. */
+  hpInitial: number
+  /** temp HP at the moment combat starts (usually 0). */
+  tempHPInitial: number
   saves: Record<Ability, number>
   passivePerception: number
   attacks: Attack[]
@@ -80,8 +84,8 @@ export interface LiveCombatant {
   isPC: boolean
   coaching: boolean
   conditions: ConditionInstance[]
-  /** true once hpCurrent has hit 0 at any point recorded. */
-  isDown: boolean
+  /** true iff hpCurrent is currently 0 (reflects present state; healing clears it). */
+  isAtZeroHP: boolean
 }
 
 /** Derived whole-combat view. */
