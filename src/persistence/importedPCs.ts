@@ -19,11 +19,13 @@
  *   6 — added Rondez's Cure Wounds (heal spell)
  *   7 — Reckless Attack made a toggleable advantage feature
  *   8 — Val Breath Weapon (feature-action) + Darkvision/poison-resist reminders
+ *   9 — Val poison resistance applied mechanically (damageResistances)
+ *   10 — Ervid Sneak Attack + Weapon Mastery; Rondez Channel Divinity (Turn Undead)
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
 
-export const IMPORT_VERSION = 8
+export const IMPORT_VERSION = 10
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,
@@ -95,6 +97,15 @@ export const ERVID_HAINE: PartyMember = {
       desc: 'On a hit: 1 + STR modifier bludgeoning.',
     },
   ],
+  features: [
+    {
+      name: 'Sneak Attack',
+      reminder: 'Once per turn, +1d6 damage on a hit with a Finesse or Ranged weapon if you have Advantage OR an ally is within 5 ft of the target (and you lack Disadvantage).',
+      sneakAttackDice: '1d6',
+    },
+    { name: 'Weapon Mastery (Vex)', reminder: 'On a hit with a Vex weapon (Shortsword/Shortbow/Dagger), you have Advantage on your next attack against that target this turn.' },
+    { name: 'Expertise', reminder: 'Double proficiency on Sleight of Hand and Stealth.' },
+  ],
 }
 
 /** Val — Dragonborn Druid 1. Verified from PDF page 1. A caster: spell attacks use
@@ -140,8 +151,9 @@ export const VAL: PartyMember = {
       action: { saveAbility: 'dex', dc: 12, area: '15 ft line', damageDice: '1d10', damageType: 'poison' },
     },
     { name: 'Darkvision', reminder: 'You can see in dim light within 60 ft as if bright, and in darkness as dim (60 ft).' },
-    { name: 'Damage Resistance (Poison)', reminder: 'You have resistance to poison damage (Draconic ancestry).' },
+    { name: 'Damage Resistance (Poison)', reminder: 'Resistance to poison (Draconic ancestry) — halve poison damage taken, round down. gimble applies this automatically.' },
   ],
+  damageResistances: ['poison'],
 }
 
 /** Rondez the Green Mage — Human Cleric 1 (Nature Domain). Verified from PDF page 1.
@@ -161,6 +173,14 @@ export const RONDEZ: PartyMember = {
     { kind: 'attack', name: 'Thorn Whip', level: 0, concentration: false, toHit: 4, ranged: true, range: 30, damageDice: '1d6', damageType: 'piercing', desc: 'Ranged spell attack (30 ft); pulls a Large-or-smaller target 10 ft closer.' },
     { kind: 'save', name: 'Sacred Flame', level: 0, concentration: false, saveAbility: 'dex', range: 60, damageDice: '1d8', damageType: 'radiant', desc: 'Target makes a DEX save (ignores cover) or takes 1d8 radiant.' },
     { kind: 'heal', name: 'Cure Wounds', level: 1, concentration: false, range: 5, damageDice: null, damageType: null, healDice: '2d8', healBonus: 2, desc: 'Touch: restore 2d8 + spellcasting modifier HP (2024: L1 heals 2d8).' },
+  ],
+  features: [
+    {
+      name: 'Channel Divinity: Turn Undead',
+      reminder: 'Each Undead within 30 ft that can see/hear you makes a WIS save vs DC 12 or is Frightened and must move away for 1 minute (ends if it takes damage).',
+      action: { saveAbility: 'wis', dc: 12, area: '30 ft (Undead only)', onFailCondition: 'frightened' },
+    },
+    { name: 'Divine Order: Protector', reminder: 'Proficiency with Martial weapons and Heavy armor.' },
   ],
 }
 

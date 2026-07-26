@@ -26,6 +26,8 @@ export interface PartyMember {
   spellSaveDC?: number
   /** class/race/feat features (reminders + toggleable effects like Rage). */
   features?: Feature[]
+  /** always-on damage resistances (e.g. Draconic ancestry → poison). Lowercased. */
+  damageResistances?: string[]
   coaching: boolean
 }
 
@@ -67,7 +69,7 @@ function partyToCombatant(pc: PartyMember): Combatant {
     passivePerception: pc.passivePerception,
     initiativeBonus: pc.initiativeBonus,
     conditions: [],
-    damageResistances: [],
+    damageResistances: (pc.damageResistances ?? []).map((r) => r.toLowerCase()),
     damageImmunities: [],
     damageVulnerabilities: [],
     attacks: pc.attacks,

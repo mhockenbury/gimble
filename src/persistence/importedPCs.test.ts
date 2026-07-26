@@ -2,6 +2,9 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import 'fake-indexeddb/auto'
 import { ERVID_HAINE, VAL, RONDEZ, KEKHA, IMPORTED_PCS } from './importedPCs'
 import { savePCs, listPCs, clearParty } from './partyRepo'
+import { expandRoster } from '../domain/prep'
+import { composeDamage } from '../engine/damage'
+import type { Attack } from '../domain/types'
 
 describe('Ervid Haine — verified transcription (guards against silent corruption)', () => {
   it('has the core defensive stats from the sheet', () => {
@@ -84,6 +87,21 @@ describe('Val — verified transcription (Dragonborn Druid 1, a caster)', () => 
     expect(bw.action?.area).toMatch(/line/i)
   })
 
+  it('applies poison resistance mechanically (damageResistances)', () => {
+    expect(VAL.damageResistances).toEqual(['poison'])
+  })
+
+  it('flags poison resistance on-hit end to end (record → combatant → composeDamage)', () => {
+    const [val] = expandRoster({ name: 'x', enemies: [], party: [VAL] })
+    const poisonBite: Attack = {
+      name: 'Poison Bite', toHit: 4, dice: '1d6', damageBonus: 0, damageType: 'poison',
+      reach: 5, range: null, canMelee: true, canRanged: false, desc: '',
+    }
+    const onHit = composeDamage(poisonBite, val)
+    expect(onHit.modifiers.some((m) => m.kind === 'resistance' && m.type === 'poison')).toBe(true)
+    expect(onHit.modifiers[0].instruction).toMatch(/resists poison/i)
+  })
+
   it('keeps Shillelagh as a weapon attack (1d8 + 2, melee)', () => {
     const sh = VAL.attacks.find((a) => a.name === 'Shillelagh')!
     expect(sh.canMelee).toBe(true)
@@ -106,6 +124,15 @@ describe('Rondez — verified transcription (Cleric, first save-cantrip)', () =>
     const tw = RONDEZ.spells!.find((s) => s.name === 'Thorn Whip')!
     expect(tw.kind).toBe('attack')
     if (tw.kind === 'attack') expect(tw.toHit).toBe(4)
+  })
+
+  it('has Channel Divinity: Turn Undead as a WIS-save feature-action (DC 12, frightened)', () => {
+    const td = RONDEZ.features!.find((f) => /turn undead/i.test(f.name))!
+    expect(td.action).toBeDefined()
+    expect(td.action?.saveAbility).toBe('wis')
+    expect(td.action?.dc).toBe(12)
+    expect(td.action?.onFailCondition).toBe('frightened')
+    expect(td.action?.area).toMatch(/30 ft/i)
   })
 
   it('models Cure Wounds as a heal spell (2d8 + 2)', () => {
