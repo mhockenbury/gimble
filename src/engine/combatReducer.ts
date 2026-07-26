@@ -24,9 +24,10 @@ interface Acc {
 
 /** Derive the full live state from an ActiveCombat (snapshots + events). */
 export function deriveState(combat: ActiveCombat): LiveState {
-  // Initiative order is stable: sort once by initiative desc, then by name for ties.
+  // Initiative order: by initiative desc, then by the explicit turnOrder tiebreak
+  // set at initiative entry (NOT by name — renaming must not change turn order).
   const ordered = [...combat.snapshots].sort(
-    (a, b) => b.initiative - a.initiative || a.name.localeCompare(b.name),
+    (a, b) => b.initiative - a.initiative || a.turnOrder - b.turnOrder,
   )
 
   const accById = new Map<string, Acc>(

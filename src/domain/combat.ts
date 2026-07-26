@@ -51,6 +51,9 @@ export interface CombatantSnapshot {
   damageVulnerabilities: string[]
   coaching: boolean
   initiative: number
+  /** explicit tiebreak for equal initiative, set during initiative entry.
+   *  Lower goes first. Keeps turn order stable regardless of name/renames. */
+  turnOrder: number
   isPC: boolean
   /** conditions present at combat start. */
   initialConditions: ConditionInstance[]

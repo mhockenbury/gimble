@@ -23,6 +23,7 @@ function snap(over: Partial<CombatantSnapshot> = {}): CombatantSnapshot {
     damageVulnerabilities: [],
     coaching: false,
     initiative: over.initiative ?? 10,
+    turnOrder: over.turnOrder ?? 0,
     isPC: over.isPC ?? false,
     initialConditions: over.initialConditions ?? [],
     ...over,
@@ -54,6 +55,16 @@ describe('deriveState — base derivation', () => {
   it('carries initial conditions into the derived state', () => {
     const c = combat([snap({ initialConditions: [{ key: 'restrained' }] })])
     expect(deriveState(c).combatants[0].conditions).toEqual([{ key: 'restrained' }])
+  })
+
+  it('breaks equal-initiative ties by turnOrder, not by name', () => {
+    // Both at initiative 15; turnOrder decides. "Zeb" (turnOrder 0) must precede
+    // "Abe" (turnOrder 1) despite alphabetical order suggesting otherwise.
+    const c = combat([
+      snap({ instanceId: 'z', name: 'Zeb', initiative: 15, turnOrder: 0 }),
+      snap({ instanceId: 'a', name: 'Abe', initiative: 15, turnOrder: 1 }),
+    ])
+    expect(deriveState(c).combatants.map((x) => x.name)).toEqual(['Zeb', 'Abe'])
   })
 
   it('starts a combatant at its hpInitial, not always full HP', () => {

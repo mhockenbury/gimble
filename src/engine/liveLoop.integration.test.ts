@@ -65,6 +65,7 @@ function snapshotOf(c: Combatant, initiative: number): CombatantSnapshot {
     damageVulnerabilities: c.damageVulnerabilities,
     coaching: c.coaching,
     initiative,
+    turnOrder: 0,
     isPC: c.isPC,
     initialConditions: c.conditions.map((k) => ({ key: k })),
   }
