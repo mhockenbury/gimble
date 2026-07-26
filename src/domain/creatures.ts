@@ -119,3 +119,32 @@ export function combatantFromSRD(
 export function creatureCount(): number {
   return RAW.length
 }
+
+/** All creature display names, sorted. */
+export function creatureNames(): string[] {
+  return RAW.map((c) => c.name).sort((a, b) => a.localeCompare(b))
+}
+
+/** Whether a creature with this name exists (case-insensitive). */
+export function creatureExists(name: string): boolean {
+  return BY_NAME.has(name.toLowerCase())
+}
+
+/**
+ * Name suggestions for a query (case-insensitive substring), for prep autocomplete.
+ * Prefix matches rank before mid-string matches; capped at `limit`.
+ */
+export function findCreatureNames(query: string, limit = 8): string[] {
+  const q = query.trim().toLowerCase()
+  if (q === '') return []
+  const prefix: string[] = []
+  const contains: string[] = []
+  for (const c of RAW) {
+    const lower = c.name.toLowerCase()
+    if (lower.startsWith(q)) prefix.push(c.name)
+    else if (lower.includes(q)) contains.push(c.name)
+  }
+  prefix.sort((a, b) => a.localeCompare(b))
+  contains.sort((a, b) => a.localeCompare(b))
+  return [...prefix, ...contains].slice(0, limit)
+}

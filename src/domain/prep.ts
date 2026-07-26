@@ -1,0 +1,108 @@
+/**
+ * Minimal prep model (design.md §7). Enough to build an encounter and roster PCs,
+ * then hand off an ActiveCombat to the live loop. Rich prep (search/filter/
+ * difficulty/campaigns) is deferred — this is the family-playtest MVP.
+ */
+import type { ActiveCombat, CombatantSnapshot } from './combat'
+import type { Ability, Combatant } from './types'
+import { combatantFromSRD } from './creatures'
+import { snapshotCombatant } from './snapshot'
+
+/** A player character in the roster — only the stats gimble needs to adjudicate. */
+export interface PartyMember {
+  id: string
+  name: string
+  ac: number
+  saves: Record<Ability, number>
+  passivePerception: number
+  attacks: Combatant['attacks']
+  coaching: boolean
+}
+
+/** One line in the encounter: an SRD creature by name, with a count. */
+export interface EnemyEntry {
+  creatureName: string
+  count: number
+}
+
+/** Initiative + tiebreak captured at combat start, keyed by combatant instanceId. */
+export interface InitiativeEntry {
+  instanceId: string
+  initiative: number
+  turnOrder: number
+}
+
+export interface EncounterSpec {
+  name: string
+  party: PartyMember[]
+  enemies: EnemyEntry[]
+}
+
+/** Auto-name instances of a creature: singles keep the base name, groups get numbers. */
+export function instanceNames(base: string, count: number): string[] {
+  if (count <= 1) return [base]
+  return Array.from({ length: count }, (_, i) => `${base} ${i + 1}`)
+}
+
+function partyToCombatant(pc: PartyMember): Combatant {
+  return {
+    id: pc.id,
+    name: pc.name,
+    ac: pc.ac,
+    hpCurrent: 0, // HP is entered at combat start via initiative flow; see buildCombat
+    hpMax: 0,
+    saves: pc.saves,
+    passivePerception: pc.passivePerception,
+    conditions: [],
+    damageResistances: [],
+    damageImmunities: [],
+    damageVulnerabilities: [],
+    attacks: pc.attacks,
+    isPC: true,
+    coaching: pc.coaching,
+  }
+}
+
+/**
+ * Expand an EncounterSpec into the list of Combatants that will enter combat, with
+ * stable instance ids and auto-names. PCs first, then enemies in entry order.
+ * Unknown creature names are skipped (validate in the UI before calling).
+ */
+export function expandRoster(spec: EncounterSpec): Combatant[] {
+  const out: Combatant[] = spec.party.map(partyToCombatant)
+
+  for (const entry of spec.enemies) {
+    const names = instanceNames(entry.creatureName, entry.count)
+    names.forEach((displayName, i) => {
+      const slug = entry.creatureName.toLowerCase().replace(/\s+/g, '-')
+      const c = combatantFromSRD(entry.creatureName, {
+        id: `${slug}-${i + 1}`,
+        name: displayName,
+        coaching: false,
+      })
+      if (c) out.push(c)
+    })
+  }
+  return out
+}
+
+/**
+ * Build the ActiveCombat from expanded combatants + initiative entries + PC HP.
+ * `hp` maps a PC instanceId to its current/max HP (enemies use their SRD hp).
+ */
+export function buildCombat(
+  spec: EncounterSpec,
+  combatants: Combatant[],
+  initiative: InitiativeEntry[],
+  hp: Record<string, { current: number; max: number }>,
+): ActiveCombat {
+  const initById = new Map(initiative.map((e) => [e.instanceId, e]))
+
+  const snapshots: CombatantSnapshot[] = combatants.map((c) => {
+    const init = initById.get(c.id) ?? { initiative: 0, turnOrder: 0 }
+    const withHp = c.isPC && hp[c.id] ? { ...c, hpCurrent: hp[c.id].current, hpMax: hp[c.id].max } : c
+    return snapshotCombatant(withHp, { initiative: init.initiative, turnOrder: init.turnOrder })
+  })
+
+  return { id: `combat-${spec.name.toLowerCase().replace(/\s+/g, '-')}`, snapshots, events: [] }
+}
