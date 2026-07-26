@@ -1,0 +1,221 @@
+import { useState } from 'react'
+import type { Ruling } from '../../domain/types'
+import { classifyAttack, type AttackResolution } from '../../engine'
+
+interface Props {
+  ruling: Ruling
+  actorName: string
+  targetName: string
+  /** current within5ft answer (undefined = not answered / assumed). */
+  within5ft: boolean | undefined
+  /** damage type of the selected attack, for the recorded event. */
+  damageType?: string
+  onSetWithin5ft: (v: boolean) => void
+  /** called with the final rolled damage the DM enters. */
+  onRecordDamage: (amount: number, opts: { crit: boolean; damageType?: string }) => void
+}
+
+/** The ruling card: what to roll, why, caveats, coaching, and the record flow. */
+export function RulingCard({
+  ruling,
+  actorName,
+  targetName,
+  within5ft,
+  damageType,
+  onSetWithin5ft,
+  onRecordDamage,
+}: Props) {
+  const [rollTotal, setRollTotal] = useState('')
+  const [natural, setNatural] = useState<'' | '20' | '1'>('')
+  const [resolution, setResolution] = useState<AttackResolution | null>(null)
+  const [damage, setDamage] = useState('')
+
+  if (ruling.warnings.length > 0 && ruling.beat === null) {
+    return (
+      <aside className="ruling-card warn">
+        <div className="rc-head">No roll</div>
+        <div className="rc-body">
+          {ruling.warnings.map((w, i) => (
+            <p key={i} className="warn-line">
+              {w}
+            </p>
+          ))}
+        </div>
+      </aside>
+    )
+  }
+
+  const classify = () => {
+    const total = Number(rollTotal)
+    if (!Number.isFinite(total)) return
+    const nat = natural === '20' ? 20 : natural === '1' ? 1 : undefined
+    setResolution(classifyAttack(ruling, { total, natural: nat }))
+  }
+
+  const record = () => {
+    if (!resolution) return
+    const amount = Number(damage)
+    if (!Number.isInteger(amount) || amount < 0) return
+    onRecordDamage(amount, { crit: resolution.crit, damageType })
+    // reset for the next attack
+    setRollTotal('')
+    setNatural('')
+    setResolution(null)
+    setDamage('')
+  }
+
+  return (
+    <aside className="ruling-card">
+      <div className="rc-head">
+        <Die /> Attack roll
+      </div>
+      <div className="rc-body">
+        <p className="rc-intent">
+          <b>{actorName}</b> attacks <b>{targetName}</b>.
+        </p>
+
+        {ruling.needsGeometry && (
+          <div className={'geo' + (ruling.assumedInRange && within5ft === undefined ? ' assumed' : '')}>
+            <span className="geo-q">
+              {within5ft === undefined ? 'Assuming within 5 ft (melee).' : 'Range confirmed.'}
+            </span>
+            <span className="geo-btns">
+              <button
+                type="button"
+                className={'geo-b' + (within5ft === true ? ' on' : '')}
+                onClick={() => onSetWithin5ft(true)}
+              >
+                In range
+              </button>
+              <button
+                type="button"
+                className={'geo-b' + (within5ft === false ? ' on' : '')}
+                onClick={() => onSetWithin5ft(false)}
+              >
+                Not adjacent
+              </button>
+            </span>
+          </div>
+        )}
+
+        <div className="roll-hero">
+          <div className="formula display num">{ruling.headline}</div>
+          {ruling.beat && (
+            <div className="beat">
+              must beat <b className="num">{ruling.beat.label}</b>
+            </div>
+          )}
+        </div>
+
+        {ruling.advSources.length > 0 && (
+          <ul className="sources">
+            {ruling.advSources.map((s, i) => (
+              <li key={i} className={s.dir}>
+                {s.dir === 'adv' ? '▲' : '▼'} {s.reason}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {ruling.onHit && (
+          <div className="onhit">
+            <div className="lbl">On hit</div>
+            <div className="dmg display num">{ruling.onHit.damage}</div>
+            {ruling.onHit.modifiers.map((m, i) => (
+              <p key={i} className="flag">
+                {m.instruction}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {ruling.caveats.length > 0 && (
+          <div className="caveats">
+            {ruling.caveats.map((c, i) => (
+              <p key={i} className="caveat">
+                ⚠ {c}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {ruling.coach.length > 0 && (
+          <ul className="coach">
+            {ruling.coach.map((c, i) => (
+              <li key={i}>{c}</li>
+            ))}
+          </ul>
+        )}
+
+        {/* record flow */}
+        {!resolution ? (
+          <div className="record">
+            <label className="rec-row">
+              <span>d20 total</span>
+              <input
+                className="num"
+                inputMode="numeric"
+                value={rollTotal}
+                onChange={(e) => setRollTotal(e.target.value)}
+                placeholder="e.g. 18"
+              />
+            </label>
+            <div className="nat-row">
+              <span>Natural:</span>
+              <button type="button" className={natural === '20' ? 'on' : ''} onClick={() => setNatural(natural === '20' ? '' : '20')}>
+                20
+              </button>
+              <button type="button" className={natural === '1' ? 'on' : ''} onClick={() => setNatural(natural === '1' ? '' : '1')}>
+                1
+              </button>
+            </div>
+            <button type="button" className="btn" onClick={classify} disabled={rollTotal === '' && natural === ''}>
+              Resolve
+            </button>
+          </div>
+        ) : resolution.outcome === 'miss' ? (
+          <div className="outcome miss">
+            <p>Miss.</p>
+            <button type="button" className="btn ghost" onClick={() => setResolution(null)}>
+              New attack
+            </button>
+          </div>
+        ) : (
+          <div className="outcome hit">
+            <p className="hit-label">
+              Hit{resolution.crit ? ' — CRITICAL' : ''}!
+            </p>
+            {resolution.crit && resolution.critInstruction && <p className="crit-instr">{resolution.critInstruction}</p>}
+            {resolution.modifiers.map((m, i) => (
+              <p key={i} className="flag">
+                {m.instruction}
+              </p>
+            ))}
+            <label className="rec-row">
+              <span>Damage rolled</span>
+              <input
+                className="num"
+                inputMode="numeric"
+                value={damage}
+                onChange={(e) => setDamage(e.target.value)}
+                placeholder="total"
+              />
+            </label>
+            <button type="button" className="btn" onClick={record} disabled={damage === ''}>
+              Apply damage
+            </button>
+          </div>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+function Die() {
+  return (
+    <svg className="die" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d="M12 2 3 7.5v9L12 22l9-5.5v-9L12 2Z" />
+      <path d="M12 2v20M3 7.5 12 12l9-4.5M3 16.5 12 12l9 4.5" />
+    </svg>
+  )
+}
