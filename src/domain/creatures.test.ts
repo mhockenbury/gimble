@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { combatantFromSRD, creatureCount } from './creatures'
+import { combatantFromSRD, creatureCount, creatureNames } from './creatures'
 
 describe('combatantFromSRD', () => {
   it('loads all 331 SRD creatures', () => {
@@ -51,5 +51,69 @@ describe('combatantFromSRD', () => {
       expect(versatile.canMelee).toBe(true)
       expect(versatile.canRanged).toBe(true)
     }
+  })
+})
+
+describe('attacks recovered from nonattack_actions prose', () => {
+  it('gives the Rat its flat-damage Bite (was missing entirely)', () => {
+    const rat = combatantFromSRD('Rat')!
+    const bite = rat.attacks.find((a) => a.name === 'Bite')!
+    expect(bite).toBeDefined()
+    expect(bite.toHit).toBe(2)
+    expect(bite.dice).toBeNull() // "1 Piercing damage" — flat, no dice
+    expect(bite.damageBonus).toBe(1)
+    expect(bite.damageType).toBe('piercing')
+    expect(bite.canMelee).toBe(true)
+    expect(bite.canRanged).toBe(false)
+    expect(bite.reach).toBe(5)
+  })
+
+  it('parses a dice attack with a bonus (Giant Rat: 1d4 + 3)', () => {
+    const bite = combatantFromSRD('Giant Rat')!.attacks.find((a) => a.name === 'Bite')!
+    expect(bite.toHit).toBe(5)
+    expect(bite.dice).toBe('1d4')
+    expect(bite.damageBonus).toBe(3)
+    expect(bite.damageType).toBe('piercing')
+  })
+
+  it('keeps only the PRIMARY damage when a secondary rider follows (Flying Snake: 1 piercing, not 2d4 poison)', () => {
+    const bite = combatantFromSRD('Flying Snake')!.attacks.find((a) => a.name === 'Bite')!
+    expect(bite.dice).toBeNull() // primary is flat "1 Piercing"
+    expect(bite.damageBonus).toBe(1)
+    expect(bite.damageType).toBe('piercing') // NOT poison
+    expect(bite.desc).toMatch(/poison damage/i) // the rider survives in the prose
+  })
+
+  it('parses a ranged nonattack_action attack (Djinni Storm Bolt: range 120, 3d8 thunder)', () => {
+    const bolt = combatantFromSRD('Djinni')!.attacks.find((a) => a.name === 'Storm Bolt')!
+    expect(bolt.canRanged).toBe(true)
+    expect(bolt.canMelee).toBe(false)
+    expect(bolt.range).toBe(120)
+    expect(bolt.dice).toBe('3d8')
+    expect(bolt.damageType).toBe('thunder')
+  })
+
+  it('excludes REACTION actions that merely mention "attack roll" (Knight Parry is not an attack)', () => {
+    const knight = combatantFromSRD('Knight')!
+    expect(knight.attacks.some((a) => a.name === 'Parry')).toBe(false)
+    // but its real structured attacks are still present
+    expect(knight.attacks.length).toBeGreaterThan(0)
+  })
+
+  it('appends a nonattack_action attack alongside structured attacks (Mimic Bite)', () => {
+    const mimic = combatantFromSRD('Mimic')!
+    const bite = mimic.attacks.find((a) => a.name === 'Bite')!
+    expect(bite.toHit).toBe(5)
+    expect(bite.dice).toBe('1d8')
+    expect(bite.damageBonus).toBe(3)
+  })
+
+  it('leaves genuinely attackless creatures with no attacks (Seahorse)', () => {
+    expect(combatantFromSRD('Seahorse')!.attacks).toEqual([])
+  })
+
+  it('only Giant Fly / Seahorse / Shrieker Fungus remain attackless (regression guard)', () => {
+    const attackless = creatureNames().filter((n) => combatantFromSRD(n)!.attacks.length === 0)
+    expect(attackless.sort()).toEqual(['Giant Fly', 'Seahorse', 'Shrieker Fungus'])
   })
 })

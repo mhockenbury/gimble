@@ -18,6 +18,14 @@ interface RawAttack {
   desc: string
 }
 
+/** An entry under `nonattack_actions` — most are traits/reactions, but some SRD 2024
+ *  creatures (Rat, Bat, Spider, …) carry their ONLY attack here as prose in `desc`. */
+interface RawAction {
+  name: string
+  type: string | null
+  desc: string
+}
+
 interface RawCreature {
   key: string
   name: string
@@ -30,6 +38,7 @@ interface RawCreature {
   saves: Record<string, number> | null
   skills: Record<string, number> | null
   attacks: RawAttack[]
+  nonattack_actions?: RawAction[]
   damage_resistances: string | null
   damage_immunities: string | null
   damage_vulnerabilities: string | null
@@ -86,6 +95,69 @@ function mapAttack(a: RawAttack): Attack {
   }
 }
 
+// A nonattack_action is a real attack iff its desc STARTS with the SRD attack-roll
+// preamble. Reactions (Parry, Redirect Attack) mention "attack roll" mid-prose but
+// begin with "_Trigger:_", so anchoring to the start cleanly excludes them.
+const ATTACK_PREAMBLE = /^(Melee or Ranged|Melee|Ranged) Attack Roll:\s*\+?(-?\d+)/i
+// First damage clause after the preamble: "10 (2d6 + 3) Slashing damage" or flat
+// "1 Piercing damage". A trailing "plus …/, or …" rider stays in desc (surfaced as
+// prose), so we only structure the PRIMARY damage.
+const DICE_DAMAGE = /\((\d+d\d+)(?:\s*\+\s*(\d+))?\)\s*([A-Za-z]+)\s+damage/i
+const FLAT_DAMAGE = /(?:\.\s*|\bft\.\s*|feet\.\s*)(\d+)\s+([A-Za-z]+)\s+damage/i
+const REACH_FT = /reach\s+\d+\s*(?:ft|feet)/i
+const RANGE_FT = /range\s+(\d+)(?:\/\d+)?\s*(?:ft|feet)/i
+
+/** Parse an attack out of a nonattack_action's prose desc, or null if it isn't one. */
+function parseActionAttack(a: RawAction): Attack | null {
+  const desc = a.desc.trim()
+  const pre = ATTACK_PREAMBLE.exec(desc)
+  if (!pre) return null
+  const kind = pre[1].toLowerCase()
+  const toHit = Number(pre[2])
+  const isMelee = kind.includes('melee')
+  const isRanged = kind.includes('ranged')
+
+  const reach = isMelee && REACH_FT.test(desc) ? 5 : null
+  const rangeMatch = RANGE_FT.exec(desc)
+  const range = isRanged && rangeMatch ? Number(rangeMatch[1]) : null
+
+  // Structure only the PRIMARY damage clause — the FIRST damage mention. A secondary
+  // rider ("plus 5 (2d4) Poison damage") must not override a flat primary ("1 Piercing
+  // damage"), so pick whichever of dice/flat appears earliest in the desc.
+  const dm = DICE_DAMAGE.exec(desc)
+  const fm = FLAT_DAMAGE.exec(desc)
+  const useDice = dm !== null && (fm === null || dm.index <= fm.index)
+  const useFlat = fm !== null && !useDice
+  const dice = useDice ? dm![1].toLowerCase() : null
+  const damageBonus = useDice ? Number(dm![2] ?? 0) : useFlat ? Number(fm![1]) : null
+  const damageType = useDice ? dm![3].toLowerCase() : useFlat ? fm![2].toLowerCase() : null
+
+  return {
+    name: a.name,
+    toHit,
+    dice,
+    damageBonus,
+    damageType,
+    reach,
+    // capability fallback: if neither reach nor range was stated, treat a melee attack
+    // as reach 5 so it's still usable.
+    range,
+    canMelee: reach !== null || (!isRanged && range === null),
+    canRanged: range !== null,
+    desc,
+  }
+}
+
+/** All of a creature's attacks: the structured `attacks[]` plus any attack hiding in
+ *  `nonattack_actions` prose (single-attack SRD 2024 beasts keep it only there). */
+function creatureAttacks(raw: RawCreature): Attack[] {
+  const structured = raw.attacks.map(mapAttack)
+  const fromActions = (raw.nonattack_actions ?? [])
+    .map(parseActionAttack)
+    .filter((a): a is Attack => a !== null)
+  return [...structured, ...fromActions]
+}
+
 /**
  * Build a fresh Combatant instance from an SRD creature by name.
  * `overrides` lets callers set the instance id, display name (e.g. "Goblin 2"),
@@ -111,7 +183,7 @@ export function combatantFromSRD(
     damageResistances: splitTypes(raw.damage_resistances),
     damageImmunities: splitTypes(raw.damage_immunities),
     damageVulnerabilities: splitTypes(raw.damage_vulnerabilities),
-    attacks: raw.attacks.map(mapAttack),
+    attacks: creatureAttacks(raw),
     isPC: overrides.isPC ?? false,
     coaching: overrides.coaching ?? false,
   }
