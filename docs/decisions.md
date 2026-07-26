@@ -3,6 +3,29 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-25 — Second code review (pre-UI correctness pass)
+
+All ten items addressed before building the live UI:
+- **Unconscious at range = NORMAL** (adv+Prone-dis cancel). Removed the invented
+  suppression rule; verified vs 2024 glossary. (fix commit)
+- **Versatile weapons**: Attack carries canMelee/canRanged; the interaction picks
+  `attackMode` (melee/ranged), which drives Prone + auto-crit. Fixes Javelin/Spear/
+  Dagger being misclassified as ranged-only.
+- **Snapshot HP**: added hpInitial/tempHPInitial — a PC can enter combat damaged.
+- **isDown → isAtZeroHP**: name now matches behavior (reflects current state).
+- **Initiative tiebreak** by explicit `turnOrder`, not name — renames don't reorder.
+- **validateEvent** at the append boundary: rejects unknown targets, negative/
+  non-integer amounts, duplicate ids, malformed events. applyEvent throws on invalid.
+- **Relational conditions** (Grappled/Frightened): emit a "confirm at table" caveat
+  instead of a definitive disadvantage the engine can't verify. Ruling.caveats added.
+- **RulingContext reconciliation**: `within5ft` boolean replaced by AttackOptions;
+  relational cases handled via caveats. Full cover/visibility context = Phase 3.
+- **Saves/checks**: types.ts already attacks-only (AttackInteraction); no stale v1.
+- **Minimal coach**: buildCoachLines (adv/dis explanation + cancellation, damage
+  modifiers, caveats, geometry nudge), wired into adjudicateAttack.
+
+118 tests, build/tsc/lint clean.
+
 ## 2026-07-25 — Post-review re-scope & state model
 
 External design review of the specs. Outcomes that affect Phase 2 code:
