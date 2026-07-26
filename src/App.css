@@ -764,7 +764,8 @@
   font-size: 12px;
   color: var(--ink-faint);
 }
-.ie-field input {
+.ie-field input,
+.ie-hp > input {
   width: 52px;
   background: var(--ground);
   border: 1px solid var(--line);
