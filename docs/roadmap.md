@@ -46,6 +46,38 @@ it's the highest adjudication value and directly serves the caster experience.
 Weapons second (to reduce transcription). The rest are character-builder concerns
 we can defer.
 
+### 2a. Class / race / feat components — how they're factored (decided 2026-07-26)
+
+**We do NOT re-derive stats from class/race/level.** gimble reads the *finished*
+numbers off the character sheet, where Roll20 has already applied every class/race/
+feat effect. Re-audited Ervid & Val against their PDFs (2026-07-26): every stat
+gimble uses — AC, HP, saves, initiative, weapon to-hit, spell attack bonus, spell
+save DC — matches the sheet exactly. So class/race/feat math IS in our numbers,
+applied at the sheet level (source of truth = Roll20, per §3-A). No character
+engine in gimble.
+
+**The real gap is SITUATIONAL features** a static sheet can't pre-bake because they
+depend on the combat moment:
+- **Conditional riders**: Sneak Attack (+d6 with advantage/adjacent ally), Rage,
+  Divine Smite, Hunter's Mark.
+- **Distinct racial/class actions**: Dragonborn **Breath Weapon** (Val has one),
+  Channel Divinity, Second Wind.
+- Both PCs' sheets list these plainly (Ervid: Sneak Attack, Weapon Mastery, Alert;
+  Val: Breath Weapon, Magic Initiate) — so they're transcribable, like spells.
+
+**Plan (documented; build later):** add a per-PC structured **`features[]`** list,
+transcribed from the sheet like `spells[]`. Two kinds:
+- **Coach reminders** — surfaced at the right moment through the existing coach
+  layer, using the trust-rule wording we already established ("Sneak Attack may
+  apply — confirm advantage or an adjacent ally"). gimble prompts; the human
+  decides. No auto-application of conditional damage.
+- **Feature-actions** — a feature that's really an action (Breath Weapon = a save
+  in an area) becomes an entry in the action picker, reusing the spell/save routing
+  we already built (Breath Weapon → pre-filled DEX/CON save panel).
+
+This stays within "adjudicate, don't replace": features are reminders + reused
+save/attack flows, never a re-derivation of the character.
+
 ## 3. The PC data model tension (the real design question)
 
 Today a PC is a **static snapshot** transcribed from a Roll20 PDF: fixed AC, saves,
@@ -106,8 +138,10 @@ Rough order, each gated on playtest value:
    (transcribed from the PDF); no full-library ingest yet.
 5. **Condition duration automation**: tick/expire conditions on turn advance using
    the expiry data already modeled.
-6. **Weapon/feat data**: derive attack math from rules; deepen the coach layer.
-7. **Light PC edits / leveling-via-reimport**: durable identity vs session state.
+6. **Per-PC features list** (§2a): transcribe class/race/feat features as coach
+   reminders + feature-actions (Sneak Attack hint; Breath Weapon → save flow).
+7. **Weapon/feat data**: derive attack math from rules; deepen the coach layer.
+8. **Light PC edits / leveling-via-reimport**: durable identity vs session state.
 8. **Multi-encounter sessions / campaigns**: the deferred prep-richness (shelves,
    difficulty, campaign grouping) from the original design.
 

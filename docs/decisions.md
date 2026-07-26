@@ -3,6 +3,22 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Concentration, 0-HP, blank-char removal, class/race audit
+
+- **Concentration prompt**: casting a concentration spell marks the caster; damage
+  to a concentrator surfaces a CON-check banner (DC max(10, ⌊dmg/2⌋)) with one-tap
+  roll into the pre-filled save. (code review §D)
+- **0-HP handling (cheap half)**: monsters die at 0 (greyed/struck in the rail);
+  PCs drop Unconscious + Prone (auto conditions). Derived in the reducer so healing
+  reverses it + undo stays clean. Death-save tracking deferred. (code review §E)
+- **Removed 'Add blank character'**: blank PCs can't act (no weapons/spells); PCs
+  come only from the saved roster. Party rows are read-only + per-session coach toggle.
+- **Class/race/feat components**: gimble does NOT re-derive stats — it reads final
+  sheet numbers (Roll20 = source of truth). Re-audited Ervid & Val vs their PDFs:
+  all stats match exactly. The gap is *situational* features (Sneak Attack, Breath
+  Weapon) → planned as a per-PC features list (coach reminders + feature-actions);
+  see roadmap §2a. No character engine in gimble.
+
 ## 2026-07-26 — Saving throws + two playtest fixes
 
 - **Saving throws built** (was deferred post-MVP; prioritized because a Druid party
