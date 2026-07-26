@@ -138,11 +138,12 @@ Rough order, each gated on playtest value:
    (transcribed from the PDF); no full-library ingest yet.
 5. **Condition duration automation**: tick/expire conditions on turn advance using
    the expiry data already modeled.
-6. **Per-PC features list** (§2a): IN PROGRESS — Feature type + toggleable effects
-   (Rage → b/p/s resistance; Reckless Attack → two-way advantage). Healing spells
-   (Cure Wounds, `kind: 'heal'`). Passive features as coach reminders. Remaining:
-   feature-actions (Dragonborn Breath Weapon → save flow; Channel Divinity),
-   Sneak Attack coach hint, and passive always-on resistances (Draconic ancestry).
+6. **Per-PC features list** (§2a): IN PROGRESS — all three tiers now demonstrated:
+   toggleable effects (Rage → resistance; Reckless Attack → two-way advantage),
+   feature-actions (Breath Weapon → pre-filled save), passive reminders. Plus
+   healing spells (`kind: 'heal'`). Remaining: Sneak Attack coach hint; passive
+   always-on resistances applied mechanically (Draconic poison-resist is a reminder
+   only — needs PartyMember.damageResistances threaded); Channel Divinity for Rondez.
 7. **Weapon/feat data**: derive attack math from rules; deepen the coach layer.
 8. **Light PC edits / leveling-via-reimport**: durable identity vs session state.
 8. **Multi-encounter sessions / campaigns**: the deferred prep-richness (shelves,
