@@ -6,6 +6,7 @@ import type { ActiveCombat, CombatantSnapshot } from '../../domain/combat'
 import { InitiativeRail } from './InitiativeRail'
 import { ActionPicker } from './ActionPicker'
 import { RulingCard } from './RulingCard'
+import { SavePanel } from './SavePanel'
 
 /** Rebuild an adjudicator Combatant from a live snapshot + derived conditions. */
 function toCombatant(snap: CombatantSnapshot, conditions: string[], hpCurrent: number): Combatant {
@@ -40,6 +41,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null)
   const [selectedAttackName, setSelectedAttackName] = useState<string | null>(null)
   const [within5ft, setWithin5ft] = useState<boolean | undefined>(undefined)
+  const [saveOpen, setSaveOpen] = useState(false)
 
   const ordered = live.combatants
   const active = ordered[live.turnIndex]
@@ -86,6 +88,9 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
           Round <b>{live.round}</b> · Turn <b>{active?.name ?? '—'}</b>
         </span>
         <div className="topbar-actions">
+          <button type="button" className="btn ghost" onClick={() => setSaveOpen(true)}>
+            Call save
+          </button>
           <button type="button" className="btn ghost" onClick={onEndCombat}>
             End combat
           </button>
@@ -149,6 +154,10 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
           )}
         </div>
       </main>
+
+      {saveOpen && (
+        <SavePanel combatants={ordered} snapshots={combat.snapshots} onClose={() => setSaveOpen(false)} />
+      )}
     </div>
   )
 }
