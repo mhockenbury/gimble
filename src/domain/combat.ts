@@ -8,7 +8,7 @@
  *    the initial snapshots + the event sequence. Nothing derived is stored, so it
  *    can never drift. "Undo last" = drop the last event and re-reduce.
  */
-import type { Ability, Attack, Spell } from './types'
+import type { Ability, Attack, Feature, Spell } from './types'
 
 export interface ConditionInstance {
   /** key into conditions_2024.json, or a free-form display-only tag. */
@@ -49,6 +49,8 @@ export interface CombatantSnapshot {
   /** known spells (casters); carried so the live action picker can offer them. */
   spells?: Spell[]
   spellSaveDC?: number
+  /** class/race/feat features (reminders + toggleable effects like Rage). */
+  features?: Feature[]
   damageResistances: string[]
   damageImmunities: string[]
   damageVulnerabilities: string[]

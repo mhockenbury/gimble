@@ -1,17 +1,32 @@
-import type { Attack, Spell } from '../../domain/types'
+import type { Attack, Feature, Spell } from '../../domain/types'
 import type { LiveCombatant } from '../../domain/combat'
 
 interface Props {
   actor: LiveCombatant
   attacks: Attack[]
   spells?: Spell[]
+  features?: Feature[]
+  /** keys of currently-active feature tags (and other conditions) on the actor. */
+  activeFeatureNames?: Set<string>
   selectedAttackName: string | null
   onSelectAttack: (name: string) => void
   onCastSpell: (spell: Spell) => void
+  onToggleFeature?: (featureName: string) => void
 }
 
-/** The active combatant's header + their attacks and spells as tappable buttons. */
-export function ActionPicker({ actor, attacks, spells, selectedAttackName, onSelectAttack, onCastSpell }: Props) {
+/** The active combatant's header + their attacks, spells, and features. */
+export function ActionPicker({
+  actor,
+  attacks,
+  spells,
+  features,
+  activeFeatureNames,
+  selectedAttackName,
+  onSelectAttack,
+  onCastSpell,
+  onToggleFeature,
+}: Props) {
+  const active = activeFeatureNames ?? new Set<string>()
   return (
     <section className="panel action-panel">
       <header className="active-head">
@@ -69,6 +84,35 @@ export function ActionPicker({ actor, attacks, spells, selectedAttackName, onSel
                 </button>
               ))}
             </div>
+          </>
+        )}
+
+        {features && features.length > 0 && (
+          <>
+            <div className="col-label features-label">Features</div>
+            <ul className="feature-list">
+              {features.map((f) => {
+                const on = active.has(f.name)
+                return (
+                  <li key={f.name} className={'feature' + (on ? ' on' : '')}>
+                    <div className="feat-main">
+                      <span className="feat-name">{f.name}</span>
+                      <span className="feat-reminder">{f.reminder}</span>
+                    </div>
+                    {f.toggleable && onToggleFeature && (
+                      <button
+                        type="button"
+                        className={'feat-toggle' + (on ? ' on' : '')}
+                        onClick={() => onToggleFeature(f.name)}
+                        aria-pressed={on}
+                      >
+                        {on ? 'Active — turn off' : 'Activate'}
+                      </button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
           </>
         )}
       </div>

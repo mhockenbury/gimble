@@ -32,6 +32,7 @@ export function snapshotCombatant(c: Combatant, entry: SnapshotEntry): Combatant
     attacks: c.attacks,
     spells: c.spells,
     spellSaveDC: c.spellSaveDC,
+    features: c.features,
     damageResistances: c.damageResistances,
     damageImmunities: c.damageImmunities,
     damageVulnerabilities: c.damageVulnerabilities,

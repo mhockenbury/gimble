@@ -15,11 +15,12 @@
  *   2 — added hpMax to PCs
  *   3 — Val's cantrips moved to structured spells + spellSaveDC
  *   4 — added Rondez (Cleric) + Kekha (Barbarian)
+ *   5 — added Kekha's features (Rage toggle, Reckless Attack, Savage Attacker)
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
 
-export const IMPORT_VERSION = 4
+export const IMPORT_VERSION = 5
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,
@@ -198,6 +199,16 @@ export const KEKHA: PartyMember = {
       canRanged: false,
       desc: 'Bonus-action off-hand attack (no ability mod to damage).',
     },
+  ],
+  features: [
+    {
+      name: 'Rage',
+      reminder: 'While Raging: add +2 damage to STR melee attacks; resistance to bludgeoning, piercing, and slashing.',
+      toggleable: true,
+      whileActive: { resistances: ['bludgeoning', 'piercing', 'slashing'], meleeBonusDamage: 2 },
+    },
+    { name: 'Reckless Attack', reminder: 'You may attack with Advantage — but attacks against you have Advantage until your next turn.' },
+    { name: 'Savage Attacker (feat)', reminder: 'Once per turn, reroll your weapon damage dice and use either total.' },
   ],
 }
 

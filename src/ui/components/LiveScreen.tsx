@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react'
 import { useCombat } from '../useCombat'
 import {
   adjudicateAttack,
+  applyActiveFeatures,
   attackSpellToAttack,
   concentrationCheckDC,
   concentrationTag,
+  featureTag,
   isConcentrationTag,
 } from '../../engine'
 import type { Ability, Attack, AttackMode, Combatant, Spell } from '../../domain/types'
@@ -22,9 +24,11 @@ interface SavePrefill {
   onFailCondition?: string
 }
 
-/** Rebuild an adjudicator Combatant from a live snapshot + derived conditions. */
+/** Rebuild an adjudicator Combatant from a live snapshot + derived conditions, then
+ *  apply any active toggleable features (e.g. Rage → b/p/s resistance). Active
+ *  features are tracked as tags in the live conditions. */
 function toCombatant(snap: CombatantSnapshot, conditions: string[], hpCurrent: number): Combatant {
-  return {
+  const base: Combatant = {
     id: snap.instanceId,
     name: snap.name,
     ac: snap.ac,
@@ -38,9 +42,11 @@ function toCombatant(snap: CombatantSnapshot, conditions: string[], hpCurrent: n
     damageImmunities: snap.damageImmunities,
     damageVulnerabilities: snap.damageVulnerabilities,
     attacks: snap.attacks,
+    features: snap.features,
     isPC: snap.isPC,
     coaching: snap.coaching,
   }
+  return applyActiveFeatures(base, new Set(conditions))
 }
 
 interface Props {
@@ -105,6 +111,14 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
     resetInteraction()
     setSavePrefill(null)
     setSaveOpen(false)
+  }
+
+  /** Toggle a feature (e.g. Rage) on the active combatant: add/remove its tag. */
+  const onToggleFeature = (featureName: string) => {
+    if (!active) return
+    const tag = featureTag(featureName)
+    if (active.conditions.some((c) => c.key === tag)) actions.removeCondition(active.instanceId, tag)
+    else actions.addCondition(active.instanceId, { key: tag, isFreeform: true })
   }
 
   /** If a combatant that's concentrating just took damage, queue a CON check banner. */
@@ -190,6 +204,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
             actor={active}
             attacks={activeSnap.attacks}
             spells={activeSnap.spells}
+            features={activeSnap.features}
+            activeFeatureNames={new Set(active.conditions.map((c) => c.key))}
             selectedAttackName={selectedAttackName}
             onSelectAttack={(name) => {
               setCastAttack(null)
@@ -198,6 +214,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
               setModeOverride(null)
             }}
             onCastSpell={onCastSpell}
+            onToggleFeature={onToggleFeature}
           />
         ) : (
           <section className="panel action-panel" />

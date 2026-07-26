@@ -4,7 +4,7 @@
  * difficulty/campaigns) is deferred — this is the family-playtest MVP.
  */
 import type { ActiveCombat, CombatantSnapshot } from './combat'
-import type { Ability, Combatant, Spell } from './types'
+import type { Ability, Combatant, Feature, Spell } from './types'
 import { combatantFromSRD } from './creatures'
 import { snapshotCombatant } from './snapshot'
 
@@ -24,6 +24,8 @@ export interface PartyMember {
   spells?: Spell[]
   /** spell save DC that targets of this PC's save-spells must beat. */
   spellSaveDC?: number
+  /** class/race/feat features (reminders + toggleable effects like Rage). */
+  features?: Feature[]
   coaching: boolean
 }
 
@@ -71,6 +73,7 @@ function partyToCombatant(pc: PartyMember): Combatant {
     attacks: pc.attacks,
     spells: pc.spells,
     spellSaveDC: pc.spellSaveDC,
+    features: pc.features,
     isPC: true,
     coaching: pc.coaching,
   }

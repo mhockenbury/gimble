@@ -76,6 +76,28 @@ export interface SaveSpell extends SpellBase {
 
 export type Spell = AttackSpell | SaveSpell
 
+/**
+ * A class/race/feat feature (roadmap §2a). Transcribed from the sheet like spells.
+ * `toggleable` features (Rage) can be turned on/off during combat and, while on,
+ * apply `whileActive` effects. gimble surfaces reminders + applies the modeled
+ * effects; it never re-derives the character. Non-toggleable features are pure
+ * coach reminders. (Feature-actions like Breath Weapon are modeled as spells.)
+ */
+export interface Feature {
+  name: string
+  /** plain-language reminder shown in the coach layer. */
+  reminder: string
+  /** true => can be toggled on/off in combat (e.g. Rage). */
+  toggleable?: boolean
+  /** effects applied while a toggleable feature is active. */
+  whileActive?: {
+    /** damage types this creature RESISTS while active (e.g. Rage: b/p/s). */
+    resistances?: string[]
+    /** flat bonus damage to note on the creature's melee attacks (e.g. Rage +2). */
+    meleeBonusDamage?: number
+  }
+}
+
 export interface Combatant {
   id: string
   name: string
@@ -97,6 +119,8 @@ export interface Combatant {
   spells?: Spell[]
   /** spell save DC for this caster's save-spells. */
   spellSaveDC?: number
+  /** class/race/feat features (reminders + toggleable effects). */
+  features?: Feature[]
   isPC: boolean
   /** per-combatant teaching toggle. */
   coaching: boolean
