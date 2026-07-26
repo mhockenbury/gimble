@@ -1,0 +1,112 @@
+# gimble — Roadmap & Extensibility Plan
+
+Living document. Records the direction toward the *full gameplay experience* so
+today's decisions leave room for it — without building it all now. Newest thinking
+at the top of each section. Pair with `decisions.md` (what/why, chronological).
+
+## Guiding principle (unchanged)
+
+gimble adjudicates; it never replaces the physical game. Every expansion below is
+"give the DM/players faster, correct rulings" — not "simulate the game." Data and
+features earn their way in through real family playtests.
+
+---
+
+## 1. Current foundations (what we can build on)
+
+- **Engine**: pure adjudicator (attacks, saves, adv/disadv netting, conditions,
+  damage) + a snapshot/event-log combat reducer (undoable).
+- **Data**:
+  - SRD 2024 creatures — bundled JSON from Open5e (`srd2024_creatures.json`).
+  - Conditions — hand-authored `conditions_2024.json` (mechanics the API lacks).
+  - PCs — transcribed from Roll20 PDF exports, persisted in IndexedDB, versioned
+    (`IMPORT_VERSION`) so stat corrections migrate to existing users.
+- **Persistence**: Dexie/IndexedDB `party` store (extensible to more stores).
+
+## 2. Data sources — how far Open5e takes us
+
+Verified Open5e v2 exposes: `/spells`, `/feats`, `/weapons`, `/armor`, `/items`,
+`/magicitems`, `/classes`, `/species`, `/backgrounds`, `/conditions`. So the
+*reference* side of "full gameplay" is data-available under CC-BY-4.0, same as
+creatures. Ingestion pattern is already proven (build-time pull → bundled JSON →
+in-memory).
+
+**What each unlocks (roughly in likely-need order):**
+
+| Data | Enables | Notes |
+|------|---------|-------|
+| **Spells** | Spell-based attacks & saves with real DCs/damage; "cast X" flow | Biggest gameplay lever for casters (we have a Druid). Open5e spell objects carry level, school, save ability, damage, range. |
+| **Weapons** | Weapon properties (finesse, thrown, versatile, mastery) instead of hand-modeled | Would let PC/monster attacks derive to-hit/damage from rules, not transcription. |
+| **Feats / class features** | Coach-layer depth ("you have Sneak Attack…"), leveling | Ties to the known-abilities table the coach layer already anticipates. |
+| **Magic items / equipment** | Attunement, item-granted attacks/bonuses, inventory | Lower priority for combat adjudication; matters for "get new equipment." |
+| **Classes / species / backgrounds** | Character creation / leveling from scratch in-app | Only needed if we build a full character builder (see §4 — likely we defer to Roll20 as source of truth). |
+
+**Recommendation:** ingest **spells first** when we go past PDF-static PCs —
+it's the highest adjudication value and directly serves the caster experience.
+Weapons second (to reduce transcription). The rest are character-builder concerns
+we can defer.
+
+## 3. The PC data model tension (the real design question)
+
+Today a PC is a **static snapshot** transcribed from a Roll20 PDF: fixed AC, saves,
+attacks, hpMax. That's correct for *running* a fight, but the "full experience"
+means PCs **change between sessions**: level up, swap prepared spells, gain
+equipment, take feats.
+
+Two philosophies, and we should pick a direction now even if we implement later:
+
+- **(A) gimble stays a runner; Roll20 stays the character source of truth.**
+  Re-export the PDF after leveling → re-import. gimble never owns character
+  progression. Simplest; leans on tools that already do this well. The
+  `IMPORT_VERSION` migration + a real in-app import UI make re-import painless.
+- **(B) gimble becomes a character manager too.** Store editable PCs, support
+  leveling/spell-prep/equipment in-app using Open5e class/spell/item data. Much
+  bigger; overlaps with what Roll20/D&D Beyond already do well.
+
+**Leaning (A)** — it matches the "adjudicate, don't replace" principle and avoids
+rebuilding a character builder. The extensibility we need for (A):
+- **In-app PDF import** (drop a file → parse → save/update by id). Replaces
+  code-edit transcription. *Next-tier priority.*
+- **Editable stored PCs** (tweak a stat, add a one-off item bonus, mark a spell
+  prepared) — a light overlay on the imported base, NOT a full builder. The Dexie
+  `StoredPC` + versioning already anticipates edit-vs-reimport reconciliation.
+- **Per-session PC state** (current HP, prepared spells for the day) vs **durable
+  PC identity** (the sheet). Keep these separate so a re-import doesn't wipe
+  session state, and a level-up doesn't confuse a mid-session fight.
+
+## 4. Data model extensibility to preserve now
+
+So future work doesn't require reshaping the core:
+
+- **Attacks/spells as a common "action" shape.** Weapon attacks and spell attacks
+  already share the `Attack` structure (to-hit/dice/type/range). Keep spells fitting
+  that shape (a spell attack IS an attack; a spell save reuses `adjudicateSave`),
+  so "cast a spell" is mostly a data + picker problem, not new engine work.
+- **Conditions carry source + expiry** (already in `ConditionInstance`). This is
+  what lets "on a failed save, apply Poisoned until save-ends" work and later tie
+  to spell durations/concentration. Duration *automation* stays deferred; the
+  shape is ready.
+- **Effects reference conditions by key** — a spell/trap's "on fail" outcome is a
+  condition key + optional duration, applied via the existing `condition-add`
+  event. (Implemented for saves→conditions; see decisions.md.)
+- **New Dexie stores are additive** — spells/feats bundled as static reference JSON
+  (like creatures); only *user* state (PCs, encounters, active combat) is persisted.
+
+## 5. Sequenced future iterations (not commitments — a map)
+
+Rough order, each gated on playtest value:
+
+1. **saves → conditions** (DONE / in progress): a failed save can apply a condition.
+2. **Session continuation**: persist active combat (survive browser restart).
+3. **In-app PDF import UI**: self-serve PC import/update, replacing code edits.
+4. **Spell data (Open5e) + "cast a spell" flow**: real spell attacks/saves/damage,
+   starting with the party's known cantrips/spells.
+5. **Condition duration automation**: tick/expire conditions on turn advance using
+   the expiry data already modeled.
+6. **Weapon/feat data**: derive attack math from rules; deepen the coach layer.
+7. **Light PC edits / leveling-via-reimport**: durable identity vs session state.
+8. **Multi-encounter sessions / campaigns**: the deferred prep-richness (shelves,
+   difficulty, campaign grouping) from the original design.
+
+Magic items, full character building, and anything resembling a VTT remain out of
+scope unless a playtest proves the need.

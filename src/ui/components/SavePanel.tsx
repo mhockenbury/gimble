@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react'
 import type { Ability, Combatant } from '../../domain/types'
-import type { CombatantSnapshot, LiveCombatant } from '../../domain/combat'
+import type { CombatantSnapshot, ConditionInstance, LiveCombatant } from '../../domain/combat'
 import { adjudicateSave } from '../../engine'
+import { conditionKeys, getCondition } from '../../domain/conditions'
 
 interface Props {
   combatants: LiveCombatant[]
   snapshots: CombatantSnapshot[]
+  /** apply a condition to a target (on a failed save). */
+  onApplyCondition: (target: string, condition: ConditionInstance) => void
   onClose: () => void
 }
 
@@ -40,17 +43,21 @@ function toCombatant(snap: CombatantSnapshot, conditions: string[]): Combatant {
 }
 
 /**
- * DM-initiated saving throw: "everyone make a DEX save vs DC 15." Pick ability + DC,
- * choose targets, and gimble shows each what to roll (auto-fails/disadvantage
- * factored). The effect itself is human-adjudicated — a save avoids/halves whatever
- * the DM described; gimble states the roll.
+ * DM-initiated saving throw: "everyone make a DEX save vs DC 15." Pick ability + DC
+ * (+ optional condition on failure), choose targets, and gimble shows each what to
+ * roll. The DM marks pass/fail from the physical roll; on a failure, if a condition
+ * was set, one tap applies it. gimble states; the human confirms the outcome.
  */
-export function SavePanel({ combatants, snapshots, onClose }: Props) {
+export function SavePanel({ combatants, snapshots, onApplyCondition, onClose }: Props) {
   const [ability, setAbility] = useState<Ability>('dex')
   const [dc, setDc] = useState('15')
   const [effect, setEffect] = useState('')
+  const [onFailCondition, setOnFailCondition] = useState<string>('') // '' = none
   const [targetIds, setTargetIds] = useState<Set<string>>(new Set())
   const [rolled, setRolled] = useState(false)
+  /** per-target outcome the DM marked, and whether the condition was applied. */
+  const [outcomes, setOutcomes] = useState<Record<string, 'pass' | 'fail'>>({})
+  const [applied, setApplied] = useState<Set<string>>(new Set())
 
   const toggleTarget = (id: string) =>
     setTargetIds((prev) => {
@@ -74,6 +81,16 @@ export function SavePanel({ combatants, snapshots, onClose }: Props) {
         return { id: c.instanceId, name: c.name, ruling: adjudicateSave(actor, ability, dcNum, effect) }
       })
   }, [rolled, combatants, targetIds, snapshots, ability, dcNum, effect])
+
+  const mark = (id: string, outcome: 'pass' | 'fail') => setOutcomes((p) => ({ ...p, [id]: outcome }))
+
+  const applyCondition = (id: string) => {
+    if (!onFailCondition) return
+    onApplyCondition(id, { key: onFailCondition, source: effect || undefined })
+    setApplied((p) => new Set(p).add(id))
+  }
+
+  const condLabel = onFailCondition ? (getCondition(onFailCondition)?.name ?? onFailCondition) : ''
 
   return (
     <div className="save-overlay" role="dialog" aria-label="Call a saving throw">
@@ -115,11 +132,30 @@ export function SavePanel({ combatants, snapshots, onClose }: Props) {
               />
               <input
                 className="save-effect"
-                placeholder="Effect (e.g. Dragon's breath — half on save)"
+                placeholder="Effect (e.g. Poison Spray)"
                 value={effect}
                 onChange={(e) => setEffect(e.target.value)}
                 aria-label="Effect description"
               />
+            </div>
+            <div className="save-row">
+              <label className="save-label" htmlFor="save-cond">
+                On fail
+              </label>
+              <select
+                id="save-cond"
+                className="save-cond"
+                value={onFailCondition}
+                onChange={(e) => setOnFailCondition(e.target.value)}
+                aria-label="Condition to apply on a failed save"
+              >
+                <option value="">No condition</option>
+                {conditionKeys().map((k) => (
+                  <option key={k} value={k}>
+                    {getCondition(k)?.name ?? k}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="save-row">
               <span className="save-label">Who saves?</span>
@@ -154,15 +190,49 @@ export function SavePanel({ combatants, snapshots, onClose }: Props) {
             <p className="save-prompt num">
               {ABILITIES.find((a) => a.key === ability)?.label} save · DC {dcNum}
               {effect ? ` · ${effect}` : ''}
+              {condLabel ? ` · on fail: ${condLabel}` : ''}
             </p>
             <ul className="save-list">
-              {rulings.map((r) => (
-                <li key={r.id} className={'save-result' + (r.ruling.autoFail ? ' autofail' : '')}>
-                  <span className="sr-name">{r.name}</span>
-                  <span className="sr-roll display num">{r.ruling.headline}</span>
-                  {r.ruling.coach.length > 0 && <span className="sr-coach">{r.ruling.coach[0]}</span>}
-                </li>
-              ))}
+              {rulings.map((r) => {
+                const outcome = r.ruling.autoFail ? 'fail' : outcomes[r.id]
+                return (
+                  <li key={r.id} className={'save-result' + (r.ruling.autoFail ? ' autofail' : '')}>
+                    <span className="sr-name">{r.name}</span>
+                    <span className="sr-roll display num">{r.ruling.headline}</span>
+                    <span className="sr-actions">
+                      {!r.ruling.autoFail && (
+                        <>
+                          <button
+                            type="button"
+                            className={'sr-mark pass' + (outcome === 'pass' ? ' on' : '')}
+                            onClick={() => mark(r.id, 'pass')}
+                          >
+                            Passed
+                          </button>
+                          <button
+                            type="button"
+                            className={'sr-mark fail' + (outcome === 'fail' ? ' on' : '')}
+                            onClick={() => mark(r.id, 'fail')}
+                          >
+                            Failed
+                          </button>
+                        </>
+                      )}
+                      {outcome === 'fail' && onFailCondition && (
+                        <button
+                          type="button"
+                          className="sr-apply"
+                          disabled={applied.has(r.id)}
+                          onClick={() => applyCondition(r.id)}
+                        >
+                          {applied.has(r.id) ? `✓ ${condLabel}` : `Apply ${condLabel}`}
+                        </button>
+                      )}
+                    </span>
+                    {r.ruling.coach.length > 0 && <span className="sr-coach">{r.ruling.coach[0]}</span>}
+                  </li>
+                )
+              })}
             </ul>
             <button type="button" className="btn ghost" onClick={() => setRolled(false)}>
               ← Change

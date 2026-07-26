@@ -1043,3 +1043,54 @@
   font-size: 12px;
   color: var(--ink-dim);
 }
+
+/* ---- save panel: condition on fail + pass/fail marking ---- */
+.save-cond {
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.sr-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: end;
+}
+.sr-mark {
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.sr-mark.pass.on {
+  border-color: var(--hit);
+  color: var(--hit);
+  background: rgba(111, 207, 127, 0.1);
+}
+.sr-mark.fail.on {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: rgba(229, 100, 107, 0.1);
+}
+.sr-apply {
+  background: var(--amber);
+  color: #1a1408;
+  border: none;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 4px 11px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.sr-apply:disabled {
+  background: transparent;
+  color: var(--hit);
+  border: 1px solid rgba(111, 207, 127, 0.4);
+  cursor: default;
+}

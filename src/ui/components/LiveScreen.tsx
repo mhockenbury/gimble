@@ -156,7 +156,12 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
       </main>
 
       {saveOpen && (
-        <SavePanel combatants={ordered} snapshots={combat.snapshots} onClose={() => setSaveOpen(false)} />
+        <SavePanel
+          combatants={ordered}
+          snapshots={combat.snapshots}
+          onApplyCondition={(target, condition) => actions.addCondition(target, condition)}
+          onClose={() => setSaveOpen(false)}
+        />
       )}
     </div>
   )

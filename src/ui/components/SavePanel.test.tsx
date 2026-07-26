@@ -53,7 +53,7 @@ describe('SavePanel', () => {
     const user = userEvent.setup()
     const combatants = [live('a', 'Goblin 1'), live('b', 'Goblin 2')]
     const snapshots = [snap('a', 'Goblin 1'), snap('b', 'Goblin 2')]
-    render(<SavePanel combatants={combatants} snapshots={snapshots} onClose={() => {}} />)
+    render(<SavePanel combatants={combatants} snapshots={snapshots} onApplyCondition={() => {}} onClose={() => {}} />)
 
     // DEX is the default ability; DC defaults to 15. Select all + show.
     await user.click(screen.getByRole('button', { name: /Select all/ }))
@@ -68,7 +68,7 @@ describe('SavePanel', () => {
     const user = userEvent.setup()
     const combatants = [live('a', 'Ogre', ['paralyzed'])]
     const snapshots = [snap('a', 'Ogre')]
-    render(<SavePanel combatants={combatants} snapshots={snapshots} onClose={() => {}} />)
+    render(<SavePanel combatants={combatants} snapshots={snapshots} onApplyCondition={() => {}} onClose={() => {}} />)
 
     await user.click(screen.getByRole('button', { name: /Ogre/ }))
     await user.click(screen.getByRole('button', { name: /Show rolls/ }))
@@ -80,11 +80,61 @@ describe('SavePanel', () => {
     const user = userEvent.setup()
     const combatants = [live('a', 'Spider Victim', ['restrained'])]
     const snapshots = [snap('a', 'Spider Victim')]
-    render(<SavePanel combatants={combatants} snapshots={snapshots} onClose={() => {}} />)
+    render(<SavePanel combatants={combatants} snapshots={snapshots} onApplyCondition={() => {}} onClose={() => {}} />)
 
     await user.click(screen.getByRole('button', { name: /Spider Victim/ }))
     await user.click(screen.getByRole('button', { name: /Show rolls/ }))
 
     expect(screen.getByText(/disadvantage/i)).toBeInTheDocument()
+  })
+
+  it('applies the on-fail condition when a target is marked Failed', async () => {
+    const user = userEvent.setup()
+    const applied: { target: string; key: string }[] = []
+    const combatants = [live('a', 'Goblin 1')]
+    const snapshots = [snap('a', 'Goblin 1')]
+    render(
+      <SavePanel
+        combatants={combatants}
+        snapshots={snapshots}
+        onApplyCondition={(target, c) => applied.push({ target, key: c.key })}
+        onClose={() => {}}
+      />,
+    )
+
+    // set on-fail condition = Poisoned, target the goblin, show rolls
+    await user.selectOptions(screen.getByLabelText(/Condition to apply on a failed save/), 'poisoned')
+    await user.click(screen.getByRole('button', { name: 'Goblin 1' }))
+    await user.click(screen.getByRole('button', { name: /Show rolls/ }))
+
+    // mark Failed → Apply Poisoned
+    await user.click(screen.getByRole('button', { name: /Failed/ }))
+    await user.click(screen.getByRole('button', { name: /Apply Poisoned/ }))
+
+    expect(applied).toEqual([{ target: 'a', key: 'poisoned' }])
+    // the button reflects the applied state
+    expect(screen.getByRole('button', { name: /✓ Poisoned/ })).toBeInTheDocument()
+  })
+
+  it('auto-applies nothing but marks a Paralyzed target as auto-failed (still offers the condition)', async () => {
+    const user = userEvent.setup()
+    const applied: string[] = []
+    const combatants = [live('a', 'Ogre', ['paralyzed'])]
+    const snapshots = [snap('a', 'Ogre')]
+    render(
+      <SavePanel
+        combatants={combatants}
+        snapshots={snapshots}
+        onApplyCondition={(_t, c) => applied.push(c.key)}
+        onClose={() => {}}
+      />,
+    )
+    await user.selectOptions(screen.getByLabelText(/Condition to apply on a failed save/), 'stunned')
+    await user.click(screen.getByRole('button', { name: /Ogre/ }))
+    await user.click(screen.getByRole('button', { name: /Show rolls/ }))
+
+    // auto-fail → the Apply button is offered directly (no Pass/Fail needed)
+    await user.click(screen.getByRole('button', { name: /Apply Stunned/ }))
+    expect(applied).toEqual(['stunned'])
   })
 })
