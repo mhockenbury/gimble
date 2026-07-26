@@ -3,6 +3,23 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — SRD attacks hiding in `nonattack_actions`
+
+- **Data-shape gotcha (Open5e SRD 2024):** many single-attack creatures (Rat, Bat,
+  Spider, Djinni, Mimic, …) carry their only attack as PROSE under
+  `nonattack_actions`, with an empty structured `attacks[]`. Reported by Matt (Rat
+  showed no attack in combat). Fixed in `creatures.ts` by parsing those descs.
+- **Attack vs. reaction discriminator:** a `nonattack_action` is an attack iff its
+  `desc` STARTS with `(Melee|Ranged|Melee or Ranged) Attack Roll:`. Reactions (Parry,
+  Redirect Attack, Protection) mention "attack roll" mid-prose but begin with
+  `_Trigger:_`, so anchoring to the start excludes them cleanly (0 false positives).
+- **Primary-damage-only rule:** structure just the FIRST damage clause; a secondary
+  rider ("plus 5 (2d4) Poison damage") must not override a flat primary ("1 Piercing")
+  — pick whichever of dice/flat appears earliest. Riders stay in `desc` (surfaced as
+  prose). Recovered 33 attacks / 32 creatures; only Giant Fly, Seahorse, Shrieker
+  Fungus remain attackless (correct). Regression-guarded by a test asserting exactly
+  that set.
+
 ## 2026-07-26 — Condition duration automation (turn-boundary, derived)
 
 - **Expiry is derived in the fold, never a stored mutation.** The reducer drops a
