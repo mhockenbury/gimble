@@ -100,8 +100,10 @@ Rough order, each gated on playtest value:
 2. **Session continuation** (DONE): active combat persisted to a singleton Dexie
    store; App offers "Resume fight" after a restart. Undo history survives too.
 3. **In-app PDF import UI**: self-serve PC import/update, replacing code edits.
-4. **Spell data (Open5e) + "cast a spell" flow**: real spell attacks/saves/damage,
-   starting with the party's known cantrips/spells.
+4. **"Cast a spell" flow** (DONE): spells are first-class actions on the caster —
+   attack-spells route through the attack path, save-spells open the save panel
+   pre-filled (caster DC + ability + on-fail condition). Per-PC known spells
+   (transcribed from the PDF); no full-library ingest yet.
 5. **Condition duration automation**: tick/expire conditions on turn advance using
    the expiry data already modeled.
 6. **Weapon/feat data**: derive attack math from rules; deepen the coach layer.
@@ -126,9 +128,9 @@ External review (gameplay gaps + architecture). Triage + decisions:
   `within5ft !== false`.
 
 **High-value gameplay (chosen next after bug-fixes):**
-- **Spells as first-class actions** — casters currently route saves through the
-  manual "Call save". Make a spell either a spell-attack or a pre-filled multi-
-  target save (caster's DC + ability). This is roadmap item §5.4 pulled forward.
+- **Spells as first-class actions** (DONE) — attack-spells route to the attack
+  path; save-spells open the save panel pre-filled (caster DC + ability + on-fail
+  condition). Per-PC known spells, no full-library ingest.
 
 **Cheap teaching wins (soon):**
 - **Ranged-in-melee disadvantage** (2024 RAW) — extend the geometry prompt with

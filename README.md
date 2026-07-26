@@ -24,6 +24,9 @@ next.
 - ✅ Saving throws: "Call save" → pick ability + DC + targets → each target's roll
   (auto-fails + disadvantage from conditions factored); a failed save can apply a
   condition (e.g. Poisoned) into live combat
+- ✅ Spells as actions: casters get a "Cast a spell" section — attack-spells
+  (Fire Bolt) route to the ruling card; save-spells (Thunderwave, Entangle) open
+  the save panel pre-filled with the caster's DC, ability, and on-fail condition
 - ✅ Minimal prep: build an encounter (add SRD creatures by name + count, roster
   PCs), set initiative (enemies auto-rolled, PCs enter their d20 + bonus), start
 - ✅ PCs with real attacks: imported from Roll20 character-sheet PDFs (transcribed),
