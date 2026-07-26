@@ -132,6 +132,10 @@ Rough order, each gated on playtest value:
 2. **Session continuation** (DONE): active combat persisted to a singleton Dexie
    store; App offers "Resume fight" after a restart. Undo history survives too.
 3. **In-app PDF import UI**: self-serve PC import/update, replacing code edits.
+   Related: a **custom-creature editor / paste-JSON import** (self-serve monster
+   entry). Foundation shipped 2026-07-26 — `src/data/customCreatures.json` (hand-rolled,
+   merged after the SRD) covers non-SRD/adventure creatures now; the UI reuses that
+   schema + merge path. Seeded Lizardfolk Warden, Nothic, Kuo-toa Marauder from 5e.tools.
 4. **"Cast a spell" flow** (DONE): spells are first-class actions on the caster —
    attack-spells route through the attack path, save-spells open the save panel
    pre-filled (caster DC + ability + on-fail condition). Per-PC known spells

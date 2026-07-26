@@ -3,6 +3,22 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Custom / adventure-specific creatures (hand-rolled JSON)
+
+- **Non-SRD creatures can't be bundled from Open5e** — Lizardfolk Warden, Nothic,
+  Kuo-toa Marauder live in the MM / published adventures (HotB, XMM), which aren't
+  CC-licensed. So they go in a hand-rolled `src/data/customCreatures.json` (same
+  normalized schema), merged into the lookup after the SRD. A custom entry overrides a
+  same-named SRD creature (lets you patch a stat block).
+- **Sourced from 5e.tools bestiary data for accuracy.** Matt asked to source from
+  5e.tools rather than my transcription — right call: my first-pass placeholders were
+  wrong (Warden was AC15/HP32/CR1 with Bite/Bone Pike/Poison Spit, not the AC15/HP78/CR3
+  Flail/Shield block I'd guessed). Transformer `tools/make-custom-creature.py` parses
+  the `{@atkr}/{@hit}/{@damage}` markup into structured attacks[]. 5e.tools blocks
+  direct fetches (403); its data comes from the 5etools-mirror GitHub repos.
+- **UI creator + paste-import deferred** (Matt's call): bundle-as-JSON now, self-serve
+  entry later. The merge path + schema are the foundation both would reuse.
+
 ## 2026-07-26 — Backfill 2014-SRD staples missing from the 2024 SRD
 
 - **The 2024 SRD 5.2 document genuinely omits many staples** — Lizardfolk, Orc, Drow,
