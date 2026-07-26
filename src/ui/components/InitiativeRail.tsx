@@ -29,7 +29,9 @@ export function InitiativeRail({ combatants, activeInstanceId, selectedTargetId,
                   'combatant' +
                   (c.isPC ? ' pc' : '') +
                   (isActive ? ' active' : '') +
-                  (isTarget ? ' target' : '')
+                  (isTarget ? ' target' : '') +
+                  (c.isDead ? ' dead' : '') +
+                  (c.isDown ? ' downed' : '')
                 }
                 onClick={() => onSelectTarget(c.instanceId)}
                 aria-pressed={isTarget}
@@ -37,7 +39,9 @@ export function InitiativeRail({ combatants, activeInstanceId, selectedTargetId,
                 <span className="init num">{c.initiative}</span>
                 <span className="who">
                   <span className="name">{c.name}</span>
-                  <span className="kind">{c.isPC ? 'PC' : 'Enemy'}</span>
+                  <span className="kind">
+                    {c.isDead ? 'Dead' : c.isDown ? 'Down — death saves' : c.isPC ? 'PC' : 'Enemy'}
+                  </span>
                 </span>
                 <span className={'hp' + (bloodied ? ' bloodied' : '') + (c.isAtZeroHP ? ' down' : '')}>
                   <span className="bar">

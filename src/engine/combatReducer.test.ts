@@ -113,6 +113,42 @@ describe('damage & healing events', () => {
   })
 })
 
+describe('0-HP handling', () => {
+  it('a monster at 0 HP is dead (out of the fight), not down', () => {
+    const c = combat([snap({ instanceId: 'g', hpMax: 7, isPC: false })], [ev({ t: 'damage', target: 'g', amount: 9 })])
+    const lc = deriveState(c).combatants[0]
+    expect(lc.isDead).toBe(true)
+    expect(lc.isDown).toBe(false)
+  })
+
+  it('a PC at 0 HP is down (Unconscious + Prone), not dead', () => {
+    const c = combat([snap({ instanceId: 'p', hpMax: 20, isPC: true })], [ev({ t: 'damage', target: 'p', amount: 25 })])
+    const lc = deriveState(c).combatants[0]
+    expect(lc.isDown).toBe(true)
+    expect(lc.isDead).toBe(false)
+    expect(lc.conditions.map((x) => x.key)).toEqual(expect.arrayContaining(['unconscious', 'prone']))
+  })
+
+  it('healing a downed PC clears the down state and its auto conditions', () => {
+    const c = combat(
+      [snap({ instanceId: 'p', hpMax: 20, isPC: true })],
+      [ev({ t: 'damage', target: 'p', amount: 25 }), ev({ t: 'heal', target: 'p', amount: 4 })],
+    )
+    const lc = deriveState(c).combatants[0]
+    expect(lc.isDown).toBe(false)
+    expect(lc.conditions.map((x) => x.key)).not.toContain('unconscious')
+  })
+
+  it('does not duplicate Prone if the PC was already Prone', () => {
+    const c = combat(
+      [snap({ instanceId: 'p', hpMax: 20, isPC: true, initialConditions: [{ key: 'prone' }] })],
+      [ev({ t: 'damage', target: 'p', amount: 25 })],
+    )
+    const lc = deriveState(c).combatants[0]
+    expect(lc.conditions.filter((x) => x.key === 'prone')).toHaveLength(1)
+  })
+})
+
 describe('temporary HP', () => {
   it('absorbs damage before real HP', () => {
     const c = combat(

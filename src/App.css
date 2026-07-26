@@ -126,6 +126,22 @@
 .combatant.target {
   border-color: var(--danger);
 }
+.combatant.dead {
+  opacity: 0.5;
+}
+.combatant.dead .name {
+  text-decoration: line-through;
+  color: var(--ink-faint);
+}
+.combatant.dead .init {
+  color: var(--ink-faint);
+}
+.combatant.downed {
+  border-color: var(--danger-deep);
+}
+.combatant.downed .kind {
+  color: var(--danger);
+}
 .combatant .init {
   font-family: var(--display);
   font-size: 20px;

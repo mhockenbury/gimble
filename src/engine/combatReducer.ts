@@ -61,6 +61,13 @@ export function deriveState(combat: ActiveCombat): LiveState {
 
   const combatants: LiveCombatant[] = ordered.map((s) => {
     const acc = accById.get(s.instanceId)!
+    const atZero = acc.hp === 0
+    // 0-HP handling (derived, so healing reverses it and undo stays clean):
+    //  - a non-PC dies at 0 (out of the fight);
+    //  - a PC drops Unconscious + Prone (death-save tracking deferred).
+    const isDead = atZero && !s.isPC
+    const isDown = atZero && s.isPC
+    const conditions = isDown ? withDownedConditions(acc.conditions) : acc.conditions
     return {
       instanceId: s.instanceId,
       name: s.name,
@@ -71,12 +78,23 @@ export function deriveState(combat: ActiveCombat): LiveState {
       initiative: s.initiative,
       isPC: s.isPC,
       coaching: s.coaching,
-      conditions: acc.conditions,
+      conditions,
       isAtZeroHP: acc.isAtZeroHP,
+      isDead,
+      isDown,
     }
   })
 
   return { round, turnIndex, combatants }
+}
+
+/** A downed PC (0 HP) is Unconscious and Prone; add those if not already present. */
+function withDownedConditions(conditions: ConditionInstance[]): ConditionInstance[] {
+  const out = [...conditions]
+  for (const key of ['unconscious', 'prone']) {
+    if (!out.some((c) => c.key === key)) out.push({ key, source: '0 HP' })
+  }
+  return out
 }
 
 /** Apply one non-turn event to a single combatant's accumulator (mutates acc). */

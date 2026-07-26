@@ -92,6 +92,10 @@ export interface LiveCombatant {
   conditions: ConditionInstance[]
   /** true iff hpCurrent is currently 0 (reflects present state; healing clears it). */
   isAtZeroHP: boolean
+  /** a non-PC at 0 HP: dead/out of the fight (5e non-boss monsters die at 0). */
+  isDead: boolean
+  /** a PC at 0 HP: down and making death saves (auto Unconscious + Prone). */
+  isDown: boolean
 }
 
 /** Derived whole-combat view. */

@@ -45,6 +45,8 @@ function live(id: string, name: string, conditions: string[] = []): LiveCombatan
     coaching: false,
     conditions: conditions.map((key) => ({ key })),
     isAtZeroHP: false,
+    isDead: false,
+    isDown: false,
   }
 }
 
