@@ -9,8 +9,9 @@
  */
 import { describe, it, expect } from 'vitest'
 import { combatantFromSRD } from '../domain/creatures'
+import { snapshotCombatant } from '../domain/snapshot'
 import type { Attack, Combatant } from '../domain/types'
-import type { ActiveCombat, CombatantSnapshot } from '../domain/combat'
+import type { ActiveCombat } from '../domain/combat'
 import { adjudicateAttack } from './adjudicateAttack'
 import { classifyAttack, buildDamageEvent } from './resolveAttack'
 import { applyEvent, deriveState, undoLast } from './combatReducer'
@@ -47,29 +48,7 @@ function selaCombatant(): Combatant {
   }
 }
 
-/** Snapshot a Combatant into a CombatantSnapshot (what combat-start will do). */
-function snapshotOf(c: Combatant, initiative: number): CombatantSnapshot {
-  return {
-    instanceId: c.id,
-    sourceRef: { kind: c.isPC ? 'pc' : 'srd', id: c.id },
-    name: c.name,
-    ac: c.ac,
-    hpMax: c.hpMax,
-    hpInitial: c.hpCurrent, // snapshot current HP — a PC may enter already damaged
-    tempHPInitial: 0,
-    saves: c.saves,
-    passivePerception: c.passivePerception,
-    attacks: c.attacks,
-    damageResistances: c.damageResistances,
-    damageImmunities: c.damageImmunities,
-    damageVulnerabilities: c.damageVulnerabilities,
-    coaching: c.coaching,
-    initiative,
-    turnOrder: 0,
-    isPC: c.isPC,
-    initialConditions: c.conditions.map((k) => ({ key: k })),
-  }
-}
+const snapshotOf = (c: Combatant, initiative: number) => snapshotCombatant(c, { initiative, turnOrder: 0 })
 
 describe('LIVE LOOP: Sela attacks a Restrained Goblin, hit, records damage, then undo', () => {
   it('runs the full loop and undo restores exact prior HP', () => {
