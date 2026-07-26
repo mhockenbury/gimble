@@ -3,6 +3,26 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — First live-session feedback fixes
+
+After the first family playtest (played with the bundled PCs; Roll20 was down). Matt's
+feedback → three fixes shipped, one feature planned:
+- **Crits/fumbles felt "missing".** The engine already handled nat20/nat1, but the
+  natural-die entry was an easy-to-skip toggle. Reframed as an explicit prompt with
+  prominent Nat-20/Nat-1 buttons + LOUD gold "★ CRITICAL HIT!" / red "✕ Critical miss!"
+  banners; added a `fumble` flag so a nat-1 miss reads distinctly.
+- **Death saves easy to miss visually → full tracking.** New `death-save` event; reducer
+  derives 3-success (Stable) / 3-fail (Dead) with heal-reset, all from the log (undo-safe).
+  Loud red "DOWN — DEATH SAVES" banner + pips + tap buttons in the rail.
+- **PC equipment missing/wrong.** Root cause: transcription read only the Combat
+  Reference Attacks table; weapons also live on the separate Inventory page (Val's Sickle
+  was Inventory-only). Full re-audit of all four sheets — added real gear, removed
+  fabricated entries (Ervid's Shortsword/Shortbow), fixed Rondez Cure Wounds→Healing Word.
+  See [[feedback-gimble-pc-equipment-source]]. IMPORT_VERSION → 13.
+- **PLANNED next: multiple simultaneous combats** (split party). Matt wants to run a
+  separated player's solo fight alongside the main party's. Requires moving the single
+  activeCombat singleton → multiple named combats + a switcher. Deferred to a focused pass.
+
 ## 2026-07-26 — Pre-playtest table-friction batch (review items A/B/C/E/F)
 
 From an external review of remaining gameplay gaps. Built A, B, C, E, F; deferred D
