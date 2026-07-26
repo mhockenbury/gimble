@@ -18,11 +18,12 @@
  *   5 — added Kekha's features (Rage toggle, Reckless Attack, Savage Attacker)
  *   6 — added Rondez's Cure Wounds (heal spell)
  *   7 — Reckless Attack made a toggleable advantage feature
+ *   8 — Val Breath Weapon (feature-action) + Darkvision/poison-resist reminders
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
 
-export const IMPORT_VERSION = 7
+export const IMPORT_VERSION = 8
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,
@@ -131,6 +132,15 @@ export const VAL: PartyMember = {
     // Save cantrip/spell (routes to the save panel, pre-filled).
     { kind: 'save', name: 'Thunderwave', level: 1, concentration: false, saveAbility: 'con', range: 0, area: '15 ft cube', damageDice: '2d8', damageType: 'thunder', desc: 'Each creature in a 15-ft cube makes a CON save; 2d8 thunder on a failure (half on success), pushed 10 ft.' },
     { kind: 'save', name: 'Entangle', level: 1, concentration: true, saveAbility: 'str', range: 90, area: '20 ft square', damageDice: null, damageType: null, onFailCondition: 'restrained', desc: 'Creatures in a 20-ft square make a STR save or be Restrained by grasping weeds.' },
+  ],
+  features: [
+    {
+      name: 'Breath Weapon (Poison)',
+      reminder: 'Replace one attack: each creature in a 15-ft line makes a DEX save vs DC 12 or takes 1d10 poison (half on success). Black Draconic ancestry.',
+      action: { saveAbility: 'dex', dc: 12, area: '15 ft line', damageDice: '1d10', damageType: 'poison' },
+    },
+    { name: 'Darkvision', reminder: 'You can see in dim light within 60 ft as if bright, and in darkness as dim (60 ft).' },
+    { name: 'Damage Resistance (Poison)', reminder: 'You have resistance to poison damage (Draconic ancestry).' },
   ],
 }
 

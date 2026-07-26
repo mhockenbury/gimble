@@ -12,6 +12,7 @@ interface Props {
   onSelectAttack: (name: string) => void
   onCastSpell: (spell: Spell) => void
   onToggleFeature?: (featureName: string) => void
+  onUseFeatureAction?: (feature: Feature) => void
 }
 
 /** The active combatant's header + their attacks, spells, and features. */
@@ -25,6 +26,7 @@ export function ActionPicker({
   onSelectAttack,
   onCastSpell,
   onToggleFeature,
+  onUseFeatureAction,
 }: Props) {
   const active = activeFeatureNames ?? new Set<string>()
   return (
@@ -99,6 +101,11 @@ export function ActionPicker({
                       <span className="feat-name">{f.name}</span>
                       <span className="feat-reminder">{f.reminder}</span>
                     </div>
+                    {f.action && onUseFeatureAction && (
+                      <button type="button" className="feat-use" onClick={() => onUseFeatureAction(f)}>
+                        Use →
+                      </button>
+                    )}
                     {f.toggleable && onToggleFeature && (
                       <button
                         type="button"

@@ -84,17 +84,32 @@ export interface HealSpell extends SpellBase {
 
 export type Spell = AttackSpell | SaveSpell | HealSpell
 
+/** A feature that is a save-based combat action (Breath Weapon, Turn Undead). Like a
+ *  SaveSpell but carries its own DC (e.g. Breath Weapon uses CON, not the spell DC). */
+export interface FeatureSaveAction {
+  saveAbility: Ability
+  dc: number
+  /** area note for the DM, e.g. "15 ft line". */
+  area?: string
+  damageDice?: string
+  damageType?: string
+  onFailCondition?: string
+}
+
 /**
  * A class/race/feat feature (roadmap §2a). Transcribed from the sheet like spells.
  * `toggleable` features (Rage) can be turned on/off during combat and, while on,
- * apply `whileActive` effects. gimble surfaces reminders + applies the modeled
- * effects; it never re-derives the character. Non-toggleable features are pure
- * coach reminders. (Feature-actions like Breath Weapon are modeled as spells.)
+ * apply `whileActive` effects. A feature with an `action` is a castable save (Breath
+ * Weapon). gimble surfaces reminders + applies modeled effects; it never re-derives
+ * the character. Plain features are pure coach reminders.
  */
 export interface Feature {
   name: string
   /** plain-language reminder shown in the coach layer. */
   reminder: string
+  /** a feature that IS a combat action (e.g. Breath Weapon = a save). Rendered as a
+   *  castable action; carries its own DC (not the spell save DC). */
+  action?: FeatureSaveAction
   /** true => can be toggled on/off in combat (e.g. Rage). */
   toggleable?: boolean
   /** effects applied while a toggleable feature is active. */

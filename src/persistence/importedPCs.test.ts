@@ -75,6 +75,15 @@ describe('Val — verified transcription (Dragonborn Druid 1, a caster)', () => 
     expect(VAL.spellSaveDC).toBe(12)
   })
 
+  it('has a Breath Weapon feature-action (DEX save DC 12, 1d10 poison, 15-ft line)', () => {
+    const bw = VAL.features!.find((f) => /breath weapon/i.test(f.name))!
+    expect(bw.action).toBeDefined()
+    expect(bw.action?.saveAbility).toBe('dex')
+    expect(bw.action?.dc).toBe(12)
+    expect(bw.action?.damageDice).toBe('1d10')
+    expect(bw.action?.area).toMatch(/line/i)
+  })
+
   it('keeps Shillelagh as a weapon attack (1d8 + 2, melee)', () => {
     const sh = VAL.attacks.find((a) => a.name === 'Shillelagh')!
     expect(sh.canMelee).toBe(true)

@@ -9,7 +9,7 @@ import {
   featureTag,
   isConcentrationTag,
 } from '../../engine'
-import type { Ability, Attack, AttackMode, Combatant, HealSpell, Spell } from '../../domain/types'
+import type { Ability, Attack, AttackMode, Combatant, Feature, HealSpell, Spell } from '../../domain/types'
 import type { Cover } from '../../engine'
 import type { ActiveCombat, CombatantSnapshot, LiveCombatant } from '../../domain/combat'
 import { InitiativeRail } from './InitiativeRail'
@@ -131,6 +131,19 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
     else actions.addCondition(active.instanceId, { key: tag, isFreeform: true })
   }
 
+  /** Use a feature-action (Breath Weapon): open the save panel pre-filled from it. */
+  const onUseFeatureAction = (feature: Feature) => {
+    if (!feature.action) return
+    const a = feature.action
+    setSavePrefill({
+      ability: a.saveAbility,
+      dc: a.dc,
+      effect: `${feature.name}${a.area ? ` (${a.area})` : ''}`,
+      onFailCondition: a.onFailCondition,
+    })
+    setSaveOpen(true)
+  }
+
   /** If a combatant that's concentrating just took damage, queue a CON check banner. */
   const maybePromptConcentration = (t: LiveCombatant, damage: number) => {
     const conc = t.conditions.find((c) => isConcentrationTag(c.key))
@@ -229,6 +242,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
             }}
             onCastSpell={onCastSpell}
             onToggleFeature={onToggleFeature}
+            onUseFeatureAction={onUseFeatureAction}
           />
         ) : (
           <section className="panel action-panel" />
