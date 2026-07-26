@@ -9,12 +9,13 @@ import {
   featureTag,
   isConcentrationTag,
 } from '../../engine'
-import type { Ability, Attack, AttackMode, Combatant, Spell } from '../../domain/types'
+import type { Ability, Attack, AttackMode, Combatant, HealSpell, Spell } from '../../domain/types'
 import type { ActiveCombat, CombatantSnapshot, LiveCombatant } from '../../domain/combat'
 import { InitiativeRail } from './InitiativeRail'
 import { ActionPicker } from './ActionPicker'
 import { RulingCard } from './RulingCard'
 import { SavePanel } from './SavePanel'
+import { HealPanel } from './HealPanel'
 
 /** Pre-filled values for the save panel when opened by casting a save-spell. */
 interface SavePrefill {
@@ -70,6 +71,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   const [savePrefill, setSavePrefill] = useState<SavePrefill | null>(null)
   /** a pending concentration check after a concentrating combatant took damage. */
   const [concPrompt, setConcPrompt] = useState<{ id: string; name: string; dc: number; spell: string } | null>(null)
+  /** a heal spell being cast (opens the heal panel). */
+  const [healSpell, setHealSpell] = useState<HealSpell | null>(null)
 
   const ordered = live.combatants
   const active = ordered[live.turnIndex]
@@ -152,7 +155,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
       setModeOverride(null)
       setWithin5ft(undefined)
       setCastAttack(attackSpellToAttack(spell))
-    } else {
+    } else if (spell.kind === 'save') {
       setSavePrefill({
         ability: spell.saveAbility,
         dc: activeSnap?.spellSaveDC ?? 10,
@@ -160,6 +163,9 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
         onFailCondition: spell.onFailCondition,
       })
       setSaveOpen(true)
+    } else {
+      // heal spell → open the heal panel (pick target + enter rolled HP)
+      setHealSpell(spell)
     }
   }
 
@@ -278,6 +284,16 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
             setSaveOpen(false)
             setSavePrefill(null)
           }}
+        />
+      )}
+
+      {healSpell && active && (
+        <HealPanel
+          spell={healSpell}
+          casterName={active.name}
+          combatants={ordered}
+          onApplyHeal={(target, amountHealed) => actions.applyHeal(target, amountHealed)}
+          onClose={() => setHealSpell(null)}
         />
       )}
     </div>

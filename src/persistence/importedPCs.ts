@@ -16,11 +16,12 @@
  *   3 — Val's cantrips moved to structured spells + spellSaveDC
  *   4 — added Rondez (Cleric) + Kekha (Barbarian)
  *   5 — added Kekha's features (Rage toggle, Reckless Attack, Savage Attacker)
+ *   6 — added Rondez's Cure Wounds (heal spell)
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
 
-export const IMPORT_VERSION = 5
+export const IMPORT_VERSION = 6
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,
@@ -148,6 +149,7 @@ export const RONDEZ: PartyMember = {
   spells: [
     { kind: 'attack', name: 'Thorn Whip', level: 0, concentration: false, toHit: 4, ranged: true, range: 30, damageDice: '1d6', damageType: 'piercing', desc: 'Ranged spell attack (30 ft); pulls a Large-or-smaller target 10 ft closer.' },
     { kind: 'save', name: 'Sacred Flame', level: 0, concentration: false, saveAbility: 'dex', range: 60, damageDice: '1d8', damageType: 'radiant', desc: 'Target makes a DEX save (ignores cover) or takes 1d8 radiant.' },
+    { kind: 'heal', name: 'Cure Wounds', level: 1, concentration: false, range: 5, damageDice: null, damageType: null, healDice: '2d8', healBonus: 2, desc: 'Touch: restore 2d8 + spellcasting modifier HP (2024: L1 heals 2d8).' },
   ],
 }
 

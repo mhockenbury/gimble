@@ -74,7 +74,15 @@ export interface SaveSpell extends SpellBase {
   onFailCondition?: string
 }
 
-export type Spell = AttackSpell | SaveSpell
+export interface HealSpell extends SpellBase {
+  kind: 'heal'
+  /** healing dice, e.g. "2d8". */
+  healDice: string
+  /** flat bonus added to the healing (usually the caster's spell mod). */
+  healBonus: number
+}
+
+export type Spell = AttackSpell | SaveSpell | HealSpell
 
 /**
  * A class/race/feat feature (roadmap §2a). Transcribed from the sheet like spells.

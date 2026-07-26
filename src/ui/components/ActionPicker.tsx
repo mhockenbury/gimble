@@ -125,6 +125,9 @@ function spellSubtitle(s: Spell): string {
     const dmg = s.damageDice ? ` · ${s.damageDice} ${s.damageType ?? ''}` : ''
     return `+${s.toHit} to hit${dmg}`
   }
+  if (s.kind === 'heal') {
+    return `heal ${s.healDice}${s.healBonus ? `+${s.healBonus}` : ''}`
+  }
   const dmg = s.damageDice ? ` · ${s.damageDice} ${s.damageType ?? ''}` : ''
   return `${s.saveAbility.toUpperCase()} save${dmg}`
 }

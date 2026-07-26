@@ -98,6 +98,15 @@ describe('Rondez — verified transcription (Cleric, first save-cantrip)', () =>
     expect(tw.kind).toBe('attack')
     if (tw.kind === 'attack') expect(tw.toHit).toBe(4)
   })
+
+  it('models Cure Wounds as a heal spell (2d8 + 2)', () => {
+    const cw = RONDEZ.spells!.find((s) => s.name === 'Cure Wounds')!
+    expect(cw.kind).toBe('heal')
+    if (cw.kind === 'heal') {
+      expect(cw.healDice).toBe('2d8')
+      expect(cw.healBonus).toBe(2)
+    }
+  })
 })
 
 describe('Kekha — verified transcription (Barbarian, pure martial)', () => {

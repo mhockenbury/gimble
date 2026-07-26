@@ -1293,3 +1293,13 @@
   color: var(--danger);
   background: rgba(229, 100, 107, 0.12);
 }
+
+/* ---- heal panel ---- */
+.heal-formula {
+  font-size: 14px;
+  color: var(--hit);
+  margin: 0;
+}
+.heal-formula b {
+  color: var(--ink);
+}
