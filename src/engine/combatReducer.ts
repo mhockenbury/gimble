@@ -44,10 +44,18 @@ export function deriveState(combat: ActiveCombat): LiveState {
     ]),
   )
 
+  const count = ordered.length || 1
+  const activeAt = (turns: number): CombatantSnapshot | undefined => ordered[turns % count]
+
   let turnsTaken = 0
   for (const event of combat.events) {
     if (event.t === 'turn-advance') {
+      // A turn boundary: the combatant whose turn just ended fires its end-of-turn
+      // expiries; then the combatant whose turn now begins fires its start-of-turn
+      // ones. Derived here (not stored) so undo re-adds the conditions cleanly.
+      expireAtBoundary(accById, activeAt(turnsTaken)?.instanceId, 'end-of-turn')
       turnsTaken++
+      expireAtBoundary(accById, activeAt(turnsTaken)?.instanceId, 'start-of-turn')
       continue
     }
     const acc = accById.get(event.target)
@@ -55,7 +63,6 @@ export function deriveState(combat: ActiveCombat): LiveState {
     foldCombatantEvent(acc, event)
   }
 
-  const count = ordered.length || 1
   const round = Math.floor(turnsTaken / count) + 1
   const turnIndex = turnsTaken % count
 
@@ -86,6 +93,25 @@ export function deriveState(combat: ActiveCombat): LiveState {
   })
 
   return { round, turnIndex, combatants }
+}
+
+/**
+ * Fire duration-based expiry at a turn boundary: drop every condition whose expiry is
+ * `kind` and owned by `ownerId` (the combatant whose turn is starting or ending). Only
+ * turn-keyed kinds auto-expire — after-n-rounds/until-save/indefinite are removed by
+ * explicit player action, not here.
+ */
+function expireAtBoundary(
+  accById: Map<string, Acc>,
+  ownerId: string | undefined,
+  kind: 'start-of-turn' | 'end-of-turn',
+): void {
+  if (!ownerId) return
+  const acc = accById.get(ownerId)
+  if (!acc) return
+  acc.conditions = acc.conditions.filter(
+    (c) => !(c.expiry?.kind === kind && c.expiry.ownerInstanceId === ownerId),
+  )
 }
 
 /** A downed PC (0 HP) is Unconscious and Prone; add those if not already present. */

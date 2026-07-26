@@ -262,3 +262,72 @@ describe('applyEvent / undoLast — the undo property', () => {
     expect(undoLast(base).events).toHaveLength(0)
   })
 })
+
+describe('deriveState — condition duration expiry (turn-boundary)', () => {
+  // Two combatants: Fast (init 20) goes first (turnIndex 0), Slow (init 5) second.
+  const two = () => [
+    snap({ instanceId: 'fast', name: 'Fast', initiative: 20 }),
+    snap({ instanceId: 'slow', name: 'Slow', initiative: 5 }),
+  ]
+  const conds = (c: ReturnType<typeof deriveState>, id: string) =>
+    c.combatants.find((x) => x.instanceId === id)!.conditions.map((k) => k.key)
+
+  it('start-of-turn: expires when the owner\'s turn comes back around, not before', () => {
+    // Restrained on Fast, ends at the start of Fast's next turn.
+    const restrain = ev({
+      t: 'condition-add', target: 'fast',
+      condition: { key: 'restrained', expiry: { kind: 'start-of-turn', ownerInstanceId: 'fast' } },
+    })
+    // t=0: Fast's turn (condition applied). Still present.
+    let c = combat(two(), [restrain])
+    expect(conds(deriveState(c), 'fast')).toContain('restrained')
+    // One advance → Slow's turn. Fast's start-of-turn hasn't come around yet.
+    c = { ...c, events: [...c.events, ev({ t: 'turn-advance' })] }
+    expect(conds(deriveState(c), 'fast')).toContain('restrained')
+    // Second advance → back to Fast (start of Fast's turn) → expires.
+    c = { ...c, events: [...c.events, ev({ t: 'turn-advance' })] }
+    expect(conds(deriveState(c), 'fast')).not.toContain('restrained')
+  })
+
+  it('end-of-turn: expires at the end of the owner\'s current turn (next advance)', () => {
+    const mark = ev({
+      t: 'condition-add', target: 'fast',
+      condition: { key: 'blessed', isFreeform: true, expiry: { kind: 'end-of-turn', ownerInstanceId: 'fast' } },
+    })
+    let c = combat(two(), [mark])
+    expect(conds(deriveState(c), 'fast')).toContain('blessed')
+    // One advance ends Fast's turn → end-of-turn fires immediately.
+    c = { ...c, events: [...c.events, ev({ t: 'turn-advance' })] }
+    expect(conds(deriveState(c), 'fast')).not.toContain('blessed')
+  })
+
+  it('expiry is derived, so undo re-adds the condition', () => {
+    const restrain = ev({
+      t: 'condition-add', target: 'fast',
+      condition: { key: 'restrained', expiry: { kind: 'end-of-turn', ownerInstanceId: 'fast' } },
+    })
+    let c = combat(two(), [restrain, ev({ t: 'turn-advance' })])
+    expect(conds(deriveState(c), 'fast')).not.toContain('restrained')
+    c = undoLast(c) // drop the turn-advance
+    expect(conds(deriveState(c), 'fast')).toContain('restrained')
+  })
+
+  it('only expires the owner\'s conditions, not another combatant\'s same-kind expiry', () => {
+    const c = combat(two(), [
+      ev({ t: 'condition-add', target: 'fast', condition: { key: 'restrained', expiry: { kind: 'start-of-turn', ownerInstanceId: 'fast' } } }),
+      ev({ t: 'condition-add', target: 'slow', condition: { key: 'restrained', expiry: { kind: 'start-of-turn', ownerInstanceId: 'slow' } } }),
+      ev({ t: 'turn-advance' }), // → Slow's turn starts: Slow's restrained expires, Fast's stays
+    ])
+    const s = deriveState(c)
+    expect(conds(s, 'fast')).toContain('restrained')
+    expect(conds(s, 'slow')).not.toContain('restrained')
+  })
+
+  it('indefinite / no-expiry conditions never auto-expire', () => {
+    const c = combat(two(), [
+      ev({ t: 'condition-add', target: 'fast', condition: { key: 'prone' } }),
+      ev({ t: 'turn-advance' }), ev({ t: 'turn-advance' }), ev({ t: 'turn-advance' }),
+    ])
+    expect(conds(deriveState(c), 'fast')).toContain('prone')
+  })
+})
