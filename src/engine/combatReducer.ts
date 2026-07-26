@@ -12,6 +12,7 @@ import type {
   LiveCombatant,
   LiveState,
 } from '../domain/combat'
+import { validateEvent } from './validateEvent'
 
 /** Mutable per-combatant accumulator used only while folding events. */
 interface Acc {
@@ -116,8 +117,15 @@ function foldCombatantEvent(acc: Acc, event: CombatEvent): void {
   }
 }
 
-/** Append an event, returning a new ActiveCombat (does not mutate the input). */
+/**
+ * Append an event, returning a new ActiveCombat (does not mutate the input).
+ * Validates at the boundary; throws on an invalid event so a bad mutation can never
+ * enter the replay log. Callers that want to handle rejection gracefully should call
+ * validateEvent() first.
+ */
 export function applyEvent(combat: ActiveCombat, event: CombatEvent): ActiveCombat {
+  const check = validateEvent(combat, event)
+  if (!check.ok) throw new Error(`Invalid combat event: ${check.reason}`)
   return { ...combat, events: [...combat.events, event] }
 }
 

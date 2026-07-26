@@ -11,5 +11,7 @@ export type { AttackGeometry } from './sources'
 
 // Combat state (snapshots + event log) and post-roll resolution.
 export { deriveState, applyEvent, undoLast } from './combatReducer'
+export { validateEvent } from './validateEvent'
+export type { ValidationResult } from './validateEvent'
 export { classifyAttack, buildDamageEvent } from './resolveAttack'
 export type { ReportedRoll, AttackResolution, AttackOutcome } from './resolveAttack'
