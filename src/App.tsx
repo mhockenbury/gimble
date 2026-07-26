@@ -1,142 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import './App.css'
-import { useCombat } from './ui/useCombat'
-import { demoCombat } from './ui/demoEncounter'
-import { adjudicateAttack } from './engine'
-import type { AttackMode, Combatant } from './domain/types'
-import type { CombatantSnapshot } from './domain/combat'
-import { InitiativeRail } from './ui/components/InitiativeRail'
-import { ActionPicker } from './ui/components/ActionPicker'
-import { RulingCard } from './ui/components/RulingCard'
+import type { ActiveCombat } from './domain/combat'
+import { PrepScreen } from './ui/components/PrepScreen'
+import { LiveScreen } from './ui/components/LiveScreen'
 
-/** Rebuild an adjudicator Combatant from a live snapshot + derived conditions. */
-function toCombatant(snap: CombatantSnapshot, conditions: string[], hpCurrent: number): Combatant {
-  return {
-    id: snap.instanceId,
-    name: snap.name,
-    ac: snap.ac,
-    hpCurrent,
-    hpMax: snap.hpMax,
-    saves: snap.saves,
-    passivePerception: snap.passivePerception,
-    conditions,
-    damageResistances: snap.damageResistances,
-    damageImmunities: snap.damageImmunities,
-    damageVulnerabilities: snap.damageVulnerabilities,
-    attacks: snap.attacks,
-    isPC: snap.isPC,
-    coaching: snap.coaching,
-  }
-}
-
+/** Two-mode shell: build an encounter in prep, then run it in the live loop. */
 export default function App() {
-  const [initial] = useState(demoCombat)
-  const { combat, live, actions } = useCombat(initial)
+  const [combat, setCombat] = useState<ActiveCombat | null>(null)
 
-  const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null)
-  const [selectedAttackName, setSelectedAttackName] = useState<string | null>(null)
-  const [within5ft, setWithin5ft] = useState<boolean | undefined>(undefined)
-
-  const ordered = live.combatants
-  const active = ordered[live.turnIndex]
-  const activeSnap = combat.snapshots.find((s) => s.instanceId === active?.instanceId)
-  const target = ordered.find((c) => c.instanceId === selectedTargetId) ?? null
-  const targetSnap = combat.snapshots.find((s) => s.instanceId === selectedTargetId)
-
-  const selectedAttack = activeSnap?.attacks.find((a) => a.name === selectedAttackName) ?? null
-
-  const ruling = useMemo(() => {
-    if (!activeSnap || !active || !targetSnap || !target || !selectedAttack) return null
-    const actorC = toCombatant(
-      activeSnap,
-      active.conditions.map((c) => c.key),
-      active.hpCurrent,
-    )
-    const targetC = toCombatant(
-      targetSnap,
-      target.conditions.map((c) => c.key),
-      target.hpCurrent,
-    )
-    const attackMode: AttackMode = selectedAttack.canMelee ? 'melee' : 'ranged'
-    return adjudicateAttack(actorC, selectedAttack, targetC, { attackMode, within5ft })
-  }, [activeSnap, active, targetSnap, target, selectedAttack, within5ft])
-
-  const resetInteraction = () => {
-    setSelectedAttackName(null)
-    setWithin5ft(undefined)
+  if (!combat) {
+    return <PrepScreen onStart={setCombat} />
   }
-
-  const onAdvanceTurn = () => {
-    actions.advanceTurn()
-    setSelectedTargetId(null)
-    resetInteraction()
-  }
-
-  return (
-    <div className="app">
-      <header className="topbar">
-        <span className="logo display">
-          <b>g</b>imble
-        </span>
-        <span className="round-chip num">
-          Round <b>{live.round}</b> · Turn <b>{active?.name ?? '—'}</b>
-        </span>
-        <div className="topbar-actions">
-          <button type="button" className="btn ghost" onClick={actions.undo} disabled={!actions.canUndo}>
-            Undo
-          </button>
-          <button type="button" className="btn" onClick={onAdvanceTurn}>
-            Next turn →
-          </button>
-        </div>
-      </header>
-
-      <main className="layout">
-        <InitiativeRail
-          combatants={ordered}
-          activeInstanceId={active?.instanceId ?? ''}
-          selectedTargetId={selectedTargetId}
-          onSelectTarget={(id) => {
-            setSelectedTargetId(id)
-            resetInteraction()
-          }}
-        />
-
-        {active && activeSnap ? (
-          <ActionPicker
-            actor={active}
-            attacks={activeSnap.attacks}
-            selectedAttackName={selectedAttackName}
-            onSelectAttack={(name) => {
-              setSelectedAttackName(name)
-              setWithin5ft(undefined)
-            }}
-          />
-        ) : (
-          <section className="panel action-panel" />
-        )}
-
-        <div className="ruling-col">
-          {ruling && target && active ? (
-            <RulingCard
-              ruling={ruling}
-              actorName={active.name}
-              targetName={target.name}
-              within5ft={within5ft}
-              damageType={selectedAttack?.damageType ?? undefined}
-              onSetWithin5ft={setWithin5ft}
-              onRecordDamage={(amount, opts) => {
-                actions.applyDamage(target.instanceId, amount, opts)
-                resetInteraction()
-              }}
-            />
-          ) : (
-            <aside className="ruling-card placeholder">
-              <p>Select a target and an attack to get a ruling.</p>
-            </aside>
-          )}
-        </div>
-      </main>
-    </div>
-  )
+  return <LiveScreen initialCombat={combat} onEndCombat={() => setCombat(null)} />
 }

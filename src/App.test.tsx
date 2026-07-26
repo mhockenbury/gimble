@@ -4,68 +4,62 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 
-/** The initiative rail is a <ul>; scope target lookups to it to avoid matching the
- *  same name in the action header or ruling card. */
-const rail = () => screen.getByRole('list', { name: /Initiative/i })
-const railButton = (name: RegExp) => within(rail()).getByRole('button', { name })
-const goblin1 = () => railButton(/Goblin 1/)
-
-/** Drives the whole MVP loop through the DOM. */
-describe('App — the live-play loop', () => {
-  it('renders the demo encounter with initiative and the active PC', () => {
+describe('App — prep → live shell', () => {
+  it('boots into prep mode', () => {
     render(<App />)
-    expect(within(rail()).getByText('Sela Duskwind')).toBeInTheDocument()
-    expect(within(rail()).getByText('Goblin 1')).toBeInTheDocument()
-    // Sela has initiative 19, so she's the active turn.
-    expect(screen.getByText(/Turn/)).toHaveTextContent('Sela')
+    expect(screen.getByLabelText('Encounter name')).toBeInTheDocument()
+    expect(screen.getByText(/Enemies/)).toBeInTheDocument()
+    expect(screen.getByText(/Party/)).toBeInTheDocument()
   })
 
-  it('runs pick-target → pick-attack → ruling → resolve hit → apply damage', async () => {
+  it('builds an encounter, sets initiative, and starts combat', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(goblin1()) // target Goblin 1 (Restrained)
-    await user.click(screen.getByRole('button', { name: /Shortsword/ }))
+    // add an enemy via autocomplete
+    await user.type(screen.getByLabelText('Add a creature by name'), 'Goblin Boss')
+    const suggestions = screen.getByRole('list', { name: /Creature suggestions/i })
+    await user.click(within(suggestions).getByRole('button', { name: 'Goblin Boss' }))
+    // the entry now exists (name + auto-name preview both mention it)
+    expect(screen.getByRole('button', { name: /Remove Goblin Boss/ })).toBeInTheDocument()
 
-    // ruling shows the roll formula and explains the advantage (Restrained appears
-    // in the rail chip, the source list, and the coach line — all correct)
-    expect(screen.getByText(/1d20 \+ 7/)).toBeInTheDocument()
-    expect(screen.getAllByText(/Restrained/i).length).toBeGreaterThan(1)
+    // add a PC
+    await user.click(screen.getByRole('button', { name: /Add character/ }))
 
-    // enter a hitting d20 total and resolve
-    await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
-    await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
-    expect(screen.getByText(/Hit/)).toBeInTheDocument()
+    // proceed to initiative
+    await user.click(screen.getByRole('button', { name: /Set initiative/ }))
+    expect(screen.getByText('Set initiative')).toBeInTheDocument()
 
-    // enter damage and apply
-    await user.type(screen.getByPlaceholderText('total'), '7')
-    await user.click(screen.getByRole('button', { name: /Apply damage/ }))
+    // enter the PC's initiative + HP (enemy uses SRD HP)
+    await user.type(screen.getByLabelText(/Character 1 initiative/), '18')
+    await user.type(screen.getByLabelText(/Character 1 current HP/), '20')
+    await user.type(screen.getByLabelText(/Character 1 max HP/), '30')
+    await user.type(screen.getByLabelText(/Goblin Boss initiative/), '12')
 
-    // Goblin 1 started at 21 HP → now 14
-    expect(within(goblin1()).getByText(/14\/21/)).toBeInTheDocument()
+    // start → we land in the live loop
+    await user.click(screen.getByRole('button', { name: /Start combat/ }))
+    expect(screen.getByText(/Round/)).toBeInTheDocument()
+    const rail = screen.getByRole('list', { name: /Initiative/i })
+    expect(within(rail).getByText('Character 1')).toBeInTheDocument()
+    expect(within(rail).getByText('Goblin Boss')).toBeInTheDocument()
+    // PC entered damaged (20/30)
+    expect(within(rail).getByText(/20\/30/)).toBeInTheDocument()
   })
 
-  it('undo reverts an applied damage', async () => {
+  it('auto-names grouped enemies in the initiative step', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(goblin1())
-    await user.click(screen.getByRole('button', { name: /Shortsword/ }))
-    await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
-    await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
-    await user.type(screen.getByPlaceholderText('total'), '7')
-    await user.click(screen.getByRole('button', { name: /Apply damage/ }))
-    expect(within(goblin1()).getByText(/14\/21/)).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Add a creature by name'), 'Goblin Boss')
+    const suggestions = screen.getByRole('list', { name: /Creature suggestions/i })
+    await user.click(within(suggestions).getByRole('button', { name: 'Goblin Boss' }))
+    // bump count to 2
+    await user.click(screen.getByRole('button', { name: /More Goblin Boss/ }))
+    await user.click(screen.getByRole('button', { name: /Add character/ }))
+    await user.click(screen.getByRole('button', { name: /Set initiative/ }))
 
-    await user.click(screen.getByRole('button', { name: /^Undo$/ }))
-    expect(within(goblin1()).getByText(/21\/21/)).toBeInTheDocument()
-  })
-
-  it('advancing the turn moves to the next combatant', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    expect(screen.getByText(/Turn/)).toHaveTextContent('Sela')
-    await user.click(screen.getByRole('button', { name: /Next turn/ }))
-    expect(screen.getByText(/Turn/)).toHaveTextContent('Goblin 1')
+    // both goblins appear, numbered
+    expect(screen.getByText('Goblin Boss 1', { exact: false })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Goblin Boss 2 initiative/)).toBeInTheDocument()
   })
 })
