@@ -13,11 +13,12 @@
  * records get refreshed in users' IndexedDB (see useParty). History:
  *   1 — initial (Ervid, Val)
  *   2 — added hpMax to PCs
+ *   3 — Val's cantrips moved to structured spells + spellSaveDC
  */
 import type { PartyMember } from '../domain/prep'
 import type { Ability } from '../domain/types'
 
-export const IMPORT_VERSION = 2
+export const IMPORT_VERSION = 3
 
 const saves = (o: Partial<Record<Ability, number>>): Record<Ability, number> => ({
   str: 0,
@@ -91,8 +92,9 @@ export const ERVID_HAINE: PartyMember = {
   ],
 }
 
-/** Val — Dragonborn Druid 1. Verified from PDF page 1. A caster: attacks are cantrips
- *  (Fire Bolt from Magic Initiate/Wizard uses INT +3; WIS cantrips use +4). */
+/** Val — Dragonborn Druid 1. Verified from PDF page 1. A caster: spell attacks use
+ *  WIS +4 (prof +2 + WIS +2); Fire Bolt from Magic Initiate/Wizard uses INT +3.
+ *  Spell save DC = 8 + prof +2 + WIS +2 = 12. */
 export const VAL: PartyMember = {
   id: 'roll20-val',
   name: 'Val',
@@ -102,43 +104,8 @@ export const VAL: PartyMember = {
   initiativeBonus: -1, // DEX -1
   hpMax: 10,
   coaching: true,
+  spellSaveDC: 12,
   attacks: [
-    {
-      name: 'Fire Bolt',
-      toHit: 3, // Magic Initiate (Wizard): INT +1 + prof +2
-      dice: '1d10',
-      damageBonus: 0,
-      damageType: 'fire',
-      reach: null,
-      range: 120,
-      canMelee: false,
-      canRanged: true,
-      desc: 'Cantrip, ranged spell attack (120 ft).',
-    },
-    {
-      name: 'Poison Spray',
-      toHit: 4, // WIS +2 + prof +2
-      dice: '1d12',
-      damageBonus: 0,
-      damageType: 'poison',
-      reach: null,
-      range: 30,
-      canMelee: false,
-      canRanged: true,
-      desc: 'Cantrip, ranged spell attack (30 ft).',
-    },
-    {
-      name: 'Produce Flame',
-      toHit: 4, // WIS +2 + prof +2
-      dice: '1d8',
-      damageBonus: 0,
-      damageType: 'fire',
-      reach: null,
-      range: 30,
-      canMelee: false,
-      canRanged: true,
-      desc: 'Cantrip, ranged spell attack (30 ft).',
-    },
     {
       name: 'Shillelagh',
       toHit: 4, // WIS +2 + prof +2 (cantrip makes the club a WIS melee attack)
@@ -151,6 +118,15 @@ export const VAL: PartyMember = {
       canRanged: false,
       desc: 'Cantrip: club/quarterstaff melee attack using WIS; 1d8 + WIS.',
     },
+  ],
+  spells: [
+    // Attack-roll cantrips (route to the attack path).
+    { kind: 'attack', name: 'Fire Bolt', level: 0, concentration: false, toHit: 3, ranged: true, range: 120, damageDice: '1d10', damageType: 'fire', desc: 'Ranged spell attack.' },
+    { kind: 'attack', name: 'Poison Spray', level: 0, concentration: false, toHit: 4, ranged: true, range: 30, damageDice: '1d12', damageType: 'poison', desc: 'Ranged spell attack (2024: now an attack roll).' },
+    { kind: 'attack', name: 'Produce Flame', level: 0, concentration: false, toHit: 4, ranged: true, range: 30, damageDice: '1d8', damageType: 'fire', desc: 'Ranged spell attack.' },
+    // Save cantrip/spell (routes to the save panel, pre-filled).
+    { kind: 'save', name: 'Thunderwave', level: 1, concentration: false, saveAbility: 'con', range: 0, area: '15 ft cube', damageDice: '2d8', damageType: 'thunder', desc: 'Each creature in a 15-ft cube makes a CON save; 2d8 thunder on a failure (half on success), pushed 10 ft.' },
+    { kind: 'save', name: 'Entangle', level: 1, concentration: true, saveAbility: 'str', range: 90, area: '20 ft square', damageDice: null, damageType: null, onFailCondition: 'restrained', desc: 'Creatures in a 20-ft square make a STR save or be Restrained by grasping weeds.' },
   ],
 }
 

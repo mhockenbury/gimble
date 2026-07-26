@@ -4,7 +4,7 @@
  * difficulty/campaigns) is deferred — this is the family-playtest MVP.
  */
 import type { ActiveCombat, CombatantSnapshot } from './combat'
-import type { Ability, Combatant } from './types'
+import type { Ability, Combatant, Spell } from './types'
 import { combatantFromSRD } from './creatures'
 import { snapshotCombatant } from './snapshot'
 
@@ -20,6 +20,10 @@ export interface PartyMember {
   /** max HP from the character sheet; pre-fills the initiative HP field (editable). */
   hpMax?: number
   attacks: Combatant['attacks']
+  /** known spells (cantrips + prepared), as castable actions. */
+  spells?: Spell[]
+  /** spell save DC that targets of this PC's save-spells must beat. */
+  spellSaveDC?: number
   coaching: boolean
 }
 
@@ -65,6 +69,8 @@ function partyToCombatant(pc: PartyMember): Combatant {
     damageImmunities: [],
     damageVulnerabilities: [],
     attacks: pc.attacks,
+    spells: pc.spells,
+    spellSaveDC: pc.spellSaveDC,
     isPC: true,
     coaching: pc.coaching,
   }

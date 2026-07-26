@@ -1,12 +1,20 @@
 import { useMemo, useState } from 'react'
 import { useCombat } from '../useCombat'
-import { adjudicateAttack } from '../../engine'
-import type { AttackMode, Combatant } from '../../domain/types'
+import { adjudicateAttack, attackSpellToAttack } from '../../engine'
+import type { Ability, Attack, AttackMode, Combatant, Spell } from '../../domain/types'
 import type { ActiveCombat, CombatantSnapshot } from '../../domain/combat'
 import { InitiativeRail } from './InitiativeRail'
 import { ActionPicker } from './ActionPicker'
 import { RulingCard } from './RulingCard'
 import { SavePanel } from './SavePanel'
+
+/** Pre-filled values for the save panel when opened by casting a save-spell. */
+interface SavePrefill {
+  ability: Ability
+  dc: number
+  effect: string
+  onFailCondition?: string
+}
 
 /** Rebuild an adjudicator Combatant from a live snapshot + derived conditions. */
 function toCombatant(snap: CombatantSnapshot, conditions: string[], hpCurrent: number): Combatant {
@@ -40,10 +48,14 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
 
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null)
   const [selectedAttackName, setSelectedAttackName] = useState<string | null>(null)
+  /** an attack-spell converted to an Attack (Fire Bolt etc.), when casting one. */
+  const [castAttack, setCastAttack] = useState<Attack | null>(null)
   const [within5ft, setWithin5ft] = useState<boolean | undefined>(undefined)
   /** explicit mode override for versatile/thrown weapons; null = use the default. */
   const [modeOverride, setModeOverride] = useState<AttackMode | null>(null)
   const [saveOpen, setSaveOpen] = useState(false)
+  /** pre-filled values when a save-spell opens the save panel. */
+  const [savePrefill, setSavePrefill] = useState<SavePrefill | null>(null)
 
   const ordered = live.combatants
   const active = ordered[live.turnIndex]
@@ -51,7 +63,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   const target = ordered.find((c) => c.instanceId === selectedTargetId) ?? null
   const targetSnap = combat.snapshots.find((s) => s.instanceId === selectedTargetId)
 
-  const selectedAttack = activeSnap?.attacks.find((a) => a.name === selectedAttackName) ?? null
+  // The action being adjudicated: a selected weapon attack, or a cast attack-spell.
+  const selectedAttack = castAttack ?? activeSnap?.attacks.find((a) => a.name === selectedAttackName) ?? null
   const canPickMode = !!selectedAttack?.canMelee && !!selectedAttack?.canRanged
   // Effective mode: an explicit override wins; else default to melee if capable.
   const attackMode: AttackMode = modeOverride ?? (selectedAttack?.canMelee ? 'melee' : 'ranged')
@@ -73,6 +86,7 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
 
   const resetInteraction = () => {
     setSelectedAttackName(null)
+    setCastAttack(null)
     setWithin5ft(undefined)
     setModeOverride(null)
   }
@@ -81,6 +95,26 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
     actions.advanceTurn()
     setSelectedTargetId(null)
     resetInteraction()
+    setSavePrefill(null)
+    setSaveOpen(false)
+  }
+
+  /** Route a spell: attack-spell → the attack path; save-spell → the save panel. */
+  const onCastSpell = (spell: Spell) => {
+    if (spell.kind === 'attack') {
+      setSelectedAttackName(null)
+      setModeOverride(null)
+      setWithin5ft(undefined)
+      setCastAttack(attackSpellToAttack(spell))
+    } else {
+      setSavePrefill({
+        ability: spell.saveAbility,
+        dc: activeSnap?.spellSaveDC ?? 10,
+        effect: spell.name,
+        onFailCondition: spell.onFailCondition,
+      })
+      setSaveOpen(true)
+    }
   }
 
   return (
@@ -123,11 +157,15 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
           <ActionPicker
             actor={active}
             attacks={activeSnap.attacks}
+            spells={activeSnap.spells}
             selectedAttackName={selectedAttackName}
             onSelectAttack={(name) => {
+              setCastAttack(null)
               setSelectedAttackName(name)
               setWithin5ft(undefined)
+              setModeOverride(null)
             }}
+            onCastSpell={onCastSpell}
           />
         ) : (
           <section className="panel action-panel" />
@@ -167,8 +205,12 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
         <SavePanel
           combatants={ordered}
           snapshots={combat.snapshots}
+          prefill={savePrefill ?? undefined}
           onApplyCondition={(target, condition) => actions.addCondition(target, condition)}
-          onClose={() => setSaveOpen(false)}
+          onClose={() => {
+            setSaveOpen(false)
+            setSavePrefill(null)
+          }}
         />
       )}
     </div>

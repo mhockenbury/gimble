@@ -1151,3 +1151,20 @@
   color: var(--amber);
   background: rgba(240, 180, 41, 0.08);
 }
+
+/* ---- spell actions ---- */
+.spells-label {
+  margin-top: 18px;
+}
+.action.spell {
+  border-color: rgba(155, 140, 255, 0.34);
+}
+.action.spell:hover {
+  border-color: var(--violet);
+}
+.action.spell .an .lvl,
+.action.spell .an .conc {
+  color: var(--violet);
+  font-size: 11px;
+  font-weight: 400;
+}

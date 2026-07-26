@@ -46,21 +46,38 @@ describe('Val — verified transcription (Dragonborn Druid 1, a caster)', () => 
     expect(VAL.saves).toEqual({ str: 2, dex: -1, con: 2, int: 3, wis: 4, cha: 0 })
   })
 
-  it('models cantrips: Fire Bolt +3 (INT/Magic Initiate), WIS cantrips +4', () => {
-    const firebolt = VAL.attacks.find((a) => a.name === 'Fire Bolt')!
-    expect(firebolt.toHit).toBe(3)
-    expect(firebolt.dice).toBe('1d10')
-    expect(firebolt.canRanged).toBe(true)
-
-    const spray = VAL.attacks.find((a) => a.name === 'Poison Spray')!
-    expect(spray.toHit).toBe(4)
-    expect(spray.damageType).toBe('poison')
+  it('models cantrips as attack-spells: Fire Bolt +3 (INT), WIS cantrips +4', () => {
+    const firebolt = VAL.spells!.find((s) => s.name === 'Fire Bolt')!
+    expect(firebolt.kind).toBe('attack')
+    if (firebolt.kind === 'attack') {
+      expect(firebolt.toHit).toBe(3)
+      expect(firebolt.damageDice).toBe('1d10')
+    }
+    const spray = VAL.spells!.find((s) => s.name === 'Poison Spray')!
+    expect(spray.kind).toBe('attack')
+    if (spray.kind === 'attack') expect(spray.toHit).toBe(4)
   })
 
-  it('models Shillelagh as a WIS melee attack (1d8 + 2)', () => {
+  it('models save-spells: Thunderwave (CON) and Entangle (STR → Restrained)', () => {
+    const tw = VAL.spells!.find((s) => s.name === 'Thunderwave')!
+    expect(tw.kind).toBe('save')
+    if (tw.kind === 'save') expect(tw.saveAbility).toBe('con')
+
+    const ent = VAL.spells!.find((s) => s.name === 'Entangle')!
+    expect(ent.kind).toBe('save')
+    if (ent.kind === 'save') {
+      expect(ent.saveAbility).toBe('str')
+      expect(ent.onFailCondition).toBe('restrained')
+    }
+  })
+
+  it('has a spell save DC of 12 (8 + prof 2 + WIS 2)', () => {
+    expect(VAL.spellSaveDC).toBe(12)
+  })
+
+  it('keeps Shillelagh as a weapon attack (1d8 + 2, melee)', () => {
     const sh = VAL.attacks.find((a) => a.name === 'Shillelagh')!
     expect(sh.canMelee).toBe(true)
-    expect(sh.canRanged).toBe(false)
     expect(sh.damageBonus).toBe(2)
   })
 })
@@ -75,6 +92,10 @@ describe('seeding imported PCs into the store', () => {
     const loaded = await listPCs()
     expect(loaded.map((p) => p.name)).toEqual(expect.arrayContaining(['Ervid Haine', 'Val']))
     expect(loaded.find((p) => p.name === 'Ervid Haine')?.attacks.length).toBe(4)
-    expect(loaded.find((p) => p.name === 'Val')?.attacks.length).toBe(4)
+    // Val: 1 weapon attack (Shillelagh) + 5 spells (survive the round-trip).
+    const val = loaded.find((p) => p.name === 'Val')!
+    expect(val.attacks.length).toBe(1)
+    expect(val.spells?.length).toBe(5)
+    expect(val.spellSaveDC).toBe(12)
   })
 })

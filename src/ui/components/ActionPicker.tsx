@@ -1,15 +1,17 @@
-import type { Attack } from '../../domain/types'
+import type { Attack, Spell } from '../../domain/types'
 import type { LiveCombatant } from '../../domain/combat'
 
 interface Props {
   actor: LiveCombatant
   attacks: Attack[]
+  spells?: Spell[]
   selectedAttackName: string | null
   onSelectAttack: (name: string) => void
+  onCastSpell: (spell: Spell) => void
 }
 
-/** The active combatant's header + their attacks as tappable buttons. */
-export function ActionPicker({ actor, attacks, selectedAttackName, onSelectAttack }: Props) {
+/** The active combatant's header + their attacks and spells as tappable buttons. */
+export function ActionPicker({ actor, attacks, spells, selectedAttackName, onSelectAttack, onCastSpell }: Props) {
   return (
     <section className="panel action-panel">
       <header className="active-head">
@@ -51,7 +53,34 @@ export function ActionPicker({ actor, attacks, selectedAttackName, onSelectAttac
             ))}
           </div>
         )}
+
+        {spells && spells.length > 0 && (
+          <>
+            <div className="col-label spells-label">Cast a spell</div>
+            <div className="action-grid">
+              {spells.map((s) => (
+                <button type="button" key={s.name} className="action spell" onClick={() => onCastSpell(s)}>
+                  <span className="an">
+                    {s.name}
+                    {s.level > 0 && <span className="lvl"> · L{s.level}</span>}
+                    {s.concentration && <span className="conc"> · C</span>}
+                  </span>
+                  <span className="ad num">{spellSubtitle(s)}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   )
+}
+
+function spellSubtitle(s: Spell): string {
+  if (s.kind === 'attack') {
+    const dmg = s.damageDice ? ` · ${s.damageDice} ${s.damageType ?? ''}` : ''
+    return `+${s.toHit} to hit${dmg}`
+  }
+  const dmg = s.damageDice ? ` · ${s.damageDice} ${s.damageType ?? ''}` : ''
+  return `${s.saveAbility.toUpperCase()} save${dmg}`
 }

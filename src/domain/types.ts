@@ -38,6 +38,44 @@ export interface Attack {
   desc: string
 }
 
+/**
+ * A spell as a castable action. A spell is either an ATTACK-roll spell (routes to
+ * the attack path — reuses `Attack`) or a SAVE spell (routes to the save panel,
+ * pre-filled with the caster's DC + ability). Damage on a save is human-applied.
+ * Data mirrors Open5e's structured spell fields (attack_roll / saving_throw_ability).
+ */
+interface SpellBase {
+  name: string
+  /** 0 = cantrip. */
+  level: number
+  concentration: boolean
+  range: number | null
+  /** e.g. "2d8"; null for non-damaging spells (Entangle). */
+  damageDice: string | null
+  damageType: string | null
+  /** short area note for the DM, e.g. "15 ft cube". */
+  area?: string
+  desc?: string
+}
+
+export interface AttackSpell extends SpellBase {
+  kind: 'attack'
+  /** the caster's spell attack bonus (INT/WIS/CHA-based + prof). */
+  toHit: number
+  /** whether the attack is delivered in melee (touch) or at range. */
+  ranged: boolean
+}
+
+export interface SaveSpell extends SpellBase {
+  kind: 'save'
+  /** which save the targets roll. */
+  saveAbility: Ability
+  /** condition applied to targets who fail (optional). */
+  onFailCondition?: string
+}
+
+export type Spell = AttackSpell | SaveSpell
+
 export interface Combatant {
   id: string
   name: string
@@ -55,6 +93,10 @@ export interface Combatant {
   damageImmunities: string[]
   damageVulnerabilities: string[]
   attacks: Attack[]
+  /** known spells (casters only); optional so non-casters omit it. */
+  spells?: Spell[]
+  /** spell save DC for this caster's save-spells. */
+  spellSaveDC?: number
   isPC: boolean
   /** per-combatant teaching toggle. */
   coaching: boolean

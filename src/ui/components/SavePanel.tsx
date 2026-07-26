@@ -10,6 +10,8 @@ interface Props {
   /** apply a condition to a target (on a failed save). */
   onApplyCondition: (target: string, condition: ConditionInstance) => void
   onClose: () => void
+  /** pre-fill from a cast save-spell (ability, DC, effect name, on-fail condition). */
+  prefill?: { ability: Ability; dc: number; effect: string; onFailCondition?: string }
 }
 
 const ABILITIES: { key: Ability; label: string }[] = [
@@ -48,11 +50,11 @@ function toCombatant(snap: CombatantSnapshot, conditions: string[]): Combatant {
  * roll. The DM marks pass/fail from the physical roll; on a failure, if a condition
  * was set, one tap applies it. gimble states; the human confirms the outcome.
  */
-export function SavePanel({ combatants, snapshots, onApplyCondition, onClose }: Props) {
-  const [ability, setAbility] = useState<Ability>('dex')
-  const [dc, setDc] = useState('15')
-  const [effect, setEffect] = useState('')
-  const [onFailCondition, setOnFailCondition] = useState<string>('') // '' = none
+export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, prefill }: Props) {
+  const [ability, setAbility] = useState<Ability>(prefill?.ability ?? 'dex')
+  const [dc, setDc] = useState(prefill ? String(prefill.dc) : '15')
+  const [effect, setEffect] = useState(prefill?.effect ?? '')
+  const [onFailCondition, setOnFailCondition] = useState<string>(prefill?.onFailCondition ?? '') // '' = none
   const [targetIds, setTargetIds] = useState<Set<string>>(new Set())
   const [rolled, setRolled] = useState(false)
   /** per-target outcome the DM marked, and whether the condition was applied. */
