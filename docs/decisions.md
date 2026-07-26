@@ -54,4 +54,7 @@ External design review of the specs. Outcomes that affect Phase 2 code:
   for user state; installable PWA. In-browser SQLite rejected as overengineering.
 - Ruleset: D&D 2024 SRD 5.2 (CC-BY-4.0) via Open5e.
 - Adjudicator is a pure-function engine; TDD with gameplay integration tests.
-- Two RAW bugs found by TDD: Unconscious-at-range advantage; ranged auto-crit.
+- Ranged auto-crit correctly caught by TDD (auto-crit is melee-only).
+- NOTE: an earlier TDD "fix" for Unconscious-at-range was itself wrong (invented a
+  non-RAW advantage-precedence rule). Corrected 2026-07-25 after code review:
+  at range, Unconscious adv + granted-Prone dis CANCEL to normal. See adjudicator.md.

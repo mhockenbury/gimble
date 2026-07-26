@@ -50,23 +50,25 @@ describe('targetAttackSources — conditions on the defender', () => {
     })
   })
 
-  describe('unconscious — flat advantage must not be cancelled by its own granted Prone', () => {
-    it('melee within 5ft => advantage', () => {
+  describe('unconscious — grants Prone, so the geometry fork applies (RAW)', () => {
+    it('melee within 5ft => advantage (Unconscious adv + Prone adv both point the same way)', () => {
       const s = targetAttackSources(['unconscious'], { isMelee: true, within5ft: true })
       expect(s.every((x) => x.dir === 'adv')).toBe(true)
       expect(netAdvantage(s)).toBe('advantage')
     })
 
-    it('at RANGE => still advantage (Unconscious is unconditional; Prone fork is suppressed)', () => {
-      // RAW: attacks against an Unconscious creature have advantage, period.
-      // The granted Prone must not introduce a contradicting ranged disadvantage.
+    it('at RANGE => NORMAL: Unconscious advantage + Prone ranged disadvantage CANCEL', () => {
+      // RAW (verified vs 2024 glossary): Unconscious grants Prone; Prone gives ranged
+      // attackers disadvantage; advantage and disadvantage on one roll cancel.
       const s = targetAttackSources(['unconscious'], { isMelee: false, within5ft: false })
-      expect(netAdvantage(s)).toBe('advantage')
+      const dirs = s.map((x) => x.dir)
+      expect(dirs).toContain('adv') // from Unconscious
+      expect(dirs).toContain('dis') // from Prone at range
+      expect(netAdvantage(s)).toBe('normal')
     })
   })
 
-  it('lone Prone at range still gives disadvantage (no flat-adv condition present)', () => {
-    // Guards against over-suppressing: a merely-prone target at range IS harder to hit.
+  it('lone Prone at range still gives disadvantage', () => {
     const s = targetAttackSources(['prone'], { isMelee: false, within5ft: false })
     expect(netAdvantage(s)).toBe('disadvantage')
   })

@@ -100,11 +100,13 @@ describe('SCENARIO D: Sela finishes off an Unconscious enemy in melee', () => {
     expect(r.needsGeometry).toBe(true)
   })
 
-  it('but the SAME unconscious enemy shot from range: advantage, NO auto-crit', () => {
+  it('but the SAME unconscious enemy shot from range: NORMAL roll, NO auto-crit', () => {
+    // RAW: Unconscious grants Prone; at range Prone's disadvantage cancels
+    // Unconscious's advantage → normal. Auto-crit is melee-only regardless.
     const target = combatantFromSRD('Bandit', { conditions: ['unconscious'] })!
     const r = adjudicateAttack(sela(), shortbow, target, false)
-    expect(r.advState).toBe('advantage') // Unconscious advantage is unconditional
-    expect(r.onHit?.autoCritIfInRange).toBeFalsy() // auto-crit is melee-only
+    expect(r.advState).toBe('normal')
+    expect(r.onHit?.autoCritIfInRange).toBeFalsy()
   })
 })
 

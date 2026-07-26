@@ -28,24 +28,16 @@ export function actorAttackSources(conditions: string[]): AdvSource[] {
  *
  * Prone is the special case: advantage from within 5 ft, disadvantage at range.
  *
- * Correctness subtlety (surfaced by TDD): composites like Unconscious grant Prone
- * AND grant their own unconditional advantage-against. RAW, attacks against an
- * Unconscious creature always have advantage — the granted Prone's range-fork must
- * not introduce a contradicting disadvantage that cancels it. So when any active
- * condition already gives flat advantage-against, we suppress a granted condition's
- * ranged-override disadvantage. A lone Prone (no flat-adv condition) is unaffected.
+ * Each condition emits its source HONESTLY; netAdvantage() does the cancelling.
+ * That is the RAW behavior for composites: an Unconscious target (which grants Prone)
+ * attacked at range yields Unconscious's advantage AND Prone's ranged disadvantage,
+ * which cancel to a normal roll. There is no advantage-source precedence in 5e — the
+ * cancel rule handles it. (An earlier version wrongly suppressed the ranged
+ * disadvantage here; verified against the 2024 glossary that that was incorrect.)
  */
 export function targetAttackSources(conditions: string[], geo: AttackGeometry): AdvSource[] {
-  const expanded = expandConditions(conditions)
-
-  // Does any condition grant flat (geometry-independent) advantage against this target?
-  const hasFlatAdvantage = expanded.some((key) => {
-    const info = getCondition(key)
-    return info?.effects.attacksAgainst === 'advantage' && !info.effects.attacksAgainstRangedOverride
-  })
-
   const out: AdvSource[] = []
-  for (const key of expanded) {
+  for (const key of expandConditions(conditions)) {
     const info = getCondition(key)
     if (!info) continue
     const e = info.effects
@@ -55,8 +47,7 @@ export function targetAttackSources(conditions: string[], geo: AttackGeometry): 
       const inRange = geo.isMelee && geo.within5ft
       if (inRange) {
         out.push({ dir: advToDir(e.attacksAgainst), reason: `target is ${info.name} and you're within 5 ft` })
-      } else if (!hasFlatAdvantage) {
-        // Only apply the ranged disadvantage if nothing else already grants flat advantage.
+      } else {
         out.push({
           dir: advToDir(e.attacksAgainstRangedOverride),
           reason: `target is ${info.name} and you're attacking at range`,

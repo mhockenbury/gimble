@@ -91,7 +91,8 @@ describe('adjudicateAttack — auto-crit', () => {
     const ranged = mkAttack({ name: 'Shortbow', reach: null, range: 80, isMelee: false })
     const r = adjudicateAttack(mk(), ranged, mk({ conditions: ['unconscious'] }), false)
     expect(r.onHit?.autoCritIfInRange).toBeFalsy()
-    expect(r.advState).toBe('advantage') // still advantage — Unconscious is unconditional
+    // RAW: at range, Unconscious's advantage and its granted Prone's disadvantage cancel.
+    expect(r.advState).toBe('normal')
   })
 })
 
