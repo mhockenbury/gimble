@@ -1,8 +1,8 @@
 {
- "source": "open5e v2",
- "document": "srd-2024",
+ "source": "open5e v2 (srd-2024 + srd-2014 backfill)",
+ "document": "srd-2024 primary; srd-2014 for staples absent from 2024",
  "license": "CC-BY-4.0",
- "count": 331,
+ "count": 359,
  "creatures": [
   {
    "key": "srd-2024_aboleth",
@@ -26091,6 +26091,1912 @@
    "damage_immunities": "poison",
    "damage_vulnerabilities": "",
    "condition_immunities": "exhaustion, poisoned"
+  },
+  {
+   "key": "srd_acolyte",
+   "name": "Acolyte",
+   "cr": 0.25,
+   "ac": 10,
+   "ac_detail": "",
+   "hp": 9,
+   "hit_dice": "2d8",
+   "passive_perception": 12,
+   "initiative_bonus": 0,
+   "abilities": {
+    "strength": 10,
+    "dexterity": 10,
+    "constitution": 10,
+    "intelligence": 10,
+    "wisdom": 14,
+    "charisma": 11
+   },
+   "saves": {
+    "strength": 0,
+    "dexterity": 0,
+    "constitution": 0,
+    "intelligence": 0,
+    "wisdom": 2,
+    "charisma": 0
+   },
+   "skills": {
+    "medicine": 4,
+    "religion": 2
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Club",
+     "attack_type": "WEAPON",
+     "to_hit": 2,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D4",
+     "dmg_bonus": 0,
+     "dmg_type": "Bludgeoning",
+     "desc": "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_androsphinx",
+   "name": "Androsphinx",
+   "cr": 17.0,
+   "ac": 17,
+   "ac_detail": "natural armor",
+   "hp": 199,
+   "hit_dice": "19d10+95",
+   "passive_perception": 20,
+   "initiative_bonus": 0,
+   "abilities": {
+    "strength": 22,
+    "dexterity": 10,
+    "constitution": 20,
+    "intelligence": 16,
+    "wisdom": 18,
+    "charisma": 23
+   },
+   "saves": {
+    "strength": 6,
+    "dexterity": 6,
+    "constitution": 11,
+    "intelligence": 9,
+    "wisdom": 10,
+    "charisma": 6
+   },
+   "skills": {
+    "arcana": 9,
+    "perception": 10,
+    "religion": 15
+   },
+   "size": {
+    "name": "Large",
+    "key": "large"
+   },
+   "type": {
+    "name": "Monstrosity",
+    "key": "monstrosity"
+   },
+   "attacks": [
+    {
+     "action": "Claw",
+     "attack_type": "WEAPON",
+     "to_hit": 12,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "2D10",
+     "dmg_bonus": 6,
+     "dmg_type": "Slashing",
+     "desc": "Melee Weapon Attack: +12 to hit, reach 5 ft., one target. Hit: 17 (2d10 + 6) slashing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Cast a Spell",
+     "type": "ACTION",
+     "desc": "The sphinx casts a spell from its list of prepared spells, using a spell slot as normal."
+    },
+    {
+     "name": "Claw Attack",
+     "type": "ACTION",
+     "desc": "The sphinx makes one claw attack."
+    },
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The sphinx makes two claw attacks."
+    },
+    {
+     "name": "Roar",
+     "type": "ACTION",
+     "desc": "The sphinx emits a magical roar. Each time it roars before finishing a long rest, the roar is louder and the effect is different, as detailed below. Each creature within 500 feet of the sphinx and able to hear the roar must make a saving throw.\n**First Roar.** Each creature that fails a DC 18 Wisdom saving throw is frightened for 1 minute. A frightened creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\n**Second Roar.** Each creature that fails a DC 18 Wisdom saving throw is deafened and frightened for 1 minute. A frightened creature is paralyzed and can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\n**Third Roar.** Each creature makes a DC 18 Constitution saving throw. On a failed save, a creature takes 44 (8d10) thunder damage and is knocked prone. On a successful save, the creature takes half as much damage and isn't knocked prone."
+    },
+    {
+     "name": "Teleport",
+     "type": "ACTION",
+     "desc": "The sphinx magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "psychic; bludgeoning, piercing, and slashing from nonmagical attacks",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "charmed, frightened",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_azer",
+   "name": "Azer",
+   "cr": 2.0,
+   "ac": 17,
+   "ac_detail": "natural armor, shield",
+   "hp": 39,
+   "hit_dice": "6d8+12",
+   "passive_perception": 11,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 17,
+    "dexterity": 12,
+    "constitution": 15,
+    "intelligence": 12,
+    "wisdom": 13,
+    "charisma": 10
+   },
+   "saves": {
+    "strength": 3,
+    "dexterity": 1,
+    "constitution": 4,
+    "intelligence": 1,
+    "wisdom": 1,
+    "charisma": 0
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Elemental",
+    "key": "elemental"
+   },
+   "attacks": [
+    {
+     "action": "Warhammer",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D8",
+     "dmg_bonus": 3,
+     "dmg_type": "Bludgeoning",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage, or 8 (1d10 + 3) bludgeoning damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "fire, poison",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "poisoned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_centaur",
+   "name": "Centaur",
+   "cr": 2.0,
+   "ac": 12,
+   "ac_detail": "",
+   "hp": 45,
+   "hit_dice": "6d10+12",
+   "passive_perception": 13,
+   "initiative_bonus": 2,
+   "abilities": {
+    "strength": 18,
+    "dexterity": 14,
+    "constitution": 14,
+    "intelligence": 9,
+    "wisdom": 13,
+    "charisma": 11
+   },
+   "saves": {
+    "strength": 4,
+    "dexterity": 2,
+    "constitution": 2,
+    "intelligence": -1,
+    "wisdom": 1,
+    "charisma": 0
+   },
+   "skills": {
+    "athletics": 6,
+    "perception": 3,
+    "survival": 3
+   },
+   "size": {
+    "name": "Large",
+    "key": "large"
+   },
+   "type": {
+    "name": "Monstrosity",
+    "key": "monstrosity"
+   },
+   "attacks": [
+    {
+     "action": "Hooves",
+     "attack_type": "WEAPON",
+     "to_hit": 6,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "2D6",
+     "dmg_bonus": 4,
+     "dmg_type": "Bludgeoning",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage."
+    },
+    {
+     "action": "Longbow",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": null,
+     "range": 150,
+     "long_range": null,
+     "dice": "1D8",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage."
+    },
+    {
+     "action": "Pike",
+     "attack_type": "WEAPON",
+     "to_hit": 6,
+     "reach": 10,
+     "range": null,
+     "long_range": null,
+     "dice": "1D10",
+     "dmg_bonus": 4,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 9 (1d10 + 4) piercing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The centaur makes two attacks: one with its pike and one with its hooves or two with its longbow."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_cult-fanatic",
+   "name": "Cult Fanatic",
+   "cr": 2.0,
+   "ac": 13,
+   "ac_detail": "leather armor",
+   "hp": 22,
+   "hit_dice": "6d8+6",
+   "passive_perception": 11,
+   "initiative_bonus": 2,
+   "abilities": {
+    "strength": 11,
+    "dexterity": 14,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 13,
+    "charisma": 14
+   },
+   "saves": {
+    "strength": 0,
+    "dexterity": 2,
+    "constitution": 1,
+    "intelligence": 0,
+    "wisdom": 1,
+    "charisma": 2
+   },
+   "skills": {
+    "deception": 4,
+    "persuasion": 4,
+    "religion": 2
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Dagger",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": 20,
+     "long_range": null,
+     "dice": "1D4",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one creature. Hit: 4 (1d4 + 2) piercing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The fanatic makes two melee attacks."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_deep-gnome-svirfneblin",
+   "name": "Deep Gnome (Svirfneblin)",
+   "cr": 0.5,
+   "ac": 15,
+   "ac_detail": "chain shirt",
+   "hp": 16,
+   "hit_dice": "3d6+6",
+   "passive_perception": 12,
+   "initiative_bonus": 2,
+   "abilities": {
+    "strength": 15,
+    "dexterity": 14,
+    "constitution": 14,
+    "intelligence": 12,
+    "wisdom": 10,
+    "charisma": 9
+   },
+   "saves": {
+    "strength": 2,
+    "dexterity": 2,
+    "constitution": 2,
+    "intelligence": 1,
+    "wisdom": 0,
+    "charisma": -1
+   },
+   "skills": {
+    "investigation": 3,
+    "perception": 2,
+    "stealth": 4
+   },
+   "size": {
+    "name": "Small",
+    "key": "small"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Poisoned Dart",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": null,
+     "range": 30,
+     "long_range": null,
+     "dice": "1D4",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one creature. Hit: 4 (1d4 + 2) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or be poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+    },
+    {
+     "action": "War Pick",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D8",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_donkey",
+   "name": "Donkey",
+   "cr": 0.0,
+   "ac": 10,
+   "ac_detail": "",
+   "hp": 11,
+   "hit_dice": null,
+   "passive_perception": 10,
+   "initiative_bonus": 0,
+   "abilities": {
+    "strength": 14,
+    "dexterity": 10,
+    "constitution": 13,
+    "intelligence": 2,
+    "wisdom": 10,
+    "charisma": 5
+   },
+   "saves": {
+    "strength": 0,
+    "dexterity": 0,
+    "constitution": 0,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": 0
+   },
+   "skills": {
+    "acrobatics": 0,
+    "animal_handling": 0,
+    "arcana": 0,
+    "athletics": 0,
+    "deception": 0,
+    "history": 0,
+    "insight": 0,
+    "intimidation": 0,
+    "investigation": 0,
+    "medicine": 0,
+    "nature": 0,
+    "perception": 0,
+    "performance": 0,
+    "persuasion": 0,
+    "religion": 0,
+    "sleight_of_hand": 0,
+    "stealth": 0,
+    "survival": 0
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_drow",
+   "name": "Drow",
+   "cr": 0.25,
+   "ac": 15,
+   "ac_detail": "chain shirt",
+   "hp": 13,
+   "hit_dice": "3d8",
+   "passive_perception": 12,
+   "initiative_bonus": 2,
+   "abilities": {
+    "strength": 10,
+    "dexterity": 14,
+    "constitution": 10,
+    "intelligence": 11,
+    "wisdom": 11,
+    "charisma": 12
+   },
+   "saves": {
+    "strength": 0,
+    "dexterity": 2,
+    "constitution": 0,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": 1
+   },
+   "skills": {
+    "perception": 2,
+    "stealth": 4
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Hand Crossbow",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": null,
+     "range": 30,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, and the target must succeed on a DC 13 Constitution saving throw or be poisoned for 1 hour. If the saving throw fails by 5 or more, the target is also unconscious while poisoned in this way. The target wakes up if it takes damage or if another creature takes an action to shake it awake."
+    },
+    {
+     "action": "Shortsword",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_duergar",
+   "name": "Duergar",
+   "cr": 1.0,
+   "ac": 16,
+   "ac_detail": "scale mail, shield",
+   "hp": 26,
+   "hit_dice": "4d8+8",
+   "passive_perception": 10,
+   "initiative_bonus": 0,
+   "abilities": {
+    "strength": 14,
+    "dexterity": 11,
+    "constitution": 14,
+    "intelligence": 11,
+    "wisdom": 10,
+    "charisma": 9
+   },
+   "saves": {
+    "strength": 2,
+    "dexterity": 0,
+    "constitution": 2,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": -1
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Javelin",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": 30,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged."
+    },
+    {
+     "action": "War Pick",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D8",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage, or 11 (2d8 + 2) piercing damage while enlarged."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Enlarge",
+     "type": "ACTION",
+     "desc": "For 1 minute, the duergar magically increases in size, along with anything it is wearing or carrying. While enlarged, the duergar is Large, doubles its damage dice on Strength-based weapon attacks (included in the attacks), and makes Strength checks and Strength saving throws with advantage. If the duergar lacks the room to become Large, it attains the maximum size possible in the space available."
+    },
+    {
+     "name": "Invisibility",
+     "type": "ACTION",
+     "desc": "The duergar magically turns invisible until it attacks, casts a spell, or uses its Enlarge, or until its concentration is broken, up to 1 hour (as if concentrating on a spell). Any equipment the duergar wears or carries is invisible with it."
+    }
+   ],
+   "damage_resistances": "poison",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_flying-sword",
+   "name": "Flying Sword",
+   "cr": 0.25,
+   "ac": 17,
+   "ac_detail": "natural armor",
+   "hp": 17,
+   "hit_dice": "5d6",
+   "passive_perception": 7,
+   "initiative_bonus": 2,
+   "abilities": {
+    "strength": 12,
+    "dexterity": 15,
+    "constitution": 11,
+    "intelligence": 1,
+    "wisdom": 5,
+    "charisma": 1
+   },
+   "saves": {
+    "strength": 1,
+    "dexterity": 4,
+    "constitution": 0,
+    "intelligence": -5,
+    "wisdom": -3,
+    "charisma": -5
+   },
+   "skills": {},
+   "size": {
+    "name": "Small",
+    "key": "small"
+   },
+   "type": {
+    "name": "Construct",
+    "key": "construct"
+   },
+   "attacks": [
+    {
+     "action": "Longsword",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D8",
+     "dmg_bonus": 1,
+     "dmg_type": "Slashing",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "poison, psychic",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "blinded, charmed, deafened, frightened, paralyzed, petrified, poisoned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_giant-sea-horse",
+   "name": "Giant Sea Horse",
+   "cr": 0.5,
+   "ac": 13,
+   "ac_detail": "natural armor",
+   "hp": 16,
+   "hit_dice": "3d10",
+   "passive_perception": 11,
+   "initiative_bonus": 2,
+   "abilities": {
+    "strength": 12,
+    "dexterity": 15,
+    "constitution": 11,
+    "intelligence": 2,
+    "wisdom": 12,
+    "charisma": 5
+   },
+   "saves": {
+    "strength": 1,
+    "dexterity": 2,
+    "constitution": 0,
+    "intelligence": -4,
+    "wisdom": 1,
+    "charisma": -3
+   },
+   "skills": {},
+   "size": {
+    "name": "Large",
+    "key": "large"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [
+    {
+     "action": "Ram",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 1,
+     "dmg_type": "Bludgeoning",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_gynosphinx",
+   "name": "Gynosphinx",
+   "cr": 11.0,
+   "ac": 17,
+   "ac_detail": "natural armor",
+   "hp": 136,
+   "hit_dice": "16d10+48",
+   "passive_perception": 18,
+   "initiative_bonus": 2,
+   "abilities": {
+    "strength": 18,
+    "dexterity": 15,
+    "constitution": 16,
+    "intelligence": 18,
+    "wisdom": 18,
+    "charisma": 18
+   },
+   "saves": {
+    "strength": 4,
+    "dexterity": 2,
+    "constitution": 3,
+    "intelligence": 4,
+    "wisdom": 4,
+    "charisma": 4
+   },
+   "skills": {
+    "arcana": 12,
+    "history": 12,
+    "perception": 8,
+    "religion": 8
+   },
+   "size": {
+    "name": "Large",
+    "key": "large"
+   },
+   "type": {
+    "name": "Monstrosity",
+    "key": "monstrosity"
+   },
+   "attacks": [
+    {
+     "action": "Claw",
+     "attack_type": "WEAPON",
+     "to_hit": 8,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "2D8",
+     "dmg_bonus": 4,
+     "dmg_type": "Slashing",
+     "desc": "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Cast a Spell",
+     "type": "ACTION",
+     "desc": "The sphinx casts a spell from its list of prepared spells, using a spell slot as normal."
+    },
+    {
+     "name": "Claw Attack",
+     "type": "ACTION",
+     "desc": "The sphinx makes one claw attack."
+    },
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The sphinx makes two claw attacks."
+    },
+    {
+     "name": "Teleport",
+     "type": "ACTION",
+     "desc": "The sphinx magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see."
+    }
+   ],
+   "damage_resistances": "bludgeoning, piercing, and slashing from nonmagical attacks",
+   "damage_immunities": "psychic",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "charmed, frightened",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_half-red-dragon-veteran",
+   "name": "Half-Red Dragon Veteran",
+   "cr": 5.0,
+   "ac": 18,
+   "ac_detail": "plate",
+   "hp": 65,
+   "hit_dice": "10d8+20",
+   "passive_perception": 12,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 16,
+    "dexterity": 13,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 11,
+    "charisma": 10
+   },
+   "saves": {
+    "strength": 3,
+    "dexterity": 1,
+    "constitution": 2,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": 0
+   },
+   "skills": {
+    "athletics": 5,
+    "perception": 2
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Heavy Crossbow",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": null,
+     "range": 100,
+     "long_range": null,
+     "dice": "1D10",
+     "dmg_bonus": 1,
+     "dmg_type": "Piercing",
+     "desc": "Ranged Weapon Attack: +3 to hit, range 100/400 ft., one target. Hit: 6 (1d10 + 1) piercing damage."
+    },
+    {
+     "action": "Longsword",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D8",
+     "dmg_bonus": 3,
+     "dmg_type": "Slashing",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands."
+    },
+    {
+     "action": "Shortsword",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 3,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Fire Breath",
+     "type": "ACTION",
+     "desc": "The veteran exhales fire in a 15-foot cone. Each creature in that area must make a DC 15 Dexterity saving throw, taking 24 (7d6) fire damage on a failed save, or half as much damage on a successful one."
+    },
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The veteran makes two longsword attacks. If it has a shortsword drawn, it can also make a shortsword attack."
+    }
+   ],
+   "damage_resistances": "fire",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_lizardfolk",
+   "name": "Lizardfolk",
+   "cr": 0.5,
+   "ac": 15,
+   "ac_detail": "natural armor, shield",
+   "hp": 22,
+   "hit_dice": "4d8+4",
+   "passive_perception": 13,
+   "initiative_bonus": 0,
+   "abilities": {
+    "strength": 15,
+    "dexterity": 10,
+    "constitution": 13,
+    "intelligence": 7,
+    "wisdom": 12,
+    "charisma": 7
+   },
+   "saves": {
+    "strength": 2,
+    "dexterity": 0,
+    "constitution": 1,
+    "intelligence": -2,
+    "wisdom": 1,
+    "charisma": -2
+   },
+   "skills": {
+    "perception": 3,
+    "stealth": 4,
+    "survival": 5
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Bite",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+    },
+    {
+     "action": "Heavy Club",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Bludgeoning",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage."
+    },
+    {
+     "action": "Javelin",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": 30,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+    },
+    {
+     "action": "Spiked Shield",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The lizardfolk makes two melee attacks, each one with a different weapon."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_merfolk",
+   "name": "Merfolk",
+   "cr": 0.125,
+   "ac": 11,
+   "ac_detail": "",
+   "hp": 11,
+   "hit_dice": "2d8+2",
+   "passive_perception": 12,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 10,
+    "dexterity": 13,
+    "constitution": 12,
+    "intelligence": 11,
+    "wisdom": 11,
+    "charisma": 12
+   },
+   "saves": {
+    "strength": 0,
+    "dexterity": 1,
+    "constitution": 1,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": 1
+   },
+   "skills": {
+    "perception": 2
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Spear",
+     "attack_type": "WEAPON",
+     "to_hit": 2,
+     "reach": 5,
+     "range": 20,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 0,
+     "dmg_type": "Piercing",
+     "desc": "Melee or Ranged Weapon Attack: +2 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 3 (1d6) piercing damage, or 4 (1d8) piercing damage if used with two hands to make a melee attack."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_orc",
+   "name": "Orc",
+   "cr": 0.5,
+   "ac": 13,
+   "ac_detail": "hide armor",
+   "hp": 15,
+   "hit_dice": "2d8+6",
+   "passive_perception": 10,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 16,
+    "dexterity": 12,
+    "constitution": 16,
+    "intelligence": 7,
+    "wisdom": 11,
+    "charisma": 10
+   },
+   "saves": {
+    "strength": 3,
+    "dexterity": 1,
+    "constitution": 3,
+    "intelligence": -2,
+    "wisdom": 0,
+    "charisma": 0
+   },
+   "skills": {
+    "intimidation": 2
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Greataxe",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D12",
+     "dmg_bonus": 3,
+     "dmg_type": "Slashing",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 9 (1d12 + 3) slashing damage."
+    },
+    {
+     "action": "Javelin",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": 30,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 3,
+     "dmg_type": "Piercing",
+     "desc": "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 6 (1d6 + 3) piercing damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_quipper",
+   "name": "Quipper",
+   "cr": 0.0,
+   "ac": 13,
+   "ac_detail": "",
+   "hp": 1,
+   "hit_dice": "1d4-1",
+   "passive_perception": 8,
+   "initiative_bonus": 3,
+   "abilities": {
+    "strength": 2,
+    "dexterity": 16,
+    "constitution": 9,
+    "intelligence": 1,
+    "wisdom": 7,
+    "charisma": 2
+   },
+   "saves": {
+    "strength": -4,
+    "dexterity": 3,
+    "constitution": -1,
+    "intelligence": -5,
+    "wisdom": -2,
+    "charisma": -4
+   },
+   "skills": {},
+   "size": {
+    "name": "Tiny",
+    "key": "tiny"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [
+    {
+     "action": "Bite",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": null,
+     "dmg_bonus": 1,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1 piercing damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_rug-of-smothering",
+   "name": "Rug of Smothering",
+   "cr": 2.0,
+   "ac": 12,
+   "ac_detail": "",
+   "hp": 33,
+   "hit_dice": "6d10",
+   "passive_perception": 6,
+   "initiative_bonus": 2,
+   "abilities": {
+    "strength": 17,
+    "dexterity": 14,
+    "constitution": 10,
+    "intelligence": 1,
+    "wisdom": 3,
+    "charisma": 1
+   },
+   "saves": {
+    "strength": 3,
+    "dexterity": 2,
+    "constitution": 0,
+    "intelligence": -5,
+    "wisdom": -4,
+    "charisma": -5
+   },
+   "skills": {},
+   "size": {
+    "name": "Large",
+    "key": "large"
+   },
+   "type": {
+    "name": "Construct",
+    "key": "construct"
+   },
+   "attacks": [
+    {
+     "action": "Smother",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "2D6",
+     "dmg_bonus": 3,
+     "dmg_type": "Bludgeoning",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one Medium or smaller creature. Hit: The creature is grappled (escape DC 13). Until this grapple ends, the target is restrained, blinded, and at risk of suffocating, and the rug can't smother another target. In addition, at the start of each of the target's turns, the target takes 10 (2d6 + 3) bludgeoning damage."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "poison, psychic",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "blinded, charmed, deafened, frightened, paralyzed, petrified, poisoned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_succubusincubus",
+   "name": "Succubus/Incubus",
+   "cr": 4.0,
+   "ac": 15,
+   "ac_detail": "natural armor",
+   "hp": 66,
+   "hit_dice": "12d8+12",
+   "passive_perception": 15,
+   "initiative_bonus": 3,
+   "abilities": {
+    "strength": 8,
+    "dexterity": 17,
+    "constitution": 13,
+    "intelligence": 15,
+    "wisdom": 12,
+    "charisma": 20
+   },
+   "saves": {
+    "strength": -1,
+    "dexterity": 3,
+    "constitution": 1,
+    "intelligence": 2,
+    "wisdom": 1,
+    "charisma": 5
+   },
+   "skills": {
+    "deception": 9,
+    "insight": 5,
+    "perception": 5,
+    "persuasion": 9,
+    "stealth": 7
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Fiend",
+    "key": "fiend"
+   },
+   "attacks": [
+    {
+     "action": "Claw",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 3,
+     "dmg_type": "Slashing",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Charm",
+     "type": "ACTION",
+     "desc": "One humanoid the fiend can see within 30 feet of it must succeed on a DC 15 Wisdom saving throw or be magically charmed for 1 day. The charmed target obeys the fiend's verbal or telepathic commands. If the target suffers any harm or receives a suicidal command, it can repeat the saving throw, ending the effect on a success. If the target successfully saves against the effect, or if the effect on it ends, the target is immune to this fiend's Charm for the next 24 hours.\nThe fiend can have only one target charmed at a time. If it charms another, the effect on the previous target ends."
+    },
+    {
+     "name": "Draining Kiss",
+     "type": "ACTION",
+     "desc": "The fiend kisses a creature charmed by it or a willing creature. The target must make a DC 15 Constitution saving throw against this magic, taking 32 (5d10 + 5) psychic damage on a failed save, or half as much damage on a successful one. The target's hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0."
+    },
+    {
+     "name": "Etherealness",
+     "type": "ACTION",
+     "desc": "The fiend magically enters the Ethereal Plane from the Material Plane, or vice versa."
+    }
+   ],
+   "damage_resistances": "cold, fire, lightning, poison; bludgeoning, piercing, and slashing from nonmagical attacks",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_swarm-of-beetles",
+   "name": "Swarm of Beetles",
+   "cr": 0.5,
+   "ac": 12,
+   "ac_detail": "natural armor",
+   "hp": 22,
+   "hit_dice": "5d8",
+   "passive_perception": 8,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 3,
+    "dexterity": 13,
+    "constitution": 10,
+    "intelligence": 1,
+    "wisdom": 7,
+    "charisma": 1
+   },
+   "saves": {
+    "strength": -4,
+    "dexterity": 1,
+    "constitution": 0,
+    "intelligence": -5,
+    "wisdom": -2,
+    "charisma": -5
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [
+    {
+     "action": "Bites",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": 0,
+     "range": null,
+     "long_range": null,
+     "dice": "4D4",
+     "dmg_bonus": 0,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 0 ft., one target in the swarm's space. Hit: 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "bludgeoning, piercing, slashing",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_swarm-of-centipedes",
+   "name": "Swarm of Centipedes",
+   "cr": 0.5,
+   "ac": 12,
+   "ac_detail": "natural armor",
+   "hp": 22,
+   "hit_dice": "5d8",
+   "passive_perception": 8,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 3,
+    "dexterity": 13,
+    "constitution": 10,
+    "intelligence": 1,
+    "wisdom": 7,
+    "charisma": 1
+   },
+   "saves": {
+    "strength": -4,
+    "dexterity": 1,
+    "constitution": 0,
+    "intelligence": -5,
+    "wisdom": -2,
+    "charisma": -5
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [
+    {
+     "action": "Bites",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": 0,
+     "range": null,
+     "long_range": null,
+     "dice": "4D4",
+     "dmg_bonus": 0,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 0 ft., one target in the swarm's space. Hit: 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer.\nA creature reduced to 0 hit points by a swarm of centipedes is stable but poisoned for 1 hour, even after regaining hit points, and paralyzed while poisoned in this way."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "bludgeoning, piercing, slashing",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_swarm-of-poisonous-snakes",
+   "name": "Swarm of Poisonous Snakes",
+   "cr": 2.0,
+   "ac": 14,
+   "ac_detail": "",
+   "hp": 36,
+   "hit_dice": "8d8",
+   "passive_perception": 10,
+   "initiative_bonus": 4,
+   "abilities": {
+    "strength": 8,
+    "dexterity": 18,
+    "constitution": 11,
+    "intelligence": 1,
+    "wisdom": 10,
+    "charisma": 3
+   },
+   "saves": {
+    "strength": -1,
+    "dexterity": 4,
+    "constitution": 0,
+    "intelligence": -5,
+    "wisdom": 0,
+    "charisma": -4
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [
+    {
+     "action": "Bites",
+     "attack_type": "WEAPON",
+     "to_hit": 6,
+     "reach": 0,
+     "range": null,
+     "long_range": null,
+     "dice": "2D6",
+     "dmg_bonus": 0,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 0 ft., one creature in the swarm's space. Hit: 7 (2d6) piercing damage, or 3 (1d6) piercing damage if the swarm has half of its hit points or fewer. The target must make a DC 10 Constitution saving throw, taking 14 (4d6) poison damage on a failed save, or half as much damage on a successful one."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "bludgeoning, piercing, slashing",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_swarm-of-quippers",
+   "name": "Swarm of Quippers",
+   "cr": 1.0,
+   "ac": 13,
+   "ac_detail": "",
+   "hp": 28,
+   "hit_dice": "8d8-8",
+   "passive_perception": 8,
+   "initiative_bonus": 3,
+   "abilities": {
+    "strength": 13,
+    "dexterity": 16,
+    "constitution": 9,
+    "intelligence": 1,
+    "wisdom": 7,
+    "charisma": 2
+   },
+   "saves": {
+    "strength": 1,
+    "dexterity": 3,
+    "constitution": -1,
+    "intelligence": -5,
+    "wisdom": -2,
+    "charisma": -4
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [
+    {
+     "action": "Bites",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 0,
+     "range": null,
+     "long_range": null,
+     "dice": "4D6",
+     "dmg_bonus": 0,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 0 ft., one creature in the swarm's space. Hit: 14 (4d6) piercing damage, or 7 (2d6) piercing damage if the swarm has half of its hit points or fewer."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "bludgeoning, piercing, slashing",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_swarm-of-spiders",
+   "name": "Swarm of Spiders",
+   "cr": 0.5,
+   "ac": 12,
+   "ac_detail": "natural armor",
+   "hp": 22,
+   "hit_dice": "5d8",
+   "passive_perception": 8,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 3,
+    "dexterity": 13,
+    "constitution": 10,
+    "intelligence": 1,
+    "wisdom": 7,
+    "charisma": 1
+   },
+   "saves": {
+    "strength": -4,
+    "dexterity": 1,
+    "constitution": 0,
+    "intelligence": -5,
+    "wisdom": -2,
+    "charisma": -5
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [
+    {
+     "action": "Bites",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": 0,
+     "range": null,
+     "long_range": null,
+     "dice": "4D4",
+     "dmg_bonus": 0,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 0 ft., one target in the swarm's space. Hit: 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "bludgeoning, piercing, slashing",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "charmed, frightened, paralyzed, petrified, prone, restrained, stunned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_swarm-of-wasps",
+   "name": "Swarm of Wasps",
+   "cr": 0.5,
+   "ac": 12,
+   "ac_detail": "natural armor",
+   "hp": 22,
+   "hit_dice": "5d8",
+   "passive_perception": 8,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 3,
+    "dexterity": 13,
+    "constitution": 10,
+    "intelligence": 1,
+    "wisdom": 7,
+    "charisma": 1
+   },
+   "saves": {
+    "strength": -4,
+    "dexterity": 1,
+    "constitution": 0,
+    "intelligence": -5,
+    "wisdom": -2,
+    "charisma": -5
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Beast",
+    "key": "beast"
+   },
+   "attacks": [
+    {
+     "action": "Bites",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": 0,
+     "range": null,
+     "long_range": null,
+     "dice": "4D4",
+     "dmg_bonus": 0,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 0 ft., one target in the swarm's space. Hit: 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "bludgeoning, piercing, slashing",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_thug",
+   "name": "Thug",
+   "cr": 0.5,
+   "ac": 11,
+   "ac_detail": "leather armor",
+   "hp": 32,
+   "hit_dice": "5d8+10",
+   "passive_perception": 10,
+   "initiative_bonus": 0,
+   "abilities": {
+    "strength": 15,
+    "dexterity": 11,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 11
+   },
+   "saves": {
+    "strength": 2,
+    "dexterity": 0,
+    "constitution": 2,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": 0
+   },
+   "skills": {
+    "intimidation": 2
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Heavy Crossbow",
+     "attack_type": "WEAPON",
+     "to_hit": 2,
+     "reach": null,
+     "range": 100,
+     "long_range": null,
+     "dice": "1D10",
+     "dmg_bonus": 0,
+     "dmg_type": "Piercing",
+     "desc": "Ranged Weapon Attack: +2 to hit, range 100/400 ft., one target. Hit: 5 (1d10) piercing damage."
+    },
+    {
+     "action": "Mace",
+     "attack_type": "WEAPON",
+     "to_hit": 4,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 2,
+     "dmg_type": "Bludgeoning",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6 + 2) bludgeoning damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The thug makes two melee attacks."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_tribal-warrior",
+   "name": "Tribal Warrior",
+   "cr": 0.125,
+   "ac": 12,
+   "ac_detail": "hide armor",
+   "hp": 11,
+   "hit_dice": "2d8+2",
+   "passive_perception": 10,
+   "initiative_bonus": 0,
+   "abilities": {
+    "strength": 13,
+    "dexterity": 11,
+    "constitution": 12,
+    "intelligence": 8,
+    "wisdom": 11,
+    "charisma": 8
+   },
+   "saves": {
+    "strength": 1,
+    "dexterity": 0,
+    "constitution": 1,
+    "intelligence": -1,
+    "wisdom": 0,
+    "charisma": -1
+   },
+   "skills": {},
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Spear",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": 5,
+     "range": 20,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 1,
+     "dmg_type": "Piercing",
+     "desc": "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack."
+    }
+   ],
+   "nonattack_actions": [],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
+  },
+  {
+   "key": "srd_veteran",
+   "name": "Veteran",
+   "cr": 3.0,
+   "ac": 17,
+   "ac_detail": "splint",
+   "hp": 58,
+   "hit_dice": "9d8+18",
+   "passive_perception": 12,
+   "initiative_bonus": 1,
+   "abilities": {
+    "strength": 16,
+    "dexterity": 13,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 11,
+    "charisma": 10
+   },
+   "saves": {
+    "strength": 3,
+    "dexterity": 1,
+    "constitution": 2,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": 0
+   },
+   "skills": {
+    "athletics": 5,
+    "perception": 2
+   },
+   "size": {
+    "name": "Medium",
+    "key": "medium"
+   },
+   "type": {
+    "name": "Humanoid",
+    "key": "humanoid"
+   },
+   "attacks": [
+    {
+     "action": "Heavy Crossbow",
+     "attack_type": "WEAPON",
+     "to_hit": 3,
+     "reach": null,
+     "range": 100,
+     "long_range": null,
+     "dice": "1D10",
+     "dmg_bonus": 1,
+     "dmg_type": "Piercing",
+     "desc": "Ranged Weapon Attack: +3 to hit, range 100/400 ft., one target. Hit: 6 (1d10 + 1) piercing damage."
+    },
+    {
+     "action": "Longsword",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D8",
+     "dmg_bonus": 3,
+     "dmg_type": "Slashing",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands."
+    },
+    {
+     "action": "Shortsword",
+     "attack_type": "WEAPON",
+     "to_hit": 5,
+     "reach": 5,
+     "range": null,
+     "long_range": null,
+     "dice": "1D6",
+     "dmg_bonus": 3,
+     "dmg_type": "Piercing",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage."
+    }
+   ],
+   "nonattack_actions": [
+    {
+     "name": "Multiattack",
+     "type": "ACTION",
+     "desc": "The veteran makes two longsword attacks. If it has a shortsword drawn, it can also make a shortsword attack."
+    }
+   ],
+   "damage_resistances": "",
+   "damage_immunities": "",
+   "damage_vulnerabilities": "",
+   "condition_immunities": "",
+   "source_edition": "2014"
   }
  ]
 }

@@ -4,9 +4,14 @@ import { creatureNames, creatureExists, findCreatureNames } from './creatures'
 describe('creature name helpers', () => {
   it('lists all creature names sorted', () => {
     const names = creatureNames()
-    expect(names.length).toBe(331)
+    expect(names.length).toBe(359)
     const sorted = [...names].sort((a, b) => a.localeCompare(b))
     expect(names).toEqual(sorted)
+  })
+
+  it('finds a backfilled 2014 staple (Lizardfolk) via search', () => {
+    expect(creatureExists('Lizardfolk')).toBe(true)
+    expect(findCreatureNames('lizard')).toContain('Lizardfolk')
   })
 
   it('creatureExists is case-insensitive', () => {

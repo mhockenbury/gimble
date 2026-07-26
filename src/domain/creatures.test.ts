@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { combatantFromSRD, creatureCount, creatureNames } from './creatures'
 
 describe('combatantFromSRD', () => {
-  it('loads all 331 SRD creatures', () => {
-    expect(creatureCount()).toBe(331)
+  it('loads all SRD creatures (2024 + 2014 backfill)', () => {
+    expect(creatureCount()).toBe(359)
   })
 
   it('builds a Goblin Boss with correct stats and a structured attack', () => {
@@ -112,8 +112,43 @@ describe('attacks recovered from nonattack_actions prose', () => {
     expect(combatantFromSRD('Seahorse')!.attacks).toEqual([])
   })
 
-  it('only Giant Fly / Seahorse / Shrieker Fungus remain attackless (regression guard)', () => {
+  it('only Donkey / Giant Fly / Seahorse / Shrieker Fungus remain attackless (regression guard)', () => {
     const attackless = creatureNames().filter((n) => combatantFromSRD(n)!.attacks.length === 0)
-    expect(attackless.sort()).toEqual(['Giant Fly', 'Seahorse', 'Shrieker Fungus'])
+    // Donkey is a mount (no attack in the SRD); the others have no SRD attack either.
+    expect(attackless.sort()).toEqual(['Donkey', 'Giant Fly', 'Seahorse', 'Shrieker Fungus'])
+  })
+})
+
+describe('2014-SRD backfill (staples absent from the 2024 SRD document)', () => {
+  it('includes Lizardfolk with its full attack set and correct stats', () => {
+    const liz = combatantFromSRD('Lizardfolk')!
+    expect(liz).not.toBeNull()
+    expect(liz.ac).toBe(15)
+    expect(liz.hpMax).toBe(22)
+    const bite = liz.attacks.find((a) => a.name === 'Bite')!
+    expect(bite.toHit).toBe(4)
+    expect(bite.dice).toBe('1D6')
+    expect(bite.damageBonus).toBe(2)
+    expect(bite.damageType).toBe('Piercing')
+    // its Javelin is versatile (melee reach + thrown range)
+    const jav = liz.attacks.find((a) => a.name === 'Javelin')!
+    expect(jav.canMelee).toBe(true)
+    expect(jav.canRanged).toBe(true)
+    expect(jav.range).toBe(30)
+  })
+
+  it('includes other staples missing from 2024 (Orc, Drow, Centaur, Swarm of Spiders)', () => {
+    for (const name of ['Orc', 'Drow', 'Centaur', 'Swarm of Spiders', 'Veteran', 'Acolyte']) {
+      const c = combatantFromSRD(name)
+      expect(c, `${name} should exist`).not.toBeNull()
+      expect(c!.attacks.length, `${name} should have an attack`).toBeGreaterThan(0)
+    }
+  })
+
+  it('parses an Orc Greataxe (2014 prose → structured attack)', () => {
+    const axe = combatantFromSRD('Orc')!.attacks.find((a) => a.name === 'Greataxe')!
+    expect(axe.toHit).toBe(5)
+    expect(axe.dice).toBe('1D12')
+    expect(axe.damageType).toBe('Slashing')
   })
 })
