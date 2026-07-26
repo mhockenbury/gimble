@@ -22,8 +22,9 @@ next.
 - ✅ Live-play loop UI: initiative → select target + attack → ruling → record
   hit/damage → undo → next turn
 - ✅ Minimal prep: build an encounter (add SRD creatures by name + count, roster
-  PCs), set initiative, start combat
+  PCs), set initiative (enemies auto-rolled, PCs enter their d20 + bonus), start
 - ⬜ PC attack-line entry (PCs currently have no structured attacks in prep)
+- ⬜ Roll20 character import (ingest full PC sheets — AC, saves, attacks, init)
 - ⬜ Dexie/IndexedDB persistence + session continuation
 - ⬜ Installable PWA for offline use at the table
 
