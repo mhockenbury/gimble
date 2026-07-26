@@ -1303,3 +1303,35 @@
 .heal-formula b {
   color: var(--ink);
 }
+
+/* ---- cover toggle ---- */
+.cover-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cover-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+.cover-btns {
+  display: flex;
+  gap: 6px;
+}
+.cover-b {
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.cover-b.on {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: rgba(240, 180, 41, 0.08);
+}

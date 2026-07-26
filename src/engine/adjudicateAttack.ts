@@ -17,9 +17,24 @@ import { buildCoachLines } from './coach'
  *     If a ruling needs geometry we DEFAULT to in-range (true) and set assumedInRange
  *     so the UI shows the "assuming within 5 ft" caveat + one-tap prompt.
  */
+export type Cover = 'none' | 'half' | 'three-quarters' | 'total'
+
 export interface AttackOptions {
   attackMode?: AttackMode
   within5ft?: boolean
+  /** for RANGED attacks: is a hostile creature within 5 ft of the ATTACKER? (2024
+   *  RAW → disadvantage). undefined = unanswered; the UI shows a one-tap prompt. */
+  enemyWithin5ft?: boolean
+  /** target's cover: half = +2 AC, three-quarters = +5 AC, total = can't be targeted. */
+  cover?: Cover
+}
+
+const COVER_AC_BONUS: Record<Cover, number> = { none: 0, half: 2, 'three-quarters': 5, total: 0 }
+const COVER_LABEL: Record<Cover, string> = {
+  none: '',
+  half: 'Half cover',
+  'three-quarters': 'Three-quarters cover',
+  total: 'Total cover',
 }
 
 export function adjudicateAttack(
@@ -49,6 +64,13 @@ export function adjudicateAttack(
     return ruling
   }
 
+  // 2a-ii. Total cover — the target can't be targeted directly; no roll.
+  const cover = opts.cover ?? 'none'
+  if (cover === 'total') {
+    ruling.warnings.push(`${target.name} has total cover — can't be targeted by a direct attack.`)
+    return ruling
+  }
+
   // 2c. Geometry: default to in-range (with caveat) only if a ruling needs it.
   const needsGeo = geometryMatters(target.conditions)
   let inRange = within5ft
@@ -71,13 +93,25 @@ export function adjudicateAttack(
     ...targetAttackSources(target.conditions, { isMelee: isMeleeUse, within5ft: inRange ?? true }),
   ]
 
+  // 2b-ii. Ranged-in-melee (2024 RAW): a ranged attack with a hostile creature
+  // within 5 ft of the ATTACKER has disadvantage. Prompt for it on ranged attacks.
+  if (!isMeleeUse) {
+    ruling.needsRangedMeleeCheck = true
+    if (opts.enemyWithin5ft === true) {
+      sources.push({ dir: 'dis', reason: 'an enemy is within 5 ft of you (ranged in melee)' })
+    }
+  }
+
   // 2d. Net the sources (the cancel rule).
   ruling.advState = netAdvantage(sources)
   ruling.advSources = sources
 
-  // 2e. Roll instruction + beat.
+  // 2e. Roll instruction + beat (cover raises the effective AC — an AC modifier, not
+  // a roll adv/dis source).
+  const coverBonus = COVER_AC_BONUS[cover]
+  const effectiveAC = target.ac + coverBonus
   ruling.headline = rollLabel(attack.toHit, ruling.advState)
-  ruling.beat = { label: `AC ${target.ac}`, value: target.ac }
+  ruling.beat = { label: `AC ${effectiveAC}`, value: effectiveAC }
 
   // 2f. On-hit block (+ auto-crit rider).
   // Auto-crit (Paralyzed/Unconscious) needs a MELEE hit from WITHIN 5 FT. A ranged
@@ -98,6 +132,9 @@ export function adjudicateAttack(
   // 2h. Coach lines — only when the actor or target has coaching enabled.
   if (actor.coaching || target.coaching) {
     ruling.coach = buildCoachLines(ruling)
+    if (coverBonus > 0) {
+      ruling.coach.push(`${COVER_LABEL[cover]} raises the target's AC by +${coverBonus} (now ${effectiveAC}).`)
+    }
   }
 
   return ruling

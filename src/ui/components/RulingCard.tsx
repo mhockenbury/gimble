@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import type { AttackMode, Ruling } from '../../domain/types'
-import { classifyAttack, type AttackResolution } from '../../engine'
+import { classifyAttack, type AttackResolution, type Cover } from '../../engine'
+
+const COVER_OPTIONS: { value: Cover; label: string }[] = [
+  { value: 'none', label: 'None' },
+  { value: 'half', label: '½ (+2)' },
+  { value: 'three-quarters', label: '¾ (+5)' },
+  { value: 'total', label: 'Total' },
+]
 
 interface Props {
   ruling: Ruling
@@ -17,6 +24,12 @@ interface Props {
   /** true when the weapon can be melee OR ranged (thrown/versatile) — show a toggle. */
   canPickMode?: boolean
   onSetMode?: (m: AttackMode) => void
+  /** ranged-in-melee answer (undefined = unanswered). */
+  enemyWithin5ft?: boolean | undefined
+  onSetEnemyWithin5ft?: (v: boolean) => void
+  /** target's cover (raises effective AC). */
+  cover?: Cover
+  onSetCover?: (c: Cover) => void
   onSetWithin5ft: (v: boolean) => void
   /** called with the final rolled damage the DM enters. */
   onRecordDamage: (amount: number, opts: { crit: boolean; damageType?: string }) => void
@@ -33,6 +46,10 @@ export function RulingCard({
   attackMode,
   canPickMode,
   onSetMode,
+  enemyWithin5ft,
+  onSetEnemyWithin5ft,
+  cover,
+  onSetCover,
   onSetWithin5ft,
   onRecordDamage,
 }: Props) {
@@ -42,6 +59,8 @@ export function RulingCard({
   const [damage, setDamage] = useState('')
 
   if (ruling.warnings.length > 0 && ruling.beat === null) {
+    // total cover reaches here — keep the cover toggle so the DM can dial it back.
+    const coverIsTotal = (cover ?? 'none') === 'total'
     return (
       <aside className="ruling-card warn">
         <div className="rc-head">No roll</div>
@@ -51,6 +70,23 @@ export function RulingCard({
               {w}
             </p>
           ))}
+          {coverIsTotal && onSetCover && (
+            <div className="cover-row">
+              <span className="cover-label">Cover</span>
+              <span className="cover-btns">
+                {COVER_OPTIONS.map((o) => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    className={'cover-b' + (o.value === 'total' ? ' on' : '')}
+                    onClick={() => onSetCover(o.value)}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </span>
+            </div>
+          )}
         </div>
       </aside>
     )
@@ -131,6 +167,28 @@ export function RulingCard({
           </div>
         )}
 
+        {ruling.needsRangedMeleeCheck && onSetEnemyWithin5ft && (
+          <div className={'geo' + (enemyWithin5ft === undefined ? ' assumed' : '')}>
+            <span className="geo-q">Is an enemy within 5 ft of you? (ranged in melee)</span>
+            <span className="geo-btns">
+              <button
+                type="button"
+                className={'geo-b' + (enemyWithin5ft === true ? ' on' : '')}
+                onClick={() => onSetEnemyWithin5ft(true)}
+              >
+                Yes
+              </button>
+              <button
+                type="button"
+                className={'geo-b' + (enemyWithin5ft === false ? ' on' : '')}
+                onClick={() => onSetEnemyWithin5ft(false)}
+              >
+                No
+              </button>
+            </span>
+          </div>
+        )}
+
         <div className="roll-hero">
           <div className="formula display num">{ruling.headline}</div>
           {ruling.beat && (
@@ -139,6 +197,24 @@ export function RulingCard({
             </div>
           )}
         </div>
+
+        {onSetCover && (
+          <div className="cover-row">
+            <span className="cover-label">Cover</span>
+            <span className="cover-btns">
+              {COVER_OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  className={'cover-b' + ((cover ?? 'none') === o.value ? ' on' : '')}
+                  onClick={() => onSetCover(o.value)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </span>
+          </div>
+        )}
 
         {ruling.advSources.length > 0 && (
           <ul className="sources">

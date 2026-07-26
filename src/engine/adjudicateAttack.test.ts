@@ -82,6 +82,59 @@ describe('adjudicateAttack — geometry', () => {
   })
 })
 
+describe('adjudicateAttack — ranged in melee (2024 RAW)', () => {
+  const ranged = () => mkAttack({ name: 'Shortbow', reach: null, range: 80, canMelee: false, canRanged: true })
+
+  it('a ranged attack with an enemy within 5 ft of the attacker => disadvantage', () => {
+    const r = adjudicateAttack(mk(), ranged(), mk(), { attackMode: 'ranged', enemyWithin5ft: true })
+    expect(r.advState).toBe('disadvantage')
+    expect(r.advSources.some((s) => /within 5 ft/i.test(s.reason))).toBe(true)
+  })
+
+  it('a ranged attack with NO adjacent enemy => normal', () => {
+    const r = adjudicateAttack(mk(), ranged(), mk(), { attackMode: 'ranged', enemyWithin5ft: false })
+    expect(r.advState).toBe('normal')
+  })
+
+  it('does NOT apply to a MELEE attack even if an enemy is adjacent', () => {
+    const r = adjudicateAttack(mk(), mkAttack(), mk(), { attackMode: 'melee', enemyWithin5ft: true })
+    expect(r.advState).toBe('normal')
+  })
+
+  it('flags the ranged-in-melee geometry prompt for a ranged attack', () => {
+    const r = adjudicateAttack(mk(), ranged(), mk(), { attackMode: 'ranged' })
+    expect(r.needsRangedMeleeCheck).toBe(true)
+  })
+})
+
+describe('adjudicateAttack — cover', () => {
+  it('half cover adds +2 to the AC to beat', () => {
+    const r = adjudicateAttack(mk(), mkAttack(), mk({ ac: 15 }), { cover: 'half' })
+    expect(r.beat).toEqual({ label: 'AC 17', value: 17 })
+  })
+
+  it('three-quarters cover adds +5', () => {
+    const r = adjudicateAttack(mk(), mkAttack(), mk({ ac: 15 }), { cover: 'three-quarters' })
+    expect(r.beat?.value).toBe(20)
+  })
+
+  it('total cover means the target cannot be targeted (warning, no roll)', () => {
+    const r = adjudicateAttack(mk(), mkAttack(), mk({ ac: 15 }), { cover: 'total' })
+    expect(r.beat).toBeNull()
+    expect(r.warnings.join(' ')).toMatch(/total cover|can'?t be targeted/i)
+  })
+
+  it('no cover leaves AC unchanged', () => {
+    const r = adjudicateAttack(mk(), mkAttack(), mk({ ac: 15 }), { cover: 'none' })
+    expect(r.beat?.value).toBe(15)
+  })
+
+  it('notes the cover bonus in the coach layer for a coaching combatant', () => {
+    const r = adjudicateAttack(mk({ coaching: true }), mkAttack(), mk({ ac: 15 }), { cover: 'half' })
+    expect(r.coach.join(' ')).toMatch(/cover/i)
+  })
+})
+
 describe('adjudicateAttack — auto-crit', () => {
   it('flags auto-crit vs an Unconscious target in melee', () => {
     const r = adjudicateAttack(mk(), mkAttack(), mk({ conditions: ['unconscious'] }), { within5ft: true })

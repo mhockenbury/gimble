@@ -10,6 +10,7 @@ import {
   isConcentrationTag,
 } from '../../engine'
 import type { Ability, Attack, AttackMode, Combatant, HealSpell, Spell } from '../../domain/types'
+import type { Cover } from '../../engine'
 import type { ActiveCombat, CombatantSnapshot, LiveCombatant } from '../../domain/combat'
 import { InitiativeRail } from './InitiativeRail'
 import { ActionPicker } from './ActionPicker'
@@ -64,6 +65,10 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   /** an attack-spell converted to an Attack (Fire Bolt etc.), when casting one. */
   const [castAttack, setCastAttack] = useState<Attack | null>(null)
   const [within5ft, setWithin5ft] = useState<boolean | undefined>(undefined)
+  /** for ranged attacks: is an enemy within 5 ft of the attacker? */
+  const [enemyWithin5ft, setEnemyWithin5ft] = useState<boolean | undefined>(undefined)
+  /** target's cover for this attack. */
+  const [cover, setCover] = useState<Cover>('none')
   /** explicit mode override for versatile/thrown weapons; null = use the default. */
   const [modeOverride, setModeOverride] = useState<AttackMode | null>(null)
   const [saveOpen, setSaveOpen] = useState(false)
@@ -98,13 +103,15 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
       target.conditions.map((c) => c.key),
       target.hpCurrent,
     )
-    return adjudicateAttack(actorC, selectedAttack, targetC, { attackMode, within5ft })
-  }, [activeSnap, active, targetSnap, target, selectedAttack, attackMode, within5ft])
+    return adjudicateAttack(actorC, selectedAttack, targetC, { attackMode, within5ft, enemyWithin5ft, cover })
+  }, [activeSnap, active, targetSnap, target, selectedAttack, attackMode, within5ft, enemyWithin5ft, cover])
 
   const resetInteraction = () => {
     setSelectedAttackName(null)
     setCastAttack(null)
     setWithin5ft(undefined)
+    setEnemyWithin5ft(undefined)
+    setCover('none')
     setModeOverride(null)
   }
 
@@ -238,6 +245,10 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
               attackMode={attackMode}
               canPickMode={canPickMode}
               onSetMode={setModeOverride}
+              enemyWithin5ft={enemyWithin5ft}
+              onSetEnemyWithin5ft={setEnemyWithin5ft}
+              cover={cover}
+              onSetCover={setCover}
               onSetWithin5ft={setWithin5ft}
               onRecordDamage={(amount, opts) => {
                 actions.applyDamage(target.instanceId, amount, opts)

@@ -159,10 +159,12 @@ export interface Ruling {
   beat: { label: string; value: number } | null
   advSources: AdvSource[]
   onHit?: OnHit
-  /** true => show the one-tap geometry prompt. */
+  /** true => show the one-tap geometry prompt (target adjacency). */
   needsGeometry?: boolean
   /** true => "assuming within 5 ft" caveat shown. */
   assumedInRange?: boolean
+  /** true => show the "enemy within 5 ft of you?" prompt (ranged-in-melee). */
+  needsRangedMeleeCheck?: boolean
   /** relational rules the engine can't verify (e.g. Frightened source-in-sight);
    *  shown as "confirm at table" rather than applied as a definitive source. */
   caveats: string[]
