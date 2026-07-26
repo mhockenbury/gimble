@@ -224,3 +224,30 @@ describe('adjudicateAttack — toggleable features (Reckless Attack)', () => {
     expect(adjudicateAttack(actor, mkAttack(), mk()).advState).toBe('normal')
   })
 })
+
+describe('adjudicateAttack — Sneak Attack coach hint', () => {
+  const sneaky = { name: 'Sneak Attack', reminder: '...', sneakAttackDice: '1d6' }
+
+  it('with advantage → "Sneak Attack applies"', () => {
+    const actor = mk({ coaching: true, features: [sneaky] })
+    const finesse = mkAttack({ canMelee: true, canRanged: true }) // dagger-like
+    const r = adjudicateAttack(actor, finesse, mk({ conditions: ['restrained'] }))
+    expect(r.advState).toBe('advantage')
+    expect(r.coach.join(' ')).toMatch(/sneak attack applies/i)
+    expect(r.coach.join(' ')).toMatch(/1d6/)
+  })
+
+  it('without advantage → "may apply if an ally is within 5 ft"', () => {
+    const actor = mk({ coaching: true, features: [sneaky] })
+    const finesse = mkAttack({ canMelee: true, canRanged: true })
+    const r = adjudicateAttack(actor, finesse, mk())
+    expect(r.coach.join(' ')).toMatch(/may apply if an ally/i)
+  })
+
+  it('no sneak hint for a non-finesse melee-only weapon', () => {
+    const actor = mk({ coaching: true, features: [sneaky] })
+    const heavy = mkAttack({ canMelee: true, canRanged: false }) // e.g. greatsword
+    const r = adjudicateAttack(actor, heavy, mk())
+    expect(r.coach.join(' ')).not.toMatch(/sneak attack/i)
+  })
+})

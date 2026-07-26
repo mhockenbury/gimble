@@ -140,6 +140,20 @@ export function adjudicateAttack(
     if (coverBonus > 0) {
       ruling.coach.push(`${COVER_LABEL[cover]} raises the target's AC by +${coverBonus} (now ${effectiveAC}).`)
     }
+    // Sneak Attack hint (Rogue): needs a finesse/ranged weapon + (advantage OR an
+    // adjacent ally). gimble can verify advantage, not adjacency — so phrase per the
+    // trust rule: state it when advantage is present, offer the ally case otherwise.
+    const sneak = (actor.features ?? []).find((f) => f.sneakAttackDice)
+    const finesseOrRanged = !isMeleeUse || attack.canRanged // ranged use, or a weapon that can be thrown/finesse
+    if (sneak && finesseOrRanged) {
+      if (ruling.advState === 'advantage') {
+        ruling.coach.push(`Sneak Attack applies — you have advantage. Add ${sneak.sneakAttackDice} once this turn on a hit.`)
+      } else {
+        ruling.coach.push(
+          `Sneak Attack may apply if an ally is within 5 ft of the target — confirm at the table, then add ${sneak.sneakAttackDice} on a hit.`,
+        )
+      }
+    }
   }
 
   return ruling

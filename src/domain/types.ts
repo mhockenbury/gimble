@@ -110,6 +110,9 @@ export interface Feature {
   /** a feature that IS a combat action (e.g. Breath Weapon = a save). Rendered as a
    *  castable action; carries its own DC (not the spell save DC). */
   action?: FeatureSaveAction
+  /** Sneak Attack rider (Rogue): coach hint on attacks. dice e.g. "1d6". Applies with
+   *  advantage OR an adjacent ally — gimble can verify advantage, not adjacency. */
+  sneakAttackDice?: string
   /** true => can be toggled on/off in combat (e.g. Rage). */
   toggleable?: boolean
   /** effects applied while a toggleable feature is active. */
