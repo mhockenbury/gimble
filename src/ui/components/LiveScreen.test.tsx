@@ -129,6 +129,17 @@ describe('LiveScreen — the live-play loop', () => {
     expect(screen.getByText(/Turn/)).toHaveTextContent('Goblin 1')
   })
 
+  it('shows the "Other actions" teaching section for a coaching PC and expands it', async () => {
+    const user = userEvent.setup()
+    renderLive()
+    // Sela (coaching PC) is active; the teaching toggle is present, collapsed by default.
+    const toggle = screen.getByRole('button', { name: /Other actions/i })
+    expect(screen.queryByText(/provoke Opportunity Attacks/i)).not.toBeInTheDocument()
+    await user.click(toggle)
+    expect(screen.getByText('Disengage')).toBeInTheDocument()
+    expect(screen.getByText(/provoke Opportunity Attacks/i)).toBeInTheDocument()
+  })
+
   it('removes a condition via its × button (Goblin 1 starts Restrained)', async () => {
     const user = userEvent.setup()
     renderLive()

@@ -1,5 +1,15 @@
+import { useState } from 'react'
 import type { Attack, Feature, Spell } from '../../domain/types'
 import type { LiveCombatant } from '../../domain/combat'
+
+/** The standard combat actions beyond Attack — one-line teaching reminders (2024). */
+const OTHER_ACTIONS: { name: string; desc: string }[] = [
+  { name: 'Dodge', desc: 'Attacks against you have Disadvantage, and you make DEX saves with Advantage, until your next turn.' },
+  { name: 'Disengage', desc: "Your movement doesn't provoke Opportunity Attacks for the rest of the turn." },
+  { name: 'Dash', desc: 'Gain extra movement equal to your Speed this turn.' },
+  { name: 'Help', desc: "Give an ally Advantage on their next attack against a creature within 5 ft, or on their next ability check." },
+  { name: 'Hide', desc: 'Make a DEX (Stealth) check (DC 15) while unseen to gain the Invisible condition until you attack or are found.' },
+]
 
 interface Props {
   actor: LiveCombatant
@@ -29,6 +39,7 @@ export function ActionPicker({
   onUseFeatureAction,
 }: Props) {
   const active = activeFeatureNames ?? new Set<string>()
+  const [showOther, setShowOther] = useState(false)
   // Multiattack is the DM's "how many swings" instruction — surface it as a banner
   // above the attacks, not buried in the special-actions list.
   const multiattack = features?.find((f) => /^multiattack/i.test(f.name))
@@ -133,6 +144,29 @@ export function ActionPicker({
               })}
             </ul>
           </>
+        )}
+
+        {actor.coaching && (
+          <div className="other-actions">
+            <button
+              type="button"
+              className="other-toggle"
+              onClick={() => setShowOther((v) => !v)}
+              aria-expanded={showOther}
+            >
+              {showOther ? '▾' : '▸'} Other actions — what else can I do?
+            </button>
+            {showOther && (
+              <ul className="other-list">
+                {OTHER_ACTIONS.map((a) => (
+                  <li key={a.name} className="other-item">
+                    <span className="other-name">{a.name}</span>
+                    <span className="other-desc">{a.desc}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </div>
     </section>

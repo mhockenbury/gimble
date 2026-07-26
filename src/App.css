@@ -1356,6 +1356,45 @@
 .features-label {
   margin-top: 18px;
 }
+.other-actions {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.other-toggle {
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.other-toggle:hover {
+  color: var(--ink);
+}
+.other-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.other-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.other-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--violet, #9b8cff);
+}
+.other-desc {
+  font-size: 12px;
+  color: var(--ink-dim);
+  line-height: 1.35;
+}
 .multiattack-banner {
   display: flex;
   flex-direction: column;
