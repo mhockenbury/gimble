@@ -3,6 +3,7 @@ import { getCondition, expandConditions } from '../domain/conditions'
 import { netAdvantage } from './netAdvantage'
 import { actorAttackSources, targetAttackSources } from './sources'
 import { composeDamage } from './damage'
+import { buildCoachLines } from './coach'
 
 /**
  * The top-level attack adjudicator. Given actor + attack + target (+ optional
@@ -91,6 +92,11 @@ export function adjudicateAttack(
   if (attack.toHit === null || attack.dice === null) {
     ruling.onHit.proseRiders = [attack.desc]
     ruling.warnings.push("This attack isn't fully structured — read the description.")
+  }
+
+  // 2h. Coach lines — only when the actor or target has coaching enabled.
+  if (actor.coaching || target.coaching) {
+    ruling.coach = buildCoachLines(ruling)
   }
 
   return ruling

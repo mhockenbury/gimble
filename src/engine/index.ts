@@ -6,6 +6,7 @@ export { adjudicateAttack } from './adjudicateAttack'
 export type { AttackOptions } from './adjudicateAttack'
 export { netAdvantage } from './netAdvantage'
 export { composeDamage } from './damage'
+export { buildCoachLines } from './coach'
 export { actorAttackSources, targetAttackSources } from './sources'
 export type { AttackGeometry } from './sources'
 

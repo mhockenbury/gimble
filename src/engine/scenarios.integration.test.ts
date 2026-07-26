@@ -70,6 +70,13 @@ describe('SCENARIO A: Sela stabs a Restrained Goblin in melee', () => {
     expect(r.beat).toEqual({ label: `AC ${goblin.ac}`, value: goblin.ac })
     expect(r.onHit?.damage).toBe('1d6 + 4 piercing')
   })
+
+  it('produces a coach explanation because Sela has coaching on', () => {
+    const goblin = combatantFromSRD('Goblin Boss', { name: 'Goblin', conditions: ['restrained'] })!
+    const r = adjudicateAttack(sela(), shortsword, goblin) // sela() has coaching: true
+    expect(r.coach.length).toBeGreaterThan(0)
+    expect(r.coach.join(' ')).toMatch(/advantage.*higher/i)
+  })
 })
 
 describe('SCENARIO B: same, but Sela is Poisoned — advantage and disadvantage cancel', () => {
