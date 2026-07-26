@@ -1,0 +1,109 @@
+import type { AdvSource, AdvState, Attack, Combatant, Ruling } from '../domain/types'
+import { getCondition, expandConditions } from '../domain/conditions'
+import { netAdvantage } from './netAdvantage'
+import { actorAttackSources, targetAttackSources } from './sources'
+import { composeDamage } from './damage'
+
+/**
+ * The top-level attack adjudicator. Given actor + attack + target (+ optional
+ * geometry answer), produce a Ruling: what to roll, what to beat, why, and the
+ * on-hit follow-up. Mirrors docs/adjudicator.md §2.
+ *
+ * `within5ft`:
+ *   - true / false  → explicit human answer.
+ *   - undefined     → not yet answered; if a ruling needs geometry we DEFAULT to
+ *                     in-range (true) and set assumedInRange so the UI shows the
+ *                     "assuming within 5 ft" caveat + one-tap prompt.
+ */
+export function adjudicateAttack(
+  actor: Combatant,
+  attack: Attack,
+  target: Combatant,
+  within5ft?: boolean,
+): Ruling {
+  const ruling: Ruling = {
+    headline: '',
+    advState: 'normal',
+    beat: null,
+    advSources: [],
+    coach: [],
+    warnings: [],
+  }
+
+  // 2a. Action-economy gate — an incapacitated actor has no roll to make.
+  const blocker = incapacitatingCondition(actor.conditions)
+  if (blocker) {
+    ruling.warnings.push(`${actor.name} is ${blocker} — cannot take actions this turn.`)
+    return ruling
+  }
+
+  // 2c. Geometry: default to in-range (with caveat) only if a ruling needs it.
+  const needsGeo = geometryMatters(target.conditions)
+  let inRange = within5ft
+  let assumedInRange = false
+  if (needsGeo && within5ft === undefined) {
+    inRange = true
+    assumedInRange = true
+  }
+  if (needsGeo) {
+    ruling.needsGeometry = true
+    if (assumedInRange) ruling.assumedInRange = true
+  }
+
+  // 2b. Gather adv/dis sources from both sides.
+  const sources: AdvSource[] = [
+    ...actorAttackSources(actor.conditions),
+    ...targetAttackSources(target.conditions, { isMelee: attack.isMelee, within5ft: inRange ?? true }),
+  ]
+
+  // 2d. Net the sources (the cancel rule).
+  ruling.advState = netAdvantage(sources)
+  ruling.advSources = sources
+
+  // 2e. Roll instruction + beat.
+  ruling.headline = rollLabel(attack.toHit, ruling.advState)
+  ruling.beat = { label: `AC ${target.ac}`, value: target.ac }
+
+  // 2f. On-hit block (+ auto-crit rider).
+  // Auto-crit (Paralyzed/Unconscious) is a MELEE-only rule — a ranged hit on such
+  // a target is a normal (advantaged) hit, not a crit.
+  ruling.onHit = composeDamage(attack, target)
+  if (attack.isMelee && targetHasAutoCrit(target.conditions)) {
+    ruling.onHit.autoCritIfInRange = true
+    ruling.needsGeometry = true // the crit rider depends on the ≤5 ft answer
+  }
+
+  // 2g. Prose fallback for unstructured attacks.
+  if (attack.toHit === null || attack.dice === null) {
+    ruling.onHit.proseRiders = [attack.desc]
+    ruling.warnings.push("This attack isn't fully structured — read the description.")
+  }
+
+  return ruling
+}
+
+/** The Incapacitated (or incapacitating) condition on a combatant, if any. */
+function incapacitatingCondition(conditions: string[]): string | null {
+  for (const key of expandConditions(conditions)) {
+    const info = getCondition(key)
+    if (info?.effects.isIncapacitating) return info.name
+  }
+  return null
+}
+
+function geometryMatters(targetConditions: string[]): boolean {
+  return expandConditions(targetConditions).some((k) => getCondition(k)?.effects.geometryDependent)
+}
+
+function targetHasAutoCrit(targetConditions: string[]): boolean {
+  return expandConditions(targetConditions).some((k) => getCondition(k)?.effects.meleeCritWithin5ft)
+}
+
+/** "1d20 + 7", tagged with the advantage state for display. */
+function rollLabel(toHit: number | null, adv: AdvState): string {
+  const mod = toHit === null ? '' : toHit >= 0 ? ` + ${toHit}` : ` - ${Math.abs(toHit)}`
+  const base = `1d20${mod}`
+  if (adv === 'advantage') return `${base} (advantage)`
+  if (adv === 'disadvantage') return `${base} (disadvantage)`
+  return base
+}
