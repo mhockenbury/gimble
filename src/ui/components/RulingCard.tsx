@@ -31,8 +31,9 @@ interface Props {
   cover?: Cover
   onSetCover?: (c: Cover) => void
   onSetWithin5ft: (v: boolean) => void
-  /** called with the final rolled damage the DM enters. */
-  onRecordDamage: (amount: number, opts: { crit: boolean; damageType?: string }) => void
+  /** called with the final rolled damage the DM enters. `keepSelection` keeps the
+   *  same target + attack ready for the next swing (multiattack / Extra Attack). */
+  onRecordDamage: (amount: number, opts: { crit: boolean; damageType?: string; keepSelection?: boolean }) => void
 }
 
 /** The ruling card: what to roll, why, caveats, coaching, and the record flow. */
@@ -99,12 +100,13 @@ export function RulingCard({
     setResolution(classifyAttack(ruling, { total, natural: nat }))
   }
 
-  const record = () => {
+  const record = (keepSelection = false) => {
     if (!resolution) return
     const amount = Number(damage)
     if (!Number.isInteger(amount) || amount < 0) return
-    onRecordDamage(amount, { crit: resolution.crit, damageType })
-    // reset for the next attack
+    onRecordDamage(amount, { crit: resolution.crit, damageType, keepSelection })
+    // reset the roll entry for the next attack (LiveScreen keeps the target+attack
+    // when keepSelection is set, so the DM can immediately roll the next swing).
     setRollTotal('')
     setNatural('')
     setResolution(null)
@@ -317,9 +319,20 @@ export function RulingCard({
                 />
               </label>
             </div>
-            <button type="button" className="btn" onClick={record} disabled={damage === ''}>
-              Apply damage
-            </button>
+            <div className="rec-actions">
+              <button type="button" className="btn" onClick={() => record(false)} disabled={damage === ''}>
+                Apply damage
+              </button>
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => record(true)}
+                disabled={damage === ''}
+                title="Apply, then keep this target + attack for the next swing (multiattack / Extra Attack)"
+              >
+                Apply & next swing →
+              </button>
+            </div>
           </div>
         )}
       </div>

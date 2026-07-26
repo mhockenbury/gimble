@@ -294,7 +294,9 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
               onRecordDamage={(amount, opts) => {
                 actions.applyDamage(target.instanceId, amount, opts)
                 maybePromptConcentration(target, amount)
-                resetInteraction()
+                // "next swing" keeps the same target + attack + geometry so the DM can
+                // immediately roll the next multiattack/Extra Attack hit.
+                if (!opts.keepSelection) resetInteraction()
               }}
             />
           ) : (

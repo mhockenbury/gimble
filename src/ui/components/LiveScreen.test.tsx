@@ -54,6 +54,29 @@ describe('LiveScreen — the live-play loop', () => {
     expect(within(goblin1()).getByText(/14\/21/)).toBeInTheDocument()
   })
 
+  it('"Apply & next swing" keeps the target + attack for a second hit', async () => {
+    const user = userEvent.setup()
+    renderLive()
+
+    await user.click(goblin1())
+    await user.click(screen.getByRole('button', { name: /Shortsword/ }))
+    await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
+    await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
+    await user.type(screen.getByLabelText('Total damage dealt'), '7')
+    // record the first swing but keep the selection
+    await user.click(screen.getByRole('button', { name: /Apply & next swing/ }))
+    expect(within(goblin1()).getByText(/14\/21/)).toBeInTheDocument()
+
+    // the ruling card is still up for the SAME target+attack — no re-selection needed
+    expect(screen.getByText(/1d20 \+ 7/)).toBeInTheDocument()
+    await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
+    await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
+    await user.type(screen.getByLabelText('Total damage dealt'), '7')
+    await user.click(screen.getByRole('button', { name: /Apply damage/ }))
+    // 14 → 7 after the second swing
+    expect(within(goblin1()).getByText(/7\/21/)).toBeInTheDocument()
+  })
+
   it('undo reverts an applied damage', async () => {
     const user = userEvent.setup()
     renderLive()

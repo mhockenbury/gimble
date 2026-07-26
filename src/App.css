@@ -527,6 +527,15 @@
   font-size: 13px;
   color: var(--ink-dim);
 }
+.rec-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rec-actions .btn {
+  flex: 1;
+  min-width: 130px;
+}
 .rec-row input {
   width: 110px;
   background: var(--ground);
