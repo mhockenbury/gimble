@@ -3,6 +3,19 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Saving throws + two playtest fixes
+
+- **Saving throws built** (was deferred post-MVP; prioritized because a Druid party
+  hits saves constantly). `adjudicateSave` composes d20 + save mod vs a DM-entered
+  DC, with condition auto-fails + save disadvantage from the existing condition
+  table. `SavePanel` ("Call save") is DM-initiated (AoE/breath/trap), not tied to a
+  turn. Effect stays human-adjudicated; no spell database.
+- **Damage entry fix:** the field applied the raw number typed, so entering the die
+  without the modifier under-applied damage. Now an explicit "Roll <formula> and
+  enter the total" reminder + "Total damage" label. gimble still does no dice math.
+- **PC max HP sourced from the sheet** (`PartyMember.hpMax`) and pre-fills the
+  initiative HP fields (editable), replacing manual re-entry.
+
 ## 2026-07-26 — PC import via Roll20 PDF + IndexedDB persistence
 
 - **Roll20 import source = the character-sheet PDF export, not HTML/console.** The

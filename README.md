@@ -21,6 +21,8 @@ next.
   event validation
 - ✅ Live-play loop UI: initiative → select target + attack → ruling → record
   hit/damage → undo → next turn
+- ✅ Saving throws: "Call save" → pick ability + DC + targets → each target's roll
+  (auto-fails + disadvantage from conditions factored); effect human-adjudicated
 - ✅ Minimal prep: build an encounter (add SRD creatures by name + count, roster
   PCs), set initiative (enemies auto-rolled, PCs enter their d20 + bonus), start
 - ✅ PCs with real attacks: imported from Roll20 character-sheet PDFs (transcribed),
