@@ -9,6 +9,7 @@ function ruling(over: Partial<Ruling> = {}): Ruling {
     beat: { label: 'AC 15', value: 15 },
     advSources: [],
     onHit: { damage: '1d6 + 4 piercing', modifiers: [] },
+    caveats: [],
     coach: [],
     warnings: [],
     ...over,

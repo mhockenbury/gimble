@@ -122,6 +122,17 @@ describe('SCENARIO E: a Stunned monster tries to attack', () => {
   })
 })
 
+describe('SCENARIO H: a Frightened attacker (relational) gets a caveat, not auto-disadvantage', () => {
+  it('does not silently apply disadvantage; surfaces a confirm-at-table caveat', () => {
+    const ogre = combatantFromSRD('Ogre', { conditions: ['frightened'] })!
+    const greatclub = ogre.attacks[0]
+    const r = adjudicateAttack(ogre, greatclub, sela())
+    // Engine can't verify the fear source is in sight, so it must NOT decide the roll.
+    expect(r.advState).toBe('normal')
+    expect(r.caveats.join(' ')).toMatch(/see|sight|confirm/i)
+  })
+})
+
 describe('SCENARIO F: default geometry — melee vs Prone with no answer yet', () => {
   it('assumes in-range (advantage) but flags the caveat + prompt', () => {
     const target = combatantFromSRD('Bandit', { conditions: ['prone'] })!

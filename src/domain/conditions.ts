@@ -12,6 +12,7 @@ type JsonAdv = 'advantage' | 'disadvantage'
 /** Raw effect shape as it appears in the JSON (loose — the accessor narrows it). */
 interface RawEffects {
   attacks_by?: JsonAdv
+  attacks_by_relational?: string
   attacks_against?: JsonAdv
   attacks_against_ranged_override?: JsonAdv
   ability_check_mod?: JsonAdv
@@ -54,6 +55,10 @@ function toAbility(name: string): Ability | null {
 export interface ConditionEffects {
   /** how this creature's own attacks are modified. */
   attacksBy: AdvState | null
+  /** if set, attacksBy is RELATIONAL — it depends on WHO/WHAT is being attacked or
+   *  visible, which the engine can't verify. Emit a "confirm at table" caveat rather
+   *  than a definitive source. Values: 'except-vs-grappler' | 'only-if-source-in-sight'. */
+  attacksByRelational: string | null
   /** how attacks against this creature are modified (base case). */
   attacksAgainst: AdvState | null
   /** override for attacks against when the attacker is NOT within 5 ft (Prone). */
@@ -94,6 +99,7 @@ function build(key: string, raw: RawCondition): ConditionInfo {
     teach: raw.teach,
     effects: {
       attacksBy: narrowAdv(e.attacks_by),
+      attacksByRelational: e.attacks_by_relational ?? null,
       attacksAgainst: narrowAdv(e.attacks_against),
       attacksAgainstRangedOverride: narrowAdv(e.attacks_against_ranged_override),
       abilityCheckMod: narrowAdv(e.ability_check_mod),

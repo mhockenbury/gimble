@@ -87,6 +87,9 @@ export interface Ruling {
   needsGeometry?: boolean
   /** true => "assuming within 5 ft" caveat shown. */
   assumedInRange?: boolean
+  /** relational rules the engine can't verify (e.g. Frightened source-in-sight);
+   *  shown as "confirm at table" rather than applied as a definitive source. */
+  caveats: string[]
   coach: string[]
   warnings: string[]
 }

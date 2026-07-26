@@ -8,20 +8,48 @@ export interface AttackGeometry {
   within5ft: boolean
 }
 
+/** Human-facing caveats for relational conditions the engine can't auto-resolve. */
+const RELATIONAL_CAVEAT: Record<string, (name: string) => string> = {
+  'except-vs-grappler': (name) =>
+    `${name}: disadvantage on attacks — EXCEPT against whatever is grappling you. Confirm the target.`,
+  'only-if-source-in-sight': (name) =>
+    `${name}: disadvantage on attacks only while you can SEE the source of fear. Confirm at the table.`,
+}
+
+export interface ActorSources {
+  sources: AdvSource[]
+  /** relational effects surfaced as "confirm at table", NOT applied as sources. */
+  caveats: string[]
+}
+
 /**
  * Advantage/disadvantage sources from the ATTACKER's own conditions.
  * See docs/adjudicator.md §3. Free-form tags (no table entry) are ignored.
+ *
+ * RELATIONAL conditions (Grappled: only vs non-grapplers; Frightened: only if the
+ * source is in sight) depend on context the engine can't verify. Per the trust rule,
+ * we do NOT apply them as a definitive disadvantage — we surface a caveat so the DM
+ * confirms. A confident wrong ruling is worse than an explicit "confirm at table".
  */
-export function actorAttackSources(conditions: string[]): AdvSource[] {
-  const out: AdvSource[] = []
+export function actorAttackSources(conditions: string[]): ActorSources {
+  const sources: AdvSource[] = []
+  const caveats: string[] = []
   for (const key of expandConditions(conditions)) {
     const info = getCondition(key)
     if (!info) continue
     const mod = info.effects.attacksBy
-    if (mod === 'advantage') out.push({ dir: 'adv', reason: `you are ${info.name}` })
-    else if (mod === 'disadvantage') out.push({ dir: 'dis', reason: `you are ${info.name}` })
+    const relational = info.effects.attacksByRelational
+    if (mod == null) continue
+
+    if (relational) {
+      const build = RELATIONAL_CAVEAT[relational]
+      caveats.push(build ? build(info.name) : `${info.name}: this effect depends on the target — confirm at the table.`)
+      continue
+    }
+    if (mod === 'advantage') sources.push({ dir: 'adv', reason: `you are ${info.name}` })
+    else sources.push({ dir: 'dis', reason: `you are ${info.name}` })
   }
-  return out
+  return { sources, caveats }
 }
 
 /**

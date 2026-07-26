@@ -3,24 +3,39 @@ import { actorAttackSources, targetAttackSources } from './sources'
 import { netAdvantage } from './netAdvantage'
 
 describe('actorAttackSources — conditions on the attacker', () => {
-  it('poisoned attacker => disadvantage on its attacks', () => {
-    const s = actorAttackSources(['poisoned'])
-    expect(s).toHaveLength(1)
-    expect(s[0].dir).toBe('dis')
-    expect(s[0].reason).toMatch(/poisoned/i)
+  it('poisoned attacker => disadvantage on its attacks (non-relational)', () => {
+    const { sources, caveats } = actorAttackSources(['poisoned'])
+    expect(sources).toHaveLength(1)
+    expect(sources[0].dir).toBe('dis')
+    expect(sources[0].reason).toMatch(/poisoned/i)
+    expect(caveats).toEqual([])
   })
 
   it('invisible attacker => advantage on its attacks', () => {
-    const s = actorAttackSources(['invisible'])
-    expect(s[0]).toMatchObject({ dir: 'adv' })
+    const { sources } = actorAttackSources(['invisible'])
+    expect(sources[0]).toMatchObject({ dir: 'adv' })
   })
 
   it('no relevant conditions => no sources', () => {
-    expect(actorAttackSources(['charmed', 'deafened'])).toEqual([])
+    expect(actorAttackSources(['charmed', 'deafened']).sources).toEqual([])
   })
 
   it('ignores free-form tags', () => {
-    expect(actorAttackSources(['hidden'])).toEqual([])
+    expect(actorAttackSources(['hidden']).sources).toEqual([])
+  })
+
+  describe('relational conditions => caveat, NOT a definitive source', () => {
+    it('grappled: no auto-disadvantage; surfaces a "except vs grappler" caveat', () => {
+      const { sources, caveats } = actorAttackSources(['grappled'])
+      expect(sources).toEqual([]) // NOT applied — depends on the target
+      expect(caveats.join(' ')).toMatch(/grappl/i)
+    })
+
+    it('frightened: no auto-disadvantage; surfaces a "source in sight" caveat', () => {
+      const { sources, caveats } = actorAttackSources(['frightened'])
+      expect(sources).toEqual([])
+      expect(caveats.join(' ')).toMatch(/see|sight/i)
+    })
   })
 })
 

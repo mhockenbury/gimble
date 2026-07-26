@@ -58,6 +58,7 @@
       "name": "Frightened",
       "effects": {
         "attacks_by": "disadvantage",
+        "attacks_by_relational": "only-if-source-in-sight",
         "ability_check_mod": "disadvantage",
         "condition_note": "only while the source of fear is in line of sight",
         "cant_move_toward": "the source of fear"
@@ -70,7 +71,8 @@
       "effects": {
         "speed_zero": true,
         "attacks_by": "disadvantage",
-        "attacks_by_exception": "no disadvantage when attacking the grappler itself"
+        "attacks_by_exception": "no disadvantage when attacking the grappler itself",
+        "attacks_by_relational": "except-vs-grappler"
       },
       "teach": "Something is holding you. Your speed is 0. Your attacks are at disadvantage against everyone EXCEPT whatever is grappling you. (2024: no longer restrains you fully — you can still be moved.)"
     },

@@ -36,6 +36,7 @@ export function adjudicateAttack(
     advState: 'normal',
     beat: null,
     advSources: [],
+    caveats: [],
     coach: [],
     warnings: [],
   }
@@ -60,9 +61,12 @@ export function adjudicateAttack(
     if (assumedInRange) ruling.assumedInRange = true
   }
 
-  // 2b. Gather adv/dis sources from both sides.
+  // 2b. Gather adv/dis sources from both sides. Relational actor conditions
+  // (Grappled/Frightened) surface as caveats, not definitive sources.
+  const actorSrc = actorAttackSources(actor.conditions)
+  ruling.caveats.push(...actorSrc.caveats)
   const sources: AdvSource[] = [
-    ...actorAttackSources(actor.conditions),
+    ...actorSrc.sources,
     ...targetAttackSources(target.conditions, { isMelee: isMeleeUse, within5ft: inRange ?? true }),
   ]
 
