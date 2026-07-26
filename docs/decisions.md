@@ -3,6 +3,20 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Monster special actions surfaced (Multiattack + save-actions)
+
+- **Monsters' `nonattack_actions` are now shown in combat**, mapped onto the existing
+  `Feature` model so the action picker + save panel light up for free. A save-shaped
+  action parses into a `FeatureSaveAction` (ability/DC/area/damage/on-fail condition),
+  so its `Use →` opens the pre-filled save panel exactly like a PC Breath Weapon. This
+  was the biggest pre-playtest hole: monsters were "a stat line with one attack".
+- **Multiattack renders as a banner above the attacks**, not buried under features — it
+  is the DM's "how many swings" instruction. Section relabeled "Special Actions" for
+  monsters (vs "Features" for PCs).
+- **Reused Feature, didn't invent a new type.** A monster special action IS structurally
+  a feature-action, so no new UI/handler — `activeSnap.features` already flowed to the
+  picker. Attacks already parsed from prose (Rat's Bite) are excluded to avoid dupes.
+
 ## 2026-07-26 — Custom / adventure-specific creatures (hand-rolled JSON)
 
 - **Non-SRD creatures can't be bundled from Open5e** — Lizardfolk Warden, Nothic,
