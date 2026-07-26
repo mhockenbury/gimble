@@ -111,3 +111,41 @@ Rough order, each gated on playtest value:
 
 Magic items, full character building, and anything resembling a VTT remain out of
 scope unless a playtest proves the need.
+
+## 6. Code-review response (2026-07-26)
+
+External review (gameplay gaps + architecture). Triage + decisions:
+
+**Bug-fixes (correctness, do first):**
+- **Versatile/thrown weapon mode locked to melee** — `LiveScreen` hardcodes
+  `canMelee ? 'melee' : 'ranged'`, so a Dagger can never be thrown despite the
+  `attackMode` system built for exactly this. Add a melee/ranged toggle when a
+  weapon can do both.
+- **Reach-weapon auto-crit** — auto-crit vs Paralyzed/Unconscious needs the
+  attacker within 5 ft; a reach weapon is melee at 10 ft. Guard on
+  `within5ft !== false`.
+
+**High-value gameplay (chosen next after bug-fixes):**
+- **Spells as first-class actions** — casters currently route saves through the
+  manual "Call save". Make a spell either a spell-attack or a pre-filled multi-
+  target save (caster's DC + ability). This is roadmap item §5.4 pulled forward.
+
+**Cheap teaching wins (soon):**
+- **Ranged-in-melee disadvantage** (2024 RAW) — extend the geometry prompt with
+  "enemy within 5 ft of you?" for ranged attacks. Strong teaching moment.
+- **Cover toggle** (+2/+5 AC on the ruling card) — frequent DM call; cheap. Rated
+  higher than the review suggested.
+
+**Medium:**
+- **Concentration check prompt** — data (`requiresConcentration`/source) already
+  modeled; wire a prompt when a concentrating combatant takes damage.
+- **0-HP handling — cheap half now (DECIDED):** monsters visibly die/collapse at
+  0 HP; PCs auto-drop Unconscious + Prone. Full death-save tracking (3/3
+  checkmarks, stabilize) deferred as a separate later feature.
+
+**Architecture notes:**
+- `toCombatant` bridge in LiveScreen — synthetic object per render; a cleanup, not
+  a bug. Consider adjudicate* accepting LiveCombatant/snapshot directly. Medium.
+- Turn-index modulo vs dynamic rosters — LATENT: `combatant-add/remove` events
+  exist in the type but aren't handled by the reducer yet. Fix when we add dynamic
+  rosters (track explicit turn pointer, not `turnsTaken % count`).

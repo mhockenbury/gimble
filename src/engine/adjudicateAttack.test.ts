@@ -119,6 +119,20 @@ describe('adjudicateAttack — auto-crit', () => {
     })
     expect(r.onHit?.autoCritIfInRange).toBeFalsy()
   })
+
+  it('a REACH melee weapon at 10 ft (within5ft=false) does NOT auto-crit vs Unconscious', () => {
+    // RAW: auto-crit needs the attacker within 5 ft. A glaive/pike hit from 10 ft
+    // is an advantaged hit, not a crit — even though it's a melee attack.
+    const glaive = mkAttack({ name: 'Glaive', reach: 10, range: null, canMelee: true, canRanged: false })
+    const r = adjudicateAttack(mk(), glaive, mk({ conditions: ['unconscious'] }), {
+      attackMode: 'melee',
+      within5ft: false,
+    })
+    expect(r.onHit?.autoCritIfInRange).toBeFalsy()
+    // At 10 ft, Unconscious's advantage and its granted Prone's ranged disadvantage
+    // cancel → normal. The point of THIS test is the crit, which is correctly absent.
+    expect(r.advState).toBe('normal')
+  })
 })
 
 describe('adjudicateAttack — prose fallback', () => {

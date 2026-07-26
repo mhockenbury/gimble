@@ -1117,3 +1117,37 @@
   display: flex;
   gap: 8px;
 }
+
+/* ---- attack mode toggle (versatile / thrown weapons) ---- */
+.mode-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px 8px 12px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: var(--ink-dim);
+}
+.mode-btns {
+  display: flex;
+  gap: 6px;
+}
+.mode-b {
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  border-radius: 6px;
+  padding: 4px 11px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.mode-b.on {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: rgba(240, 180, 41, 0.08);
+}

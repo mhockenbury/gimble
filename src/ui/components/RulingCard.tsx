@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Ruling } from '../../domain/types'
+import type { AttackMode, Ruling } from '../../domain/types'
 import { classifyAttack, type AttackResolution } from '../../engine'
 
 interface Props {
@@ -12,6 +12,11 @@ interface Props {
   damageType?: string
   /** the attack's flat damage bonus, shown as a hint so the DM adds it to the die. */
   damageBonus?: number | null
+  /** how this attack is currently being used. */
+  attackMode?: AttackMode
+  /** true when the weapon can be melee OR ranged (thrown/versatile) — show a toggle. */
+  canPickMode?: boolean
+  onSetMode?: (m: AttackMode) => void
   onSetWithin5ft: (v: boolean) => void
   /** called with the final rolled damage the DM enters. */
   onRecordDamage: (amount: number, opts: { crit: boolean; damageType?: string }) => void
@@ -25,6 +30,9 @@ export function RulingCard({
   within5ft,
   damageType,
   damageBonus,
+  attackMode,
+  canPickMode,
+  onSetMode,
   onSetWithin5ft,
   onRecordDamage,
 }: Props) {
@@ -76,6 +84,28 @@ export function RulingCard({
         <p className="rc-intent">
           <b>{actorName}</b> attacks <b>{targetName}</b>.
         </p>
+
+        {canPickMode && onSetMode && (
+          <div className="mode-toggle" role="group" aria-label="Attack mode">
+            <span className="mode-label">This weapon can be used either way:</span>
+            <span className="mode-btns">
+              <button
+                type="button"
+                className={'mode-b' + (attackMode === 'melee' ? ' on' : '')}
+                onClick={() => onSetMode('melee')}
+              >
+                Melee
+              </button>
+              <button
+                type="button"
+                className={'mode-b' + (attackMode === 'ranged' ? ' on' : '')}
+                onClick={() => onSetMode('ranged')}
+              >
+                Thrown / ranged
+              </button>
+            </span>
+          </div>
+        )}
 
         {ruling.needsGeometry && (
           <div className={'geo' + (ruling.assumedInRange && within5ft === undefined ? ' assumed' : '')}>

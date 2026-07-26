@@ -80,10 +80,11 @@ export function adjudicateAttack(
   ruling.beat = { label: `AC ${target.ac}`, value: target.ac }
 
   // 2f. On-hit block (+ auto-crit rider).
-  // Auto-crit (Paralyzed/Unconscious) is a MELEE-only rule — a ranged hit on such
-  // a target is a normal (advantaged) hit, not a crit.
+  // Auto-crit (Paralyzed/Unconscious) needs a MELEE hit from WITHIN 5 FT. A ranged
+  // hit, or a reach-weapon hit from 10 ft (within5ft explicitly false), is a normal
+  // (advantaged) hit — not a crit.
   ruling.onHit = composeDamage(attack, target)
-  if (isMeleeUse && targetHasAutoCrit(target.conditions)) {
+  if (isMeleeUse && within5ft !== false && targetHasAutoCrit(target.conditions)) {
     ruling.onHit.autoCritIfInRange = true
     ruling.needsGeometry = true // the crit rider depends on the ≤5 ft answer
   }

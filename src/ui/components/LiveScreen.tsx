@@ -41,6 +41,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null)
   const [selectedAttackName, setSelectedAttackName] = useState<string | null>(null)
   const [within5ft, setWithin5ft] = useState<boolean | undefined>(undefined)
+  /** explicit mode override for versatile/thrown weapons; null = use the default. */
+  const [modeOverride, setModeOverride] = useState<AttackMode | null>(null)
   const [saveOpen, setSaveOpen] = useState(false)
 
   const ordered = live.combatants
@@ -50,6 +52,9 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
   const targetSnap = combat.snapshots.find((s) => s.instanceId === selectedTargetId)
 
   const selectedAttack = activeSnap?.attacks.find((a) => a.name === selectedAttackName) ?? null
+  const canPickMode = !!selectedAttack?.canMelee && !!selectedAttack?.canRanged
+  // Effective mode: an explicit override wins; else default to melee if capable.
+  const attackMode: AttackMode = modeOverride ?? (selectedAttack?.canMelee ? 'melee' : 'ranged')
 
   const ruling = useMemo(() => {
     if (!activeSnap || !active || !targetSnap || !target || !selectedAttack) return null
@@ -63,13 +68,13 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
       target.conditions.map((c) => c.key),
       target.hpCurrent,
     )
-    const attackMode: AttackMode = selectedAttack.canMelee ? 'melee' : 'ranged'
     return adjudicateAttack(actorC, selectedAttack, targetC, { attackMode, within5ft })
-  }, [activeSnap, active, targetSnap, target, selectedAttack, within5ft])
+  }, [activeSnap, active, targetSnap, target, selectedAttack, attackMode, within5ft])
 
   const resetInteraction = () => {
     setSelectedAttackName(null)
     setWithin5ft(undefined)
+    setModeOverride(null)
   }
 
   const onAdvanceTurn = () => {
@@ -137,6 +142,9 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
               within5ft={within5ft}
               damageType={selectedAttack?.damageType ?? undefined}
               damageBonus={selectedAttack?.damageBonus ?? undefined}
+              attackMode={attackMode}
+              canPickMode={canPickMode}
+              onSetMode={setModeOverride}
               onSetWithin5ft={setWithin5ft}
               onRecordDamage={(amount, opts) => {
                 actions.applyDamage(target.instanceId, amount, opts)
