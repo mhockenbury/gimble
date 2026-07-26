@@ -7,3 +7,8 @@ export { netAdvantage } from './netAdvantage'
 export { composeDamage } from './damage'
 export { actorAttackSources, targetAttackSources } from './sources'
 export type { AttackGeometry } from './sources'
+
+// Combat state (snapshots + event log) and post-roll resolution.
+export { deriveState, applyEvent, undoLast } from './combatReducer'
+export { classifyAttack, buildDamageEvent } from './resolveAttack'
+export type { ReportedRoll, AttackResolution, AttackOutcome } from './resolveAttack'
