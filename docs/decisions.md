@@ -3,6 +3,22 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-26 — Condition duration automation (turn-boundary, derived)
+
+- **Expiry is derived in the fold, never a stored mutation.** The reducer drops a
+  condition at its owner's turn boundary while reducing the event log — end-of-turn
+  fires on the next `turn-advance` after the owner's turn, start-of-turn when the
+  owner's turn next begins. Same principle as 0-HP handling: `undo` (drop the last
+  `turn-advance`) re-derives the condition with no special-casing. Verified in-browser.
+- **Only turn-keyed kinds auto-expire.** `start-of-turn` / `end-of-turn` keyed to an
+  `ownerInstanceId` cover the bulk of 5e durations ("until the end of its next turn").
+  `after-n-rounds` / `until-save` / `indefinite` are deferred — the first two need
+  per-instance bookkeeping and none showed playtest demand yet. (User scope choice:
+  "turn-boundary durations.")
+- **The timer follows the target that failed the save**, not the caster — matching how
+  save-condition durations read in the SRD. SavePanel's duration selector defaults to
+  indefinite, so nothing regresses. Timed chips render amber with a ⏳ badge.
+
 ## 2026-07-26 — Feature depth: Sneak Attack, mechanical resistance, area/range
 
 - **Passive resistances apply mechanically, not as reminders.** Val's Draconic

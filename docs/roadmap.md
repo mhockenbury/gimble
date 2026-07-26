@@ -136,8 +136,13 @@ Rough order, each gated on playtest value:
    attack-spells route through the attack path, save-spells open the save panel
    pre-filled (caster DC + ability + on-fail condition). Per-PC known spells
    (transcribed from the PDF); no full-library ingest yet.
-5. **Condition duration automation**: tick/expire conditions on turn advance using
-   the expiry data already modeled.
+5. **Condition duration automation** (DONE): turn-boundary durations are auto-expired
+   in the reducer. A condition applied on a failed save can carry a start-of-turn /
+   end-of-turn expiry keyed to the target; the reducer drops it at that combatant's
+   turn boundary during the fold (derived, so undo re-adds it). SavePanel offers the
+   duration; timed conditions show an amber ⏳ chip. Deferred: after-n-rounds,
+   until-save (both require extra per-instance bookkeeping and had no playtest demand
+   yet).
 6. **Per-PC features list** (§2a): all four tiers now shipped and browser-verified:
    toggleable effects (Rage → resistance; Reckless Attack → two-way advantage),
    feature-actions (Breath Weapon, Rondez's Channel Divinity: Turn Undead → pre-filled
