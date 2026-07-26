@@ -10,9 +10,20 @@ interface Props {
   snapshots: CombatantSnapshot[]
   /** apply a condition to a target (on a failed save). */
   onApplyCondition: (target: string, condition: ConditionInstance) => void
+  /** apply damage to a target (full on a fail, half on a pass — the caller passes the
+   *  already-halved amount). Enables the AoE save-damage flow. */
+  onApplyDamage?: (target: string, amount: number) => void
   onClose: () => void
-  /** pre-fill from a cast save-spell (ability, DC, effect name, on-fail condition). */
-  prefill?: { ability: Ability; dc: number; effect: string; onFailCondition?: string }
+  /** pre-fill from a cast save-spell (ability, DC, effect name, on-fail condition,
+   *  and the damage dice/type so the DM can enter the rolled total once). */
+  prefill?: {
+    ability: Ability
+    dc: number
+    effect: string
+    onFailCondition?: string
+    damageDice?: string
+    damageType?: string
+  }
 }
 
 const ABILITIES: { key: Ability; label: string }[] = [
@@ -51,7 +62,7 @@ function toCombatant(snap: CombatantSnapshot, conditions: string[]): Combatant {
  * roll. The DM marks pass/fail from the physical roll; on a failure, if a condition
  * was set, one tap applies it. gimble states; the human confirms the outcome.
  */
-export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, prefill }: Props) {
+export function SavePanel({ combatants, snapshots, onApplyCondition, onApplyDamage, onClose, prefill }: Props) {
   const [ability, setAbility] = useState<Ability>(prefill?.ability ?? 'dex')
   const [dc, setDc] = useState(prefill ? String(prefill.dc) : '15')
   const [effect, setEffect] = useState(prefill?.effect ?? '')
@@ -59,9 +70,18 @@ export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, pr
   const [duration, setDuration] = useState<DurationChoice>('indefinite')
   const [targetIds, setTargetIds] = useState<Set<string>>(new Set())
   const [rolled, setRolled] = useState(false)
-  /** per-target outcome the DM marked, and whether the condition was applied. */
+  /** the caster's rolled damage total for this save effect (blank = no damage entered). */
+  const [damage, setDamage] = useState('')
+  /** per-target outcome the DM marked, and whether the condition/damage was applied. */
   const [outcomes, setOutcomes] = useState<Record<string, 'pass' | 'fail'>>({})
   const [applied, setApplied] = useState<Set<string>>(new Set())
+  const [damaged, setDamaged] = useState<Set<string>>(new Set())
+
+  // A save that deals damage: full on a fail, half (round down) on a pass.
+  const dealsDamage = !!prefill?.damageDice || damage !== ''
+  const damageTotal = Number(damage) || 0
+  const damageFor = (outcome: 'pass' | 'fail' | undefined) =>
+    outcome === 'pass' ? Math.floor(damageTotal / 2) : damageTotal // fail or unmarked → full
 
   const toggleTarget = (id: string) =>
     setTargetIds((prev) => {
@@ -98,6 +118,25 @@ export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, pr
       expiry: buildExpiry(duration, id),
     })
     setApplied((p) => new Set(p).add(id))
+  }
+
+  const applyDamage = (id: string, outcome: 'pass' | 'fail') => {
+    if (!onApplyDamage || damageTotal <= 0) return
+    onApplyDamage(id, damageFor(outcome))
+    setDamaged((p) => new Set(p).add(id))
+  }
+
+  /** Apply damage to every target whose outcome is marked and not yet dealt. */
+  const applyDamageToAll = () => {
+    if (!onApplyDamage || damageTotal <= 0) return
+    const next = new Set(damaged)
+    for (const r of rulings) {
+      const outcome = r.ruling.autoFail ? 'fail' : outcomes[r.id]
+      if (!outcome || next.has(r.id)) continue
+      onApplyDamage(r.id, damageFor(outcome))
+      next.add(r.id)
+    }
+    setDamaged(next)
   }
 
   const condLabel = onFailCondition ? (getCondition(onFailCondition)?.name ?? onFailCondition) : ''
@@ -147,6 +186,24 @@ export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, pr
                 onChange={(e) => setEffect(e.target.value)}
                 aria-label="Effect description"
               />
+            </div>
+            <div className="save-row">
+              <label className="save-label" htmlFor="save-dmg">
+                Damage
+              </label>
+              <input
+                id="save-dmg"
+                className="num save-dc"
+                inputMode="numeric"
+                placeholder={prefill?.damageDice ? `roll ${prefill.damageDice}` : 'rolled total'}
+                value={damage}
+                onChange={(e) => setDamage(e.target.value)}
+                aria-label="Rolled damage total"
+              />
+              <span className="save-hint">
+                Full on a fail, half on a pass
+                {prefill?.damageType ? ` · ${prefill.damageType}` : ''}
+              </span>
             </div>
             <div className="save-row">
               <label className="save-label" htmlFor="save-cond">
@@ -252,15 +309,34 @@ export function SavePanel({ combatants, snapshots, onApplyCondition, onClose, pr
                           {applied.has(r.id) ? `✓ ${condLabel}` : `Apply ${condLabel}`}
                         </button>
                       )}
+                      {dealsDamage && outcome && damageTotal > 0 && (
+                        <button
+                          type="button"
+                          className="sr-apply dmg"
+                          disabled={damaged.has(r.id)}
+                          onClick={() => applyDamage(r.id, outcome)}
+                        >
+                          {damaged.has(r.id)
+                            ? `✓ ${damageFor(outcome)}`
+                            : `Deal ${damageFor(outcome)}${outcome === 'pass' ? ' (½)' : ''}`}
+                        </button>
+                      )}
                     </span>
                     {r.ruling.coach.length > 0 && <span className="sr-coach">{r.ruling.coach[0]}</span>}
                   </li>
                 )
               })}
             </ul>
-            <button type="button" className="btn ghost" onClick={() => setRolled(false)}>
-              ← Change
-            </button>
+            <div className="save-results-foot">
+              {dealsDamage && damageTotal > 0 && onApplyDamage && (
+                <button type="button" className="btn" onClick={applyDamageToAll}>
+                  Deal damage to all marked
+                </button>
+              )}
+              <button type="button" className="btn ghost" onClick={() => setRolled(false)}>
+                ← Change
+              </button>
+            </div>
           </div>
         )}
       </div>

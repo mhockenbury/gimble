@@ -1150,6 +1150,26 @@
   border: 1px solid rgba(111, 207, 127, 0.4);
   cursor: default;
 }
+.sr-apply.dmg {
+  background: var(--danger, #e5484d);
+  color: #fff;
+}
+.sr-apply.dmg:disabled {
+  background: transparent;
+  color: var(--hit);
+  border: 1px solid rgba(111, 207, 127, 0.4);
+}
+.save-hint {
+  font-size: 11px;
+  color: var(--ink-dim);
+  align-self: center;
+}
+.save-results-foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
 
 /* ---- resume banner (session continuation) ---- */
 .resume-banner {

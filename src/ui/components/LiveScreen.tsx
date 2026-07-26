@@ -25,6 +25,10 @@ interface SavePrefill {
   dc: number
   effect: string
   onFailCondition?: string
+  /** the save's damage dice/type, if any (e.g. "2d8" thunder) — enables the rolled-
+   *  damage entry + per-target full/half application. */
+  damageDice?: string
+  damageType?: string
 }
 
 /** Rebuild an adjudicator Combatant from a live snapshot + derived conditions, then
@@ -154,6 +158,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
       dc: a.dc,
       effect: parts.join(' · '),
       onFailCondition: a.onFailCondition,
+      damageDice: a.damageDice,
+      damageType: a.damageType,
     })
     setSaveOpen(true)
   }
@@ -199,6 +205,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
         dc: activeSnap?.spellSaveDC ?? 10,
         effect: parts.join(' · '),
         onFailCondition: spell.onFailCondition,
+        damageDice: spell.damageDice ?? undefined,
+        damageType: spell.damageType ?? undefined,
       })
       setSaveOpen(true)
     } else {
@@ -324,6 +332,9 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
           snapshots={combat.snapshots}
           prefill={savePrefill ?? undefined}
           onApplyCondition={(target, condition) => actions.addCondition(target, condition)}
+          onApplyDamage={(target, amount) =>
+            actions.applyDamage(target, amount, { damageType: savePrefill?.damageType })
+          }
           onClose={() => {
             setSaveOpen(false)
             setSavePrefill(null)

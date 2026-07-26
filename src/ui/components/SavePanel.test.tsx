@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SavePanel } from './SavePanel'
 import type { CombatantSnapshot, LiveCombatant } from '../../domain/combat'
@@ -161,6 +161,63 @@ describe('SavePanel', () => {
     await user.click(screen.getByRole('button', { name: /Apply Poisoned/ }))
 
     expect(applied[0].expiry).toBeUndefined()
+  })
+
+  it('applies full damage on a fail and half (round down) on a pass', async () => {
+    const user = userEvent.setup()
+    const dealt: { target: string; amount: number }[] = []
+    const combatants = [live('a', 'Goblin 1'), live('b', 'Goblin 2')]
+    const snapshots = [snap('a', 'Goblin 1'), snap('b', 'Goblin 2')]
+    render(
+      <SavePanel
+        combatants={combatants}
+        snapshots={snapshots}
+        onApplyCondition={() => {}}
+        onApplyDamage={(target, amount) => dealt.push({ target, amount })}
+        onClose={() => {}}
+        prefill={{ ability: 'con', dc: 13, effect: 'Thunderwave', damageDice: '2d8', damageType: 'thunder' }}
+      />,
+    )
+    // enter rolled damage 13, target both, show rolls
+    await user.type(screen.getByLabelText(/Rolled damage total/), '13')
+    await user.click(screen.getByRole('button', { name: /Select all/ }))
+    await user.click(screen.getByRole('button', { name: /Show rolls/ }))
+
+    // mark Goblin 1 failed (full 13), Goblin 2 passed (half → 6)
+    const rows = screen.getAllByRole('listitem')
+    const g1 = within(rows[0])
+    const g2 = within(rows[1])
+    await user.click(g1.getByRole('button', { name: /^Failed/ }))
+    await user.click(g2.getByRole('button', { name: /^Passed/ }))
+    // fail shows full "Deal 13"; pass shows "Deal 6 (½)"
+    await user.click(g1.getByRole('button', { name: /Deal 13/ }))
+    await user.click(g2.getByRole('button', { name: /Deal 6/ }))
+
+    expect(dealt).toEqual([
+      { target: 'a', amount: 13 },
+      { target: 'b', amount: 6 },
+    ])
+  })
+
+  it('deals full damage to an auto-failed (Paralyzed) target', async () => {
+    const user = userEvent.setup()
+    const dealt: number[] = []
+    render(
+      <SavePanel
+        combatants={[live('a', 'Ogre', ['paralyzed'])]}
+        snapshots={[snap('a', 'Ogre')]}
+        onApplyCondition={() => {}}
+        onApplyDamage={(_t, amt) => dealt.push(amt)}
+        onClose={() => {}}
+        prefill={{ ability: 'dex', dc: 15, effect: 'Fireball', damageDice: '8d6' }}
+      />,
+    )
+    await user.type(screen.getByLabelText(/Rolled damage total/), '28')
+    await user.click(screen.getByRole('button', { name: /Ogre/ }))
+    await user.click(screen.getByRole('button', { name: /Show rolls/ }))
+    // auto-fail → full damage, no pass/fail marking needed
+    await user.click(screen.getByRole('button', { name: /Deal 28/ }))
+    expect(dealt).toEqual([28])
   })
 
   it('auto-applies nothing but marks a Paralyzed target as auto-failed (still offers the condition)', async () => {
