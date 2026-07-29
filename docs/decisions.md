@@ -3,6 +3,24 @@
 Short record of decisions that shape the code, newest first. Full rationale lives
 in `design.md` / `adjudicator.md`.
 
+## 2026-07-28 — Multiple simultaneous combats (split party)
+
+From the first-session feedback: a player split off and fought solo while the party
+fought elsewhere; gimble could only run one fight.
+- **Singleton → keyed collection.** The active-combat store moved from one row
+  (`key: 'active'`) to one row per combat, keyed by the combat's own id (Dexie v3 +
+  migration of any in-progress singleton). `ActiveCombat` gained a `name` (switcher
+  label — previously the encounter name wasn't stored anywhere) and `buildCombat` now
+  mints a unique id (`combat-<slug>` / `-2` / …) so same-named fights don't collide.
+- **App shell owns the set.** `combats[] + selectedId`; a CombatSwitcher chip bar moves
+  between fights (one full-screen at a time — not split-view, Matt's call). Engine +
+  reducer unchanged — they were already per-combat.
+- **Independent state via an onChange hook.** LiveScreen/useCombat report the live combat
+  up so App's list tracks each event log; switching away/back preserves HP/turn/undo.
+  (First cut re-seeded from the stale pre-edit snapshot — fixed.)
+- **Each PC in at most one fight** (Matt's call): Prep warns (confirm) when adding a PC
+  already in another live combat, via `pcsInCombats`.
+
 ## 2026-07-26 — First live-session feedback fixes
 
 After the first family playtest (played with the bundled PCs; Roll20 was down). Matt's

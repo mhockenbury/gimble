@@ -157,7 +157,11 @@ Rough order, each gated on playtest value:
    action list and save panels. IMPORT_VERSION = 10.
 7. **Weapon/feat data**: derive attack math from rules; deepen the coach layer.
 8. **Light PC edits / leveling-via-reimport**: durable identity vs session state.
-8. **Multi-encounter sessions / campaigns**: the deferred prep-richness (shelves,
+8. **Multiple simultaneous combats** (DONE 2026-07-28): split-party support — App owns
+   a `combats[] + selectedId` set, a CombatSwitcher moves between fights (one full-screen
+   at a time), each persisted by its own id (Dexie v3). Independent HP/turn/undo per
+   fight; a PC is in at most one combat. See decisions.md.
+9. **Multi-encounter sessions / campaigns**: the deferred prep-richness (shelves,
    difficulty, campaign grouping) from the original design.
 
 Magic items, full character building, and anything resembling a VTT remain out of
