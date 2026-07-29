@@ -59,11 +59,13 @@ function toCombatant(snap: CombatantSnapshot, conditions: string[], hpCurrent: n
 interface Props {
   initialCombat: ActiveCombat
   onEndCombat: () => void
+  /** report the live combat up so the shell's combats list stays in sync (switcher). */
+  onChange?: (combat: ActiveCombat) => void
 }
 
 /** The live-play loop: initiative → target + attack → ruling → record → undo. */
-export function LiveScreen({ initialCombat, onEndCombat }: Props) {
-  const { combat, live, actions } = useCombat(initialCombat, { persist: true })
+export function LiveScreen({ initialCombat, onEndCombat, onChange }: Props) {
+  const { combat, live, actions } = useCombat(initialCombat, { persist: true, onChange })
 
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null)
   const [selectedAttackName, setSelectedAttackName] = useState<string | null>(null)
@@ -234,7 +236,8 @@ export function LiveScreen({ initialCombat, onEndCombat }: Props) {
           <b>g</b>imble
         </span>
         <span className="round-chip num">
-          Round <b>{live.round}</b> · Turn <b>{active?.name ?? '—'}</b>
+          <b className="combat-name">{combat.name}</b> · Round <b>{live.round}</b> · Turn{' '}
+          <b>{active?.name ?? '—'}</b>
         </span>
         <div className="topbar-actions">
           <button type="button" className="btn ghost" onClick={() => setSaveOpen(true)}>

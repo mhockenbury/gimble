@@ -16,24 +16,34 @@ import { CreatureInput } from './CreatureInput'
 
 interface Props {
   onStart: (combat: ActiveCombat) => void
-  /** a persisted fight found on load; when present, offer to resume it. */
-  resumable?: ActiveCombat | null
-  onResume?: () => void
-  onDiscardResume?: () => void
+  /** ids of other live fights, so this new combat gets a unique id. */
+  existingIds?: Set<string>
+  /** PC ids already in another live fight (each PC is in at most one combat). */
+  busyPCs?: Set<string>
+  /** true when other fights exist → Prep can be cancelled back to them. */
+  canCancel?: boolean
+  onCancel?: () => void
 }
 
 /** Minimal prep: add enemies by name + count, roster PCs, set initiative, start. */
-export function PrepScreen({ onStart, resumable, onResume, onDiscardResume }: Props) {
+export function PrepScreen({ onStart, existingIds, busyPCs, canCancel, onCancel }: Props) {
   const [name, setName] = useState('Encounter')
   const [enemies, setEnemies] = useState<EnemyEntry[]>([])
   const [party, setParty] = useState<PartyMember[]>([])
   const [phase, setPhase] = useState<'build' | 'initiative'>('build')
   const { pcs: savedPCs } = useParty()
 
-  /** Add a saved PC to this encounter's party (skip if already added). */
+  /** Add a saved PC to this encounter's party. Skip if already added, or warn+confirm
+   *  when the PC is already in another live fight (each PC is in at most one combat). */
   const addSavedPC = (id: string) => {
     const saved = savedPCs.find((p) => p.id === id)
     if (!saved || party.some((p) => p.id === saved.id)) return
+    if (busyPCs?.has(saved.id)) {
+      const ok = window.confirm(
+        `${saved.name} is already in another fight. Add them here too?\n(A character should usually be in one fight at a time.)`,
+      )
+      if (!ok) return
+    }
     // Strip persistence-only fields; keep the PartyMember shape.
     const { source: _source, updatedAt: _updatedAt, ...member } = saved
     setParty((prev) => [...prev, member])
@@ -68,19 +78,12 @@ export function PrepScreen({ onStart, resumable, onResume, onDiscardResume }: Pr
   if (phase === 'build') {
     return (
       <div className="prep">
-        {resumable && onResume && (
+        {canCancel && onCancel && (
           <div className="resume-banner" role="status">
-            <span>
-              A fight is in progress —{' '}
-              <b>{resumable.snapshots.length} combatants</b>, {resumable.events.length} action
-              {resumable.events.length === 1 ? '' : 's'} recorded.
-            </span>
+            <span>Building a new fight — your other fights are still running.</span>
             <span className="resume-actions">
-              <button type="button" className="btn" onClick={onResume}>
-                Resume fight →
-              </button>
-              <button type="button" className="btn ghost" onClick={onDiscardResume}>
-                Discard
+              <button type="button" className="btn ghost" onClick={onCancel}>
+                ← Back to fights
               </button>
             </span>
           </div>
@@ -174,7 +177,15 @@ export function PrepScreen({ onStart, resumable, onResume, onDiscardResume }: Pr
     )
   }
 
-  return <InitiativeStep spec={spec} combatants={combatants} onBack={() => setPhase('build')} onStart={onStart} />
+  return (
+    <InitiativeStep
+      spec={spec}
+      combatants={combatants}
+      existingIds={existingIds}
+      onBack={() => setPhase('build')}
+      onStart={onStart}
+    />
+  )
 }
 
 /** Seed PC HP fields from each PC combatant's sheet hpMax (0 → left blank). */
@@ -194,11 +205,13 @@ function prefillHp(combatants: ReturnType<typeof expandRoster>): Record<string, 
 function InitiativeStep({
   spec,
   combatants,
+  existingIds,
   onBack,
   onStart,
 }: {
   spec: EncounterSpec
   combatants: ReturnType<typeof expandRoster>
+  existingIds?: Set<string>
   onBack: () => void
   onStart: (combat: ActiveCombat) => void
 }) {
@@ -237,7 +250,7 @@ function InitiativeStep({
         hp[c.id] = { current, max }
       }
     }
-    onStart(buildCombat(spec, combatants, initiative, hp))
+    onStart(buildCombat(spec, combatants, initiative, hp, existingIds))
   }
 
   const pcs = combatants.filter((c) => c.isPC)

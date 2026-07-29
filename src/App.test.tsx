@@ -1,8 +1,19 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { vi } from 'vitest'
 import App from './App'
+import { db } from './persistence/db'
+
+// The "PC already in another fight" guard uses window.confirm; auto-accept in tests.
+vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+// fake-indexeddb persists across tests in a file; a fight saved by one test would make
+// App resume it (switcher + live) instead of booting into Prep. Clear it each test.
+beforeEach(async () => {
+  await db.activeCombat.clear()
+})
 
 /** Add a goblin enemy via the autocomplete. */
 async function addGoblin(user: ReturnType<typeof userEvent.setup>) {
@@ -41,7 +52,8 @@ describe('App — prep → live shell', () => {
     expect((screen.getByLabelText(/Goblin Boss initiative/) as HTMLInputElement).value).not.toBe('')
 
     await user.click(screen.getByRole('button', { name: /Start combat/ }))
-    expect(screen.getByText(/Round/)).toBeInTheDocument()
+    // the live topbar shows the combat name + round (switcher also says "Round …")
+    expect(screen.getAllByText(/Round/).length).toBeGreaterThan(0)
     const rail = screen.getByRole('list', { name: /Initiative/i })
     expect(within(rail).getByText('Ervid Haine')).toBeInTheDocument()
     expect(within(rail).getByText('Goblin Boss')).toBeInTheDocument()
@@ -60,6 +72,50 @@ describe('App — prep → live shell', () => {
 
     expect(screen.getByText('Goblin Boss 1', { exact: false })).toBeInTheDocument()
     expect(screen.getByLabelText(/Goblin Boss 2 initiative/)).toBeInTheDocument()
+  })
+
+  it('runs two simultaneous combats with a switcher and ends one independently', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    // Fight A: Ervid vs a Goblin.
+    await screen.getByLabelText('Encounter name')
+    await user.clear(screen.getByLabelText('Encounter name'))
+    await user.type(screen.getByLabelText('Encounter name'), 'Main Party')
+    await addGoblin(user)
+    await addErvid(user)
+    await user.click(screen.getByRole('button', { name: /Set initiative/ }))
+    await user.type(screen.getByLabelText(/Ervid Haine d20 roll/), '15')
+    await user.click(screen.getByRole('button', { name: /Start combat/ }))
+
+    // The switcher appears with Fight A.
+    const switcher = screen.getByRole('navigation', { name: /Active combats/i })
+    expect(within(switcher).getByText('Main Party')).toBeInTheDocument()
+
+    // Start a second fight via "New fight".
+    await user.click(within(switcher).getByRole('button', { name: /New fight/ }))
+    await user.clear(screen.getByLabelText('Encounter name'))
+    await user.type(screen.getByLabelText('Encounter name'), 'Solo Wolf')
+    await addGoblin(user) // any enemy
+    await addErvid(user) // confirm dialog may fire (Ervid already in a fight) — auto-accepted below
+    await user.click(screen.getByRole('button', { name: /Set initiative/ }))
+    await user.type(screen.getByLabelText(/Ervid Haine d20 roll/), '9')
+    await user.click(screen.getByRole('button', { name: /Start combat/ }))
+
+    // Both fights now in the switcher.
+    const sw2 = screen.getByRole('navigation', { name: /Active combats/i })
+    expect(within(sw2).getByText('Main Party')).toBeInTheDocument()
+    expect(within(sw2).getByText('Solo Wolf')).toBeInTheDocument()
+
+    // Switch back to Fight A — the live topbar reflects the selected combat's name.
+    await user.click(within(sw2).getByRole('button', { name: /Main Party/ }))
+    expect(screen.getAllByText(/Main Party/).length).toBeGreaterThan(0)
+
+    // End Fight A → Solo Wolf remains.
+    await user.click(screen.getByRole('button', { name: /End combat/ }))
+    const sw3 = screen.getByRole('navigation', { name: /Active combats/i })
+    expect(within(sw3).queryByText('Main Party')).not.toBeInTheDocument()
+    expect(within(sw3).getByText('Solo Wolf')).toBeInTheDocument()
   })
 
   it('auto-rolls enemy initiative and adds the PC bonus to their d20', async () => {

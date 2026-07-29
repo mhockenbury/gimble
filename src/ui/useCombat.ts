@@ -40,17 +40,22 @@ export interface UseCombat {
   actions: CombatActions
 }
 
-export function useCombat(initial: ActiveCombat, opts: { persist?: boolean } = {}): UseCombat {
+export function useCombat(
+  initial: ActiveCombat,
+  opts: { persist?: boolean; onChange?: (combat: ActiveCombat) => void } = {},
+): UseCombat {
   const [combat, setCombat] = useState<ActiveCombat>(initial)
-  const { persist = false } = opts
+  const { persist = false, onChange } = opts
 
   const live = useMemo(() => deriveState(combat), [combat])
 
   // Session continuation: persist the whole fight on every change so a browser
-  // restart can resume it. Fire-and-forget; the reducer re-derives on reload.
+  // restart can resume it, and report it up so a parent (App's combats list) stays in
+  // sync with the live event log. Fire-and-forget; the reducer re-derives on reload.
   useEffect(() => {
     if (persist) void saveCombat(combat)
-  }, [persist, combat])
+    onChange?.(combat)
+  }, [persist, combat, onChange])
 
   const dispatch = useCallback((event: EventDraft) => {
     setCombat((prev) => applyEvent(prev, { ...event, id: nextEventId() } as CombatEvent))
