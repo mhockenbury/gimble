@@ -29,16 +29,3 @@ export async function clearCombat(id: string): Promise<void> {
   await db.activeCombat.delete(id)
 }
 
-/** Backward-compatibility helpers for single active combat callers. */
-export const saveActiveCombat = saveCombat
-
-export async function loadActiveCombat(): Promise<ActiveCombat | null> {
-  const combats = await listCombats()
-  return combats[0] ?? null
-}
-
-export async function clearActiveCombat(): Promise<void> {
-  const combats = await listCombats()
-  if (combats[0]) await clearCombat(combats[0].id)
-}
-
