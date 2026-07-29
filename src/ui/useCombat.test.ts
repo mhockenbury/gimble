@@ -80,4 +80,14 @@ describe('useCombat', () => {
     expect(a.tempHP).toBe(2)
     expect(a.hpCurrent).toBe(10)
   })
+
+  it('rename updates the fight name (not the event log)', () => {
+    const { result } = renderHook(() => useCombat(initial()))
+    act(() => result.current.actions.rename('Ambush at the Bridge'))
+    expect(result.current.combat.name).toBe('Ambush at the Bridge')
+    expect(result.current.combat.events).toHaveLength(0) // rename is not an event
+    // a blank rename keeps the current name
+    act(() => result.current.actions.rename('   '))
+    expect(result.current.combat.name).toBe('Ambush at the Bridge')
+  })
 })

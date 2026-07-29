@@ -236,8 +236,14 @@ export function LiveScreen({ initialCombat, onEndCombat, onChange }: Props) {
           <b>g</b>imble
         </span>
         <span className="round-chip num">
-          <b className="combat-name">{combat.name}</b> · Round <b>{live.round}</b> · Turn{' '}
-          <b>{active?.name ?? '—'}</b>
+          <input
+            className="combat-name-edit"
+            value={combat.name}
+            onChange={(e) => actions.rename(e.target.value)}
+            aria-label="Fight name"
+            title="Rename this fight"
+          />{' '}
+          · Round <b>{live.round}</b> · Turn <b>{active?.name ?? '—'}</b>
         </span>
         <div className="topbar-actions">
           <button type="button" className="btn ghost" onClick={() => setSaveOpen(true)}>

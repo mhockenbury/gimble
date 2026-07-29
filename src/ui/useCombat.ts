@@ -29,6 +29,8 @@ export interface CombatActions {
   removeCondition: (target: string, key: string) => void
   recordDeathSave: (target: string, result: 'success' | 'fail') => void
   advanceTurn: () => void
+  /** rename the fight (switcher label). Not an event — a top-level combat field. */
+  rename: (name: string) => void
   undo: () => void
   /** whether there is anything to undo. */
   canUndo: boolean
@@ -71,6 +73,7 @@ export function useCombat(
       removeCondition: (target, key) => dispatch({ t: 'condition-remove', target, key }),
       recordDeathSave: (target, result) => dispatch({ t: 'death-save', target, result }),
       advanceTurn: () => dispatch({ t: 'turn-advance' }),
+      rename: (name) => setCombat((prev) => ({ ...prev, name: name.trim() || prev.name })),
       undo: () => setCombat((prev) => undoLast(prev)),
       canUndo: combat.events.length > 0,
     }),

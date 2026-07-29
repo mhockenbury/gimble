@@ -68,6 +68,11 @@ export function RulingCard({
   const [resolution, setResolution] = useState<AttackResolution | null>(null)
   const [damage, setDamage] = useState('')
 
+  // The to-hit modifier from the roll formula (e.g. "1d20 + 4" → "+ 4"), so the entry
+  // label can spell out "add your +4" — the DM enters the TOTAL, not the raw die.
+  const modMatch = /1d20\s*([+-]\s*\d+)/.exec(ruling.headline)
+  const modHint = modMatch ? modMatch[1].replace(/\s+/g, ' ') : null
+
   if (ruling.warnings.length > 0 && ruling.beat === null) {
     // total cover reaches here — keep the cover toggle so the DM can dial it back.
     const coverIsTotal = (cover ?? 'none') === 'total'
@@ -295,15 +300,20 @@ export function RulingCard({
         {!resolution ? (
           <div className="record">
             <label className="rec-row">
-              <span>d20 total</span>
+              <span>Total{modHint ? ` (die ${modHint})` : ''}</span>
               <input
                 className="num"
                 inputMode="numeric"
                 value={rollTotal}
                 onChange={(e) => setRollTotal(e.target.value)}
-                placeholder="e.g. 18"
+                placeholder={modHint ? `die ${modHint}` : 'die + mod'}
+                aria-label="d20 total (die plus modifier)"
               />
             </label>
+            <p className="rec-hint">
+              Enter the <b>total</b> — the number on the die {modHint ? <b>{modHint}</b> : 'plus your modifier'}, not
+              the raw die.
+            </p>
             <div className="nat-prompt">
               <span className="nat-q">Natural 20 or 1 on the die?</span>
               <div className="nat-btns">

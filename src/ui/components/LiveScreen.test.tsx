@@ -41,7 +41,7 @@ describe('LiveScreen — the live-play loop', () => {
     expect(screen.getAllByText(/Restrained/i).length).toBeGreaterThan(1)
 
     // enter a hitting d20 total and resolve
-    await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
+    await user.type(screen.getByLabelText(/d20 total/), '21')
     await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
     expect(screen.getByText(/Hit/)).toBeInTheDocument()
 
@@ -62,7 +62,7 @@ describe('LiveScreen — the live-play loop', () => {
 
     await user.click(goblin1())
     await user.click(screen.getByRole('button', { name: /Shortsword/ }))
-    await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
+    await user.type(screen.getByLabelText(/d20 total/), '21')
     await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
     await user.type(screen.getByLabelText('Total damage dealt'), '7')
     // record the first swing but keep the selection
@@ -71,7 +71,7 @@ describe('LiveScreen — the live-play loop', () => {
 
     // the ruling card is still up for the SAME target+attack — no re-selection needed
     expect(screen.getByText(/1d20 \+ 7/)).toBeInTheDocument()
-    await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
+    await user.type(screen.getByLabelText(/d20 total/), '21')
     await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
     await user.type(screen.getByLabelText('Total damage dealt'), '7')
     await user.click(screen.getByRole('button', { name: /Apply damage/ }))
@@ -85,7 +85,7 @@ describe('LiveScreen — the live-play loop', () => {
 
     await user.click(goblin1())
     await user.click(screen.getByRole('button', { name: /Shortsword/ }))
-    await user.type(screen.getByPlaceholderText(/e\.g\. 18/), '21')
+    await user.type(screen.getByLabelText(/d20 total/), '21')
     await user.click(screen.getByRole('button', { name: /^Resolve$/ }))
     await user.type(screen.getByLabelText('Total damage dealt'), '7')
     await user.click(screen.getByRole('button', { name: /Apply damage/ }))
