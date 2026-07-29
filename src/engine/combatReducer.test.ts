@@ -31,7 +31,7 @@ function snap(over: Partial<CombatantSnapshot> = {}): CombatantSnapshot {
 }
 
 function combat(snapshots: CombatantSnapshot[], events: CombatEvent[] = []): ActiveCombat {
-  return { id: 'c1', snapshots, events }
+  return { id: 'c1', name: 'Test Combat', snapshots, events }
 }
 
 // Distribute Omit over the union so each variant keeps its own fields (target, etc.).

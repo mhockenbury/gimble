@@ -76,7 +76,10 @@ export type CombatEvent =
   | { id: string; t: 'death-save'; target: string; result: 'success' | 'fail' }
 
 export interface ActiveCombat {
+  /** unique across concurrent fights (multiple simultaneous combats). */
   id: string
+  /** display label for the combats switcher (the encounter name). */
+  name: string
   encounterId?: string
   snapshots: CombatantSnapshot[]
   events: CombatEvent[]

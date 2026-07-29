@@ -30,7 +30,7 @@ function snap(instanceId: string, hpMax = 10): CombatantSnapshot {
   }
 }
 
-const initial = (): ActiveCombat => ({ id: 'c', snapshots: [snap('a'), snap('b', 20)], events: [] })
+const initial = (): ActiveCombat => ({ id: 'c', name: 'Test', snapshots: [snap('a'), snap('b', 20)], events: [] })
 
 describe('useCombat', () => {
   it('derives initial live state at full HP', () => {

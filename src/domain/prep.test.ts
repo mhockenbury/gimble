@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { instanceNames, expandRoster, buildCombat, type EncounterSpec, type PartyMember } from './prep'
+import { instanceNames, expandRoster, buildCombat, pcsInCombats, type EncounterSpec, type PartyMember } from './prep'
 import type { Ability } from './types'
 
 const noSaves: Record<Ability, number> = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 }
@@ -99,5 +99,44 @@ describe('buildCombat', () => {
     expect(boss.initiative).toBe(12)
     expect(boss.hpInitial).toBe(21) // full SRD HP
     expect(combat.events).toEqual([])
+  })
+})
+
+describe('buildCombat — identity for multiple simultaneous combats', () => {
+  const spec: EncounterSpec = { name: 'Wolf Fight', party: [pc('ervid', 'Ervid')], enemies: [] }
+
+  it('stores the encounter name and a slugged id', () => {
+    const c = buildCombat(spec, expandRoster(spec), [], {})
+    expect(c.name).toBe('Wolf Fight')
+    expect(c.id).toBe('combat-wolf-fight')
+  })
+
+  it('makes the id unique against existing combats (same-named encounters)', () => {
+    const first = buildCombat(spec, expandRoster(spec), [], {})
+    const second = buildCombat(spec, expandRoster(spec), [], {}, new Set([first.id]))
+    expect(second.id).toBe('combat-wolf-fight-2')
+    const third = buildCombat(spec, expandRoster(spec), [], {}, new Set([first.id, second.id]))
+    expect(third.id).toBe('combat-wolf-fight-3')
+  })
+
+  it('falls back to "Encounter" for a blank name', () => {
+    const c = buildCombat({ name: '  ', party: [], enemies: [] }, [], [], {})
+    expect(c.name).toBe('Encounter')
+    expect(c.id).toBe('combat-encounter')
+  })
+})
+
+describe('pcsInCombats', () => {
+  it('collects PC ids across combats, ignoring enemies', () => {
+    const a = buildCombat({ name: 'A', party: [pc('ervid', 'Ervid')], enemies: [{ creatureName: 'Goblin Boss', count: 1 }] }, expandRoster({ name: 'A', party: [pc('ervid', 'Ervid')], enemies: [{ creatureName: 'Goblin Boss', count: 1 }] }), [], {})
+    const b = buildCombat({ name: 'B', party: [pc('val', 'Val')], enemies: [] }, expandRoster({ name: 'B', party: [pc('val', 'Val')], enemies: [] }), [], {})
+    const ids = pcsInCombats([a, b])
+    expect(ids.has('ervid')).toBe(true)
+    expect(ids.has('val')).toBe(true)
+    expect(ids.has('goblin-boss-1')).toBe(false) // enemy, not a PC
+  })
+
+  it('is empty for no combats', () => {
+    expect(pcsInCombats([]).size).toBe(0)
   })
 })

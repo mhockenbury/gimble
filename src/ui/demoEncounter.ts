@@ -66,5 +66,5 @@ export function demoCombat(): ActiveCombat {
   }
   if (g2) snapshots.push(snapshotCombatant(g2, { initiative: 12, turnOrder: 2 }))
 
-  return { id: 'demo-combat', snapshots, events: [] }
+  return { id: 'demo-combat', name: 'Demo Encounter', snapshots, events: [] }
 }

@@ -31,6 +31,7 @@ function snap(id: string): CombatantSnapshot {
 
 const combat = (events: ActiveCombat['events'] = []): ActiveCombat => ({
   id: 'c1',
+  name: 'Test Combat',
   snapshots: [snap('a'), snap('b')],
   events,
 })

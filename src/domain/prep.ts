@@ -107,12 +107,15 @@ export function expandRoster(spec: EncounterSpec): Combatant[] {
 /**
  * Build the ActiveCombat from expanded combatants + initiative entries + PC HP.
  * `hp` maps a PC instanceId to its current/max HP (enemies use their SRD hp).
+ * `existingIds` are the ids of other live combats, so a same-named encounter gets a
+ * unique id (multiple simultaneous combats must not collide).
  */
 export function buildCombat(
   spec: EncounterSpec,
   combatants: Combatant[],
   initiative: InitiativeEntry[],
   hp: Record<string, { current: number; max: number }>,
+  existingIds: Set<string> = new Set(),
 ): ActiveCombat {
   const initById = new Map(initiative.map((e) => [e.instanceId, e]))
 
@@ -122,5 +125,30 @@ export function buildCombat(
     return snapshotCombatant(withHp, { initiative: init.initiative, turnOrder: init.turnOrder })
   })
 
-  return { id: `combat-${spec.name.toLowerCase().replace(/\s+/g, '-')}`, snapshots, events: [] }
+  const slug = spec.name.trim().toLowerCase().replace(/\s+/g, '-') || 'encounter'
+  return { id: uniqueCombatId(slug, existingIds), name: spec.name.trim() || 'Encounter', snapshots, events: [] }
+}
+
+/** A combat id unique against `existingIds`: `combat-<slug>` then `-2`, `-3`, … */
+function uniqueCombatId(slug: string, existingIds: Set<string>): string {
+  const base = `combat-${slug}`
+  if (!existingIds.has(base)) return base
+  let n = 2
+  while (existingIds.has(`${base}-${n}`)) n++
+  return `${base}-${n}`
+}
+
+/**
+ * The set of PC ids currently in any of these live combats. A PC's snapshot instanceId
+ * IS its PartyMember id (see partyToCombatant), so membership is a simple id match. Used
+ * to warn when adding a PC already in another fight (each PC is in at most one combat).
+ */
+export function pcsInCombats(combats: ActiveCombat[]): Set<string> {
+  const ids = new Set<string>()
+  for (const c of combats) {
+    for (const s of c.snapshots) {
+      if (s.sourceRef.kind === 'pc') ids.add(s.instanceId)
+    }
+  }
+  return ids
 }

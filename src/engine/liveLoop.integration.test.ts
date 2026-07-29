@@ -60,6 +60,7 @@ describe('LIVE LOOP: Sela attacks a Restrained Goblin, hit, records damage, then
 
     let combat: ActiveCombat = {
       id: 'fight-1',
+      name: 'Fight 1',
       snapshots: [snapshotOf(sela, 19), snapshotOf(goblinBase, 12)],
       events: [],
     }
