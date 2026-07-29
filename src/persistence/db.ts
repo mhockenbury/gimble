@@ -30,9 +30,6 @@ export interface StoredCombat {
   updatedAt?: number
 }
 
-/** Legacy singleton key (Dexie v2). Migrated to per-id rows in v3. */
-export const ACTIVE_COMBAT_KEY = 'active'
-
 const db = new Dexie('gimble') as Dexie & {
   party: EntityTable<StoredPC, 'id'>
   activeCombat: EntityTable<StoredCombat, 'id'>
@@ -48,21 +45,18 @@ db.version(2).stores({
   activeCombat: 'key',
 })
 // v3: re-key active combats by the combat's own id (multiple simultaneous combats).
-// Migrate the legacy singleton row into an id-keyed row so a fight in progress survives.
-db.version(3)
-  .stores({
-    party: 'id, name, updatedAt',
-    activeCombat: 'id, updatedAt',
-  })
-  .upgrade(async (tx) => {
-    const table = tx.table('activeCombat')
-    const legacy = await table.get(ACTIVE_COMBAT_KEY)
-    if (legacy?.combat?.id) {
-      await table.delete(ACTIVE_COMBAT_KEY)
-      // older records may lack a name; fall back so the switcher has a label.
-      const combat = { name: 'Resumed fight', ...legacy.combat }
-      await table.put({ id: combat.id, combat, updatedAt: legacy.updatedAt })
-    }
-  })
+// Changing a store's PRIMARY KEY ('key' → 'id') can't be done in place in IndexedDB, and
+// Dexie can't migrate rows across a keyPath change — it throws, which aborts the whole
+// upgrade and takes the party store down with it. So drop the old singleton store and
+// create a fresh id-keyed one. First (v3) delete it; then (v4) create it with the new key.
+// The one legacy in-progress fight is transient session state — acceptable to drop.
+db.version(3).stores({
+  party: 'id, name, updatedAt',
+  activeCombat: null, // delete the old 'key'-keyed store
+})
+db.version(4).stores({
+  party: 'id, name, updatedAt',
+  activeCombat: 'id, updatedAt', // recreate keyed by the combat's own id
+})
 
 export { db }
