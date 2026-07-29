@@ -1,23 +1,44 @@
 /**
- * Persists the active combat for session continuation (survive a browser restart
- * mid-fight). The fight is snapshots + events, so this just stores/loads the whole
- * ActiveCombat; the reducer re-derives live state on load.
+ * Persists active combats for session continuation (survive a browser restart
+ * mid-fight) and for running multiple simultaneous fights (split party). Each combat
+ * is snapshots + events, keyed by its own id; the reducer re-derives live state on load.
  */
-import { db, ACTIVE_COMBAT_KEY } from './db'
+import { db } from './db'
 import type { ActiveCombat } from '../domain/combat'
 
-/** Save (replace) the active combat. `now` injectable for deterministic tests. */
-export async function saveActiveCombat(combat: ActiveCombat, opts: { now?: number } = {}): Promise<void> {
-  await db.activeCombat.put({ key: ACTIVE_COMBAT_KEY, combat, updatedAt: opts.now })
+/** Save (upsert) a combat by its id. `now` injectable for deterministic tests. */
+export async function saveCombat(combat: ActiveCombat, opts: { now?: number } = {}): Promise<void> {
+  await db.activeCombat.put({ id: combat.id, combat, updatedAt: opts.now })
 }
 
-/** Load the saved active combat, or null if none. */
-export async function loadActiveCombat(): Promise<ActiveCombat | null> {
-  const row = await db.activeCombat.get(ACTIVE_COMBAT_KEY)
+/** All active combats, most-recently-updated first (for the combats switcher). */
+export async function listCombats(): Promise<ActiveCombat[]> {
+  const rows = await db.activeCombat.toArray()
+  rows.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0))
+  return rows.map((r) => r.combat)
+}
+
+/** Load one combat by id, or null if it isn't stored. */
+export async function loadCombat(id: string): Promise<ActiveCombat | null> {
+  const row = await db.activeCombat.get(id)
   return row?.combat ?? null
 }
 
-/** Clear the saved active combat (on End combat / when a fight resolves). */
-export async function clearActiveCombat(): Promise<void> {
-  await db.activeCombat.delete(ACTIVE_COMBAT_KEY)
+/** Clear one combat (on End combat / when a fight resolves). */
+export async function clearCombat(id: string): Promise<void> {
+  await db.activeCombat.delete(id)
 }
+
+/** Backward-compatibility helpers for single active combat callers. */
+export const saveActiveCombat = saveCombat
+
+export async function loadActiveCombat(): Promise<ActiveCombat | null> {
+  const combats = await listCombats()
+  return combats[0] ?? null
+}
+
+export async function clearActiveCombat(): Promise<void> {
+  const combats = await listCombats()
+  if (combats[0]) await clearCombat(combats[0].id)
+}
+

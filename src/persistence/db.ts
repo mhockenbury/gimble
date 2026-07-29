@@ -19,33 +19,50 @@ export interface StoredPC extends PartyMember {
 }
 
 /**
- * The persisted active combat. Only one fight runs at a time, so it's a singleton
- * row keyed by SAVE_KEY. The whole fight is snapshots + events (both serializable),
- * so restoring is just reloading this record — no derived state is stored.
+ * A persisted active combat. Multiple fights can run at once (split party), so each
+ * is its own row keyed by the combat's own id. The whole fight is snapshots + events
+ * (both serializable), so restoring is just reloading the record — no derived state.
  */
 export interface StoredCombat {
-  /** fixed singleton key. */
-  key: string
+  /** the combat's own unique id (ActiveCombat.id). */
+  id: string
   combat: ActiveCombat
   updatedAt?: number
 }
 
-/** The one row that holds the active fight. */
+/** Legacy singleton key (Dexie v2). Migrated to per-id rows in v3. */
 export const ACTIVE_COMBAT_KEY = 'active'
 
 const db = new Dexie('gimble') as Dexie & {
   party: EntityTable<StoredPC, 'id'>
-  activeCombat: EntityTable<StoredCombat, 'key'>
+  activeCombat: EntityTable<StoredCombat, 'id'>
 }
 
 // v1: party store.
 db.version(1).stores({
   party: 'id, name, updatedAt',
 })
-// v2: add the singleton active-combat store (session continuation).
+// v2: singleton active-combat store (keyed by a fixed 'key').
 db.version(2).stores({
   party: 'id, name, updatedAt',
   activeCombat: 'key',
 })
+// v3: re-key active combats by the combat's own id (multiple simultaneous combats).
+// Migrate the legacy singleton row into an id-keyed row so a fight in progress survives.
+db.version(3)
+  .stores({
+    party: 'id, name, updatedAt',
+    activeCombat: 'id, updatedAt',
+  })
+  .upgrade(async (tx) => {
+    const table = tx.table('activeCombat')
+    const legacy = await table.get(ACTIVE_COMBAT_KEY)
+    if (legacy?.combat?.id) {
+      await table.delete(ACTIVE_COMBAT_KEY)
+      // older records may lack a name; fall back so the switcher has a label.
+      const combat = { name: 'Resumed fight', ...legacy.combat }
+      await table.put({ id: combat.id, combat, updatedAt: legacy.updatedAt })
+    }
+  })
 
 export { db }

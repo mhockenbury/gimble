@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ActiveCombat, CombatEvent, ConditionInstance, LiveState } from '../domain/combat'
 import { applyEvent, deriveState, undoLast } from '../engine'
-import { saveActiveCombat } from '../persistence/combatRepo'
+import { saveCombat } from '../persistence/combatRepo'
 
 let eventSeq = 0
 /** Monotonic, collision-free event id. Not persisted-stable, but unique per run;
@@ -49,7 +49,7 @@ export function useCombat(initial: ActiveCombat, opts: { persist?: boolean } = {
   // Session continuation: persist the whole fight on every change so a browser
   // restart can resume it. Fire-and-forget; the reducer re-derives on reload.
   useEffect(() => {
-    if (persist) void saveActiveCombat(combat)
+    if (persist) void saveCombat(combat)
   }, [persist, combat])
 
   const dispatch = useCallback((event: EventDraft) => {
